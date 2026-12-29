@@ -71,6 +71,13 @@
   table.grid td.n, table.grid th.n { text-align:center; }
   table.grid tr.me td { background:#ffe97a !important; font-weight:800; }
   table.grid tr.leader td { background:#e8f6c8; }
+  /* Clasificación del juego: nombres abreviados en una línea, columnas
+     numéricas estrechas para que ninguna fila se doble (Rafa, 2026-12-30). */
+  table.grid.clasif { font-size:.76rem; }
+  table.grid.clasif th { padding:.3rem .08rem; font-size:.68rem; }
+  table.grid.clasif td { padding:.28rem .1rem; text-align:center; }
+  table.grid td.teamcell { white-space:nowrap; text-align:left; font-weight:700; }
+  table.grid.clasif .crest { margin-right:.18rem; }
   /* Pichichi: filas flexibles (no tabla) para que en el móvil quepan siempre
      goles, jugador, equipo y partidos sin desbordar ni doblar filas. */
   .panel.pichichi-panel { margin:.45rem .3rem; padding:.45rem .3rem; overflow:hidden; }
@@ -730,13 +737,37 @@ function topbar(modeLabel, s, c){
     <div class="tb-team">${esc(home)}</div><div class="tb-team">${esc(away)}</div>
     <div class="tb-jor">JORNADA</div><div class="tb-num">${c?Math.min(c.round,38):'-'}</div></div>`;
 }
+/* Nombres cortos de equipo para tablas: escudo y nombre en una sola línea,
+   sin filas de doble altura (Rafa, 2026-12-30). */
+const TEAM_SHORT_NAMES = {
+  'CD Villa Blanca':'Villa Blanca', 'CD Ciudad Condal':'C. Condal',
+  'CD Brisa Marina':'Brisa Marina', 'CD Puente Verde':'Puente Verde',
+  'CD Ría del Norte':'Ría Norte', 'CD Bahía Azul':'Bahía Azul',
+  'CD Ría Celeste':'Ría Celeste', 'CD Torre Azul':'Torre Azul',
+  'CD Isla Roja':'Isla Roja', 'CD Sur Azul':'Sur Azul',
+  'CD Isla Amarilla':'Isla Amar.'
+};
+function teamShortName(name){
+  const n = String(name||'').trim();
+  if (TEAM_SHORT_NAMES[n]) return TEAM_SHORT_NAMES[n];
+  let clean = n.replace(/^(CD|CF|FC|UD|RCD|SD|AD)\s+/i,'').replace(/\s+(de|del|la|el)\s+/gi,' ');
+  if (clean.length <= 12) return clean;
+  const words = clean.split(/\s+/);
+  if (words.length > 1){
+    const room = 12 - words[0].length - 2;
+    if (room >= 3){ const last = words[words.length-1];
+      return words[0] + ' ' + (last.length>room ? last.slice(0,room)+'.' : last); }
+    return words[0].slice(0,10) + ' ' + words[words.length-1][0] + '.';
+  }
+  return clean.slice(0,11) + '.';
+}
 function tableHTML(s, c){
   const rows = computeTable(s,c);
   const played = Math.max(0, ...Object.keys(c.results).map(Number), 0);
   const prev = played>1 ? computeTable(s,c,played-1) : null;
   const prevPos = {}; if (prev) prev.forEach(r=>prevPos[r.id]=r.pos);
   const leader = rows[0] && rows[0].pj>0 ? teamById(s,rows[0].id) : null;
-  return `<table class="grid"><tr><th>Nº</th><th></th><th style="text-align:left">EQUIPO</th><th>PTS.</th><th>P.J.</th><th>P.G.</th><th>P.E.</th><th>P.P.</th><th>G.F.</th><th>G.C.</th></tr>
+  return `<table class="grid clasif"><tr><th>Nº</th><th></th><th style="text-align:left">EQUIPO</th><th>PTS.</th><th>P.J.</th><th>P.G.</th><th>P.E.</th><th>P.P.</th><th>G.F.</th><th>G.C.</th></tr>
   ${rows.map(r=>{ const t = teamById(s,r.id);
     let arrow = '<span class="arrow-eq">▬</span>';
     if (prevPos[r.id] && r.pj>0){ if (r.pos<prevPos[r.id]) arrow='<span class="arrow-up">▲</span>';
@@ -745,7 +776,7 @@ function tableHTML(s, c){
     const ptsTxt = r.pj ? `${r.pts}${diff>0?'+'+diff:diff<0?diff:''}` : '0';
     return `<tr class="${r.id===c.teamId?'me':r.pos===1&&r.pj?'leader':''}">
       <td class="poscell">${r.pos}</td><td class="n">${arrow}</td>
-      <td>${crestSVG(t,20)} ${esc(t.name)}</td><td class="pts">${ptsTxt}</td>
+      <td class="teamcell">${crestSVG(t,18)}${esc(teamShortName(t.name))}</td><td class="pts">${ptsTxt}</td>
       <td class="n">${r.pj}</td><td class="n">${r.pg}</td><td class="n">${r.pe}</td><td class="n">${r.pp}</td>
       <td class="n">${r.gf}</td><td class="n">${r.gc}</td></tr>`; }).join('')}
   </table>
@@ -754,10 +785,10 @@ function tableHTML(s, c){
 function resultsHTML(s, c, round){
   const res = c.results[round];
   if (!res) return `<p class="note">Jornada ${round} aún sin jugar.</p>`;
-  return `<table class="grid">${res.map((m,i)=>{
+  return `<table class="grid clasif">${res.map((m,i)=>{
     const H=teamById(s,m.h), A=teamById(s,m.a);
     return `<tr data-match="${round}:${i}" style="cursor:pointer" class="${m.h===c.teamId||m.a===c.teamId?'me':''}">
-      <td>${esc(H.name)}</td><td class="pts">${m.hg}</td><td>${esc(A.name)}</td><td class="pts">${m.ag}</td></tr>`; }).join('')}</table>
+      <td class="teamcell">${esc(teamShortName(H.name))}</td><td class="pts">${m.hg}</td><td class="teamcell">${esc(teamShortName(A.name))}</td><td class="pts">${m.ag}</td></tr>`; }).join('')}</table>
     <p class="note">Pulsa un partido para ver alineaciones, goles, árbitro e incidencias.</p>`;
 }
 function bindMatchRows(s, c, backFn){
@@ -845,7 +876,7 @@ function renderCover(){
       <button class="btn" id="mInfo">ℹ️ Información</button>
       <button class="btn" id="mSalir">🚪 Salir</button>
     </div>
-    <div class="cover-foot">TEMPORADA 3 · <b>SHADOW</b> <i>CODES</i> ESTUDIO · v3.7</div>
+    <div class="cover-foot">TEMPORADA 3 · <b>SHADOW</b> <i>CODES</i> ESTUDIO · v3.8</div>
   </div>`;
   document.getElementById('mHistoria').addEventListener('click', ()=>renderHistoria());
   document.getElementById('mBase').addEventListener('click', ()=>renderBaseDatos());
@@ -1920,7 +1951,7 @@ function realPichichiHTML(data, aviso){
   return `<div class="panel pichichi-panel"><h3>PICHICHI · ${esc(seasonLabel(data.season))}<br>La Liga Española</h3>
     <div class="pichichi-head"><span>JUGADOR</span><span>EQUIPO</span><span class="c">P.J.</span><span class="c">TA</span><span class="c">TR</span><span class="c">P</span><span class="c">C</span><span class="c">GOL.</span></div>
     ${data.rows.map(r=>`<div class="pichichi-row"><span class="jug" title="${esc(r.name)}">${esc(realShortPlayer(r.name))}</span><span title="${esc(r.team)}">${esc(realShortName(r.team))}</span><span class="pj">${r.matches??'—'}</span><span class="mini">${r.yellow??'—'}</span><span class="mini">${r.red??'—'}</span><span class="mini">${r.penalty??'—'}</span><span class="mini">${r.headed??'—'}</span><span class="gol">${r.goals}</span></div>`).join('')}
-    <p class="note">TA tarjeta amarilla · TR tarjeta roja · P goles de penalti · C goles de cabeza<br>Actualizado al abrir el juego · Última actualización: ${realFecha(data.fetchedAt)} · Fuente: ESPN · v3.7
+    <p class="note">TA tarjeta amarilla · TR tarjeta roja · P goles de penalti · C goles de cabeza<br>Actualizado al abrir el juego · Última actualización: ${realFecha(data.fetchedAt)} · Fuente: ESPN · v3.8
     ${aviso?`<br>⚠️ ${esc(aviso)}`:''}</p></div>`;
 }
 async function loadRealPichichi(){
@@ -2386,7 +2417,7 @@ function renderClasif(mode){
     <div class="panel"><h3>⚽ PICHICHI</h3>
       <table class="grid"><tr><th>GOL.</th><th style="text-align:left">JUGADOR</th><th style="text-align:left">EQUIPO</th></tr>
       ${list.map(p=>`<tr class="${p.teamId===c.teamId?'me':''}"><td class="pts">${p.goals}</td>
-        <td>${esc(p.name)}</td><td>${esc(teamById(s,p.teamId).name)}</td></tr>`).join('') ||
+        <td class="teamcell">${esc(shortPlayerName(p.name))}</td><td class="teamcell">${esc(teamShortName(teamById(s,p.teamId).name))}</td></tr>`).join('') ||
         '<tr><td colspan="3">Aún no hay goles.</td></tr>'}</table></div>
     <div class="backrow"><button class="btn" id="clBack">↩ Volver</button></div>`;
   document.getElementById('clBack').addEventListener('click', ()=>renderHub(mode));
@@ -2397,8 +2428,8 @@ function renderResultados(mode, round){
   round = clamp(round, 1, Math.max(1,played));
   const fixtures = FIXTURES[round-1];
   const body = c.results[round] ? resultsHTML(s,c,round)
-    : `<table class="grid">${fixtures.map(f=>`<tr class="${f.h===c.teamId||f.a===c.teamId?'me':''}">
-        <td>${esc(teamById(s,f.h).name)}</td><td class="pts">-</td><td>${esc(teamById(s,f.a).name)}</td><td class="pts">-</td></tr>`).join('')}</table>`;
+    : `<table class="grid clasif">${fixtures.map(f=>`<tr class="${f.h===c.teamId||f.a===c.teamId?'me':''}">
+        <td class="teamcell">${esc(teamShortName(teamById(s,f.h).name))}</td><td class="pts">-</td><td class="teamcell">${esc(teamShortName(teamById(s,f.a).name))}</td><td class="pts">-</td></tr>`).join('')}</table>`;
   $app.innerHTML = `${topbar(modeLabel(mode),s,c)}
     <div class="panel"><h3>PARTIDOS DE LA JORNADA</h3>
       <div class="chips" style="margin:0 0 .6rem"><button id="rPrev">◂</button>
