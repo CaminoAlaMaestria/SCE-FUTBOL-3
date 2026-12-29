@@ -1771,19 +1771,23 @@ function realShortName(name){
   if (words.length > 1) return words[0] + ' ' + words[words.length-1][0] + '.';
   return clean.slice(0,12) + '.';
 }
+function seasonLabel(season){
+  const m = String(season||'').match(/\d{4}-\d{2}/);
+  return m ? m[0] : 'Primera División';
+}
 function realTableHTML(data, aviso){
-  if (!data) return `<div class="panel"><h3>CLASIFICACIÓN REAL · PRIMERA DIVISIÓN</h3>
-    <p>⏳ Cargando la clasificación de verdad…</p>${aviso?`<p class="note">${esc(aviso)}</p>`:''}</div>`;
+  if (!data) return `<div class="panel"><h3>CLASIFICACIÓN<br>La Liga Española</h3>
+    <p>⏳ Cargando la clasificación…</p>${aviso?`<p class="note">${esc(aviso)}</p>`:''}</div>`;
   const fecha = new Date(data.fetchedAt).toLocaleString('es-ES',
     {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
-  return `<div class="panel"><h3>CLASIFICACIÓN REAL · ${esc(data.season||'Primera División')} · JORNADA ${data.round}</h3>
+  return `<div class="panel"><h3>CLASIFICACIÓN · ${esc(seasonLabel(data.season))}<br>La Liga Española · JORNADA ${data.round}</h3>
     <table class="grid"><tr><th>Nº</th><th style="text-align:left">EQUIPO</th><th>PTS.</th><th>P.J.</th><th>P.G.</th><th>P.E.</th><th>P.P.</th><th>G.F.</th><th>G.C.</th></tr>
     ${data.rows.map(r=>`<tr class="${r.pos===1?'leader':r.pos>=18?'':''}">
       <td class="poscell">${r.pos}</td><td style="white-space:nowrap">${esc(realShortName(r.name))}</td><td class="pts">${r.pts}</td>
       <td class="n">${r.pj}</td><td class="n">${r.pg}</td><td class="n">${r.pe}</td><td class="n">${r.pp}</td>
       <td class="n">${r.gf}</td><td class="n">${r.gc}</td></tr>`).join('')}
     </table>
-    <p class="note">Clasificación de verdad, actualizada al abrir el juego · Última actualización: ${fecha} · Fuente: ESPN.
+    <p class="note">Actualizada al abrir el juego · Última actualización: ${fecha} · Fuente: ESPN.
     ${aviso?`<br>⚠️ ${esc(aviso)}`:''}</p></div>`;
 }
 async function loadRealTable(){
@@ -1812,6 +1816,214 @@ async function loadRealTable(){
         : 'Sin conexión o fuente no disponible y aún no hay clasificación guardada. Vuelve a abrir Seguimiento con conexión.');
   }
 }
+
+/* Pichichi, partidos y comparativa de La Liga Española (ESPN, sin clave, CORS abierto).
+   Se cargan al abrir cada pestaña; sin conexión se muestra la última copia guardada. */
+const REAL_STATS_URL = 'https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/statistics';
+const REAL_SCOREBOARD_URL = 'https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard';
+const REAL_PICHICHI_KEY = 'sce-futbol-3-pichichi';
+const REAL_PARTIDOS_KEY = 'sce-futbol-3-partidos';
+const REAL_COMPARATIVA_KEY = 'sce-futbol-3-comparativa';
+let compSelReal = [0,2,6];
+function realCacheGet(key){
+  try { return JSON.parse(localStorage.getItem(key)||'null'); } catch(e){ return null; }
+}
+function realCacheSet(key, data){
+  try { localStorage.setItem(key, JSON.stringify(data)); } catch(e){}
+}
+function realFecha(ts){
+  return new Date(ts).toLocaleString('es-ES',
+    {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+function realSeasonYear(now){
+  const d = now || new Date();
+  return d.getMonth() >= 6 ? d.getFullYear() : d.getFullYear()-1;
+}
+function monthKey(y, m){ return ''+y+String(m+1).padStart(2,'0'); }
+async function fetchScoreboardMonths(months){
+  const seasonYear = realSeasonYear();
+  const from = seasonYear+'-08-01', to = (seasonYear+1)+'-07-01';
+  const byId = {};
+  for (const mk of months){
+    const res = await fetch(REAL_SCOREBOARD_URL+'?dates='+mk+'&limit=500', {cache:'no-store'});
+    if (!res.ok) throw new Error('HTTP '+res.status);
+    const json = await res.json();
+    for (const e of (json.events||[])){
+      if (!e.date || e.date < from || e.date >= to) continue;
+      const comp = e.competitions && e.competitions[0];
+      if (!comp) continue;
+      const home = (comp.competitors||[]).find(x=>x.homeAway==='home');
+      const away = (comp.competitors||[]).find(x=>x.homeAway==='away');
+      if (!home || !away) continue;
+      const st = (e.status && e.status.type) || {};
+      byId[e.id] = { id:e.id, date:e.date,
+        home:home.team.displayName||home.team.name, away:away.team.displayName||away.team.name,
+        hg:parseInt(home.score,10)||0, ag:parseInt(away.score,10)||0,
+        state:st.state||'pre', completed:!!st.completed,
+        clock:(e.status && e.status.displayClock)||'' };
+    }
+  }
+  return Object.values(byId).sort((a,b)=>a.date<b.date?-1:1);
+}
+function realPichichiHTML(data, aviso){
+  if (!data) return `<div class="panel"><h3>PICHICHI<br>La Liga Española</h3>
+    <p>⏳ Cargando goleadores…</p>${aviso?`<p class="note">${esc(aviso)}</p>`:''}</div>`;
+  return `<div class="panel"><h3>PICHICHI · ${esc(seasonLabel(data.season))}<br>La Liga Española</h3>
+    <table class="grid"><tr><th>GOL.</th><th style="text-align:left">JUGADOR</th><th style="text-align:left">EQUIPO</th><th>P.J.</th></tr>
+    ${data.rows.map(r=>`<tr><td class="pts">${r.goals}</td><td style="white-space:nowrap">${esc(r.name)}</td>
+      <td style="white-space:nowrap">${esc(realShortName(r.team))}</td><td class="n">${r.matches||'—'}</td></tr>`).join('')}
+    </table>
+    <p class="note">Actualizado al abrir el juego · Última actualización: ${realFecha(data.fetchedAt)} · Fuente: ESPN.
+    ${aviso?`<br>⚠️ ${esc(aviso)}`:''}</p></div>`;
+}
+async function loadRealPichichi(){
+  const box = document.getElementById('realPichichiBox');
+  if (!box) return;
+  try {
+    const res = await fetch(REAL_STATS_URL, {cache:'no-store'});
+    if (!res.ok) throw new Error('HTTP '+res.status);
+    const json = await res.json();
+    const cat = (json.stats||[]).find(x=>x.name==='goalsLeaders');
+    if (!cat || !cat.leaders || !cat.leaders.length) throw new Error('sin datos');
+    const rows = cat.leaders.slice(0,20).map(l=>{
+      const m = String(l.displayValue||'').match(/Matches:\s*(\d+)/);
+      return { name:l.athlete.displayName, team:(l.athlete.team||{}).displayName||'',
+        goals:Math.round(l.value||0), matches:m?+m[1]:null };
+    });
+    const data = { season:(json.season||{}).displayName||'', rows, fetchedAt:Date.now() };
+    realCacheSet(REAL_PICHICHI_KEY, data);
+    if (document.getElementById('realPichichiBox')) box.innerHTML = realPichichiHTML(data);
+  } catch(e){
+    const cached = realCacheGet(REAL_PICHICHI_KEY);
+    if (document.getElementById('realPichichiBox'))
+      box.innerHTML = realPichichiHTML(cached, cached
+        ? 'Sin conexión o fuente no disponible: se muestra la última copia guardada.'
+        : 'Sin conexión o fuente no disponible y aún no hay copia guardada. Vuelve a abrirlo con conexión.');
+  }
+}
+function realPartidoFecha(iso){
+  return new Date(iso).toLocaleString('es-ES',
+    {weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+}
+function realPartidosHTML(data, aviso){
+  if (!data) return `<div class="panel"><h3>PARTIDOS<br>La Liga Española</h3>
+    <p>⏳ Cargando partidos…</p>${aviso?`<p class="note">${esc(aviso)}</p>`:''}</div>`;
+  const row = m=>`<tr><td style="white-space:nowrap">${esc(realPartidoFecha(m.date))}</td>
+    <td style="white-space:nowrap">${esc(realShortName(m.home))}</td>
+    <td class="pts" style="white-space:nowrap">${m.state==='pre'?'—':m.hg+' - '+m.ag}</td>
+    <td style="white-space:nowrap">${esc(realShortName(m.away))}</td>
+    <td style="white-space:nowrap">${m.completed?'Final':m.state==='in'?esc(m.clock||'En juego'):''}</td></tr>`;
+  const tabla = list=>list.length
+    ? `<table class="grid">${list.map(row).join('')}</table>`
+    : '<p class="note">Sin partidos en esta lista.</p>';
+  return `<div class="panel"><h3>PARTIDOS · ${esc(seasonLabel(data.season))}<br>La Liga Española</h3>
+    <h3 style="margin-top:.6rem">Últimos resultados</h3>${tabla(data.results)}
+    <h3 style="margin-top:.8rem">Próximos partidos</h3>${tabla(data.fixtures)}
+    <p class="note">Actualizado al abrir el juego · Última actualización: ${realFecha(data.fetchedAt)} · Fuente: ESPN.
+    ${aviso?`<br>⚠️ ${esc(aviso)}`:''}</p></div>`;
+}
+async function loadRealPartidos(){
+  const box = document.getElementById('realPartidosBox');
+  if (!box) return;
+  try {
+    const now = new Date(), months = [];
+    for (let i=-1;i<=1;i++){
+      const d = new Date(now.getFullYear(), now.getMonth()+i, 1);
+      months.push(monthKey(d.getFullYear(), d.getMonth()));
+    }
+    const events = await fetchScoreboardMonths(months);
+    if (!events.length) throw new Error('sin datos');
+    const sy = realSeasonYear(now);
+    const data = { season:sy+'-'+String(sy+1).slice(2),
+      results:events.filter(e=>e.completed).slice(-10).reverse(),
+      fixtures:events.filter(e=>!e.completed).slice(0,10),
+      fetchedAt:Date.now() };
+    realCacheSet(REAL_PARTIDOS_KEY, data);
+    if (document.getElementById('realPartidosBox')) box.innerHTML = realPartidosHTML(data);
+  } catch(e){
+    const cached = realCacheGet(REAL_PARTIDOS_KEY);
+    if (document.getElementById('realPartidosBox'))
+      box.innerHTML = realPartidosHTML(cached, cached
+        ? 'Sin conexión o fuente no disponible: se muestra la última copia guardada.'
+        : 'Sin conexión o fuente no disponible y aún no hay copia guardada. Vuelve a abrirlo con conexión.');
+  }
+}
+function comparativaSnapshots(matches){
+  const table = {};
+  const ensure = n=>table[n] || (table[n]={name:n,pts:0,gf:0,gc:0});
+  const snaps = [];
+  matches.forEach((m,i)=>{
+    const h=ensure(m.home), a=ensure(m.away);
+    h.gf+=m.hg; h.gc+=m.ag; a.gf+=m.ag; a.gc+=m.hg;
+    if (m.hg>m.ag) h.pts+=3; else if (m.hg<m.ag) a.pts+=3; else { h.pts++; a.pts++; }
+    if ((i+1)%10===0 || i===matches.length-1){
+      const rows = Object.values(table).map(r=>({...r}))
+        .sort((x,y)=>y.pts-x.pts || (y.gf-y.gc)-(x.gf-x.gc) || y.gf-x.gf || x.name.localeCompare(y.name));
+      const pos = {}; rows.forEach((r,j)=>pos[r.name]=j+1);
+      snaps.push(pos);
+    }
+  });
+  return { snaps, teams:Object.values(table)
+    .sort((x,y)=>y.pts-x.pts || (y.gf-y.gc)-(x.gf-x.gc) || y.gf-x.gf || x.name.localeCompare(y.name))
+    .map(r=>r.name) };
+}
+function realComparativaHTML(data, aviso){
+  if (!data || !data.matches || !data.matches.length)
+    return `<div class="panel"><h3>COMPARATIVA JORNADA A JORNADA<br>La Liga Española</h3>
+    <p>⏳ Cargando la comparativa…</p>${aviso?`<p class="note">${esc(aviso)}</p>`:''}</div>`;
+  const {snaps, teams} = comparativaSnapshots(data.matches);
+  const colors = ['#111','#c22','#2743c7'];
+  const n = Math.max(1, snaps.length);
+  const lines = compSelReal.map((idx,slot)=>{
+    const team = teams[Math.min(idx, teams.length-1)];
+    const ptsArr = snaps.map((pos,r)=>
+      `${24+r*(320/Math.max(1,n-1))},${8+(pos[team]||20)*8}`).join(' ');
+    return `<polyline points="${ptsArr}" fill="none" stroke="${colors[slot]}" stroke-width="3"/>`;
+  }).join('');
+  return `<div class="panel"><h3>COMPARATIVA JORNADA A JORNADA · ${esc(seasonLabel(data.season))}<br>La Liga Española</h3>
+    ${compSelReal.map((idx,slot)=>`<div class="kv"><b style="background:${colors[slot]};color:#fff">${slot+1} COMPARA</b>
+      <span><select data-comp-sel="${slot}">${teams.map((name,j)=>
+        `<option value="${j}" ${j===Math.min(idx,teams.length-1)?'selected':''}>${esc(realShortName(name))}</option>`).join('')}</select></span></div>`).join('')}
+    <svg viewBox="0 0 360 180" style="width:100%;background:#e8e8a0;border:2px inset #ccc">
+      ${[1,5,10,15,20].map(p=>`<line x1="18" x2="352" y1="${8+p*8}" y2="${8+p*8}" stroke="#bbb"/><text x="2" y="${11+p*8}" font-size="9">${p}</text>`).join('')}
+      ${lines}</svg>
+    <p class="note">Posición tras cada jornada, calculada desde los resultados · Última actualización: ${realFecha(data.fetchedAt)} · Fuente: ESPN.
+    ${aviso?`<br>⚠️ ${esc(aviso)}`:''}</p></div>`;
+}
+async function loadRealComparativa(){
+  const box = document.getElementById('realComparativaBox');
+  if (!box) return;
+  try {
+    const now = new Date(), sy = realSeasonYear(now), months = [];
+    let y=sy, m=7;
+    while (y<now.getFullYear() || (y===now.getFullYear() && m<=now.getMonth())){
+      months.push(monthKey(y,m)); m++; if (m>11){ m=0; y++; }
+      if (months.length>12) break;
+    }
+    const events = await fetchScoreboardMonths(months);
+    const matches = events.filter(e=>e.completed)
+      .map(e=>({date:e.date,home:e.home,away:e.away,hg:e.hg,ag:e.ag}));
+    if (!matches.length) throw new Error('sin datos');
+    const data = { season:sy+'-'+String(sy+1).slice(2), matches, fetchedAt:Date.now() };
+    realCacheSet(REAL_COMPARATIVA_KEY, data);
+    if (document.getElementById('realComparativaBox')) box.innerHTML = realComparativaHTML(data), bindComparativaReal();
+  } catch(e){
+    const cached = realCacheGet(REAL_COMPARATIVA_KEY);
+    if (document.getElementById('realComparativaBox')){
+      box.innerHTML = realComparativaHTML(cached, cached
+        ? 'Sin conexión o fuente no disponible: se muestra la última copia guardada.'
+        : 'Sin conexión o fuente no disponible y aún no hay copia guardada. Vuelve a abrirlo con conexión.');
+      bindComparativaReal();
+    }
+  }
+}
+function bindComparativaReal(){
+  document.querySelectorAll('[data-comp-sel]').forEach(sel=>sel.addEventListener('change', ()=>{
+    compSelReal[+sel.getAttribute('data-comp-sel')] = +sel.value;
+    const box = document.getElementById('realComparativaBox');
+    if (box){ box.innerHTML = realComparativaHTML(realCacheGet(REAL_COMPARATIVA_KEY)); bindComparativaReal(); }
+  }));
+}
 function renderSeguimiento(tab){
   const s = slot(); const c = currentComp(s);
   const played = Math.max(0, ...Object.keys(c.results).map(Number), 0);
@@ -1823,47 +2035,14 @@ function renderSeguimiento(tab){
     body = `<div id="realTableBox">${realTableHTML(realTableCached(),
       realTableCached() ? 'Actualizando…' : '')}</div>`;
   } else if (tab==='pichichi'){
-    const list = scorersTable(s,c).slice(0,20);
-    const top = list[0];
-    let line = '';
-    if (top){
-      let cum = 0; const ptsArr = [];
-      for (let r=1;r<=Math.max(1,played);r++){ cum += top.byRound[r]||0;
-        ptsArr.push(`${20+(r-1)*(320/Math.max(1,played-1||1))},${150-cum*6}`); }
-      line = `<svg viewBox="0 0 360 170" style="width:100%;background:#cfe89a;border:2px inset #ccc">
-        ${[0,5,10,15,20].map(g=>`<line x1="16" x2="350" y1="${150-g*6}" y2="${150-g*6}" stroke="#9ab86a"/><text x="0" y="${153-g*6}" font-size="9">${g}</text>`).join('')}
-        <polyline points="${ptsArr.join(' ')}" fill="none" stroke="#111" stroke-width="3"/>
-        <text x="20" y="166" font-size="10">JORNADAS → ${esc(top.name)}: ${top.goals} goles</text></svg>`;
-    }
-    body = `<div class="panel"><h3>⚽ PICHICHI · JORNADA ${played}</h3>${line}
-      <table class="grid"><tr><th>GOL.</th><th style="text-align:left">JUGADOR</th><th style="text-align:left">EQUIPO</th></tr>
-      ${list.map(p=>`<tr class="${p.teamId===c.teamId?'me':''}"><td class="pts">${p.goals}</td>
-        <td>${esc(p.name)}</td><td>${esc(teamById(s,p.teamId).name)}</td></tr>`).join('') ||
-        '<tr><td colspan="3">Aún no hay goles.</td></tr>'}</table></div>`;
+    body = `<div id="realPichichiBox">${realPichichiHTML(realCacheGet(REAL_PICHICHI_KEY),
+      realCacheGet(REAL_PICHICHI_KEY) ? 'Actualizando…' : '')}</div>`;
   } else if (tab==='comparativa'){
-    const colors = ['#111','#c22','#2743c7'];
-    const lines = compSel.map((tid,idx)=>{
-      const ptsArr = [];
-      for (let r=1;r<=Math.max(1,played);r++){
-        const row = computeTable(s,c,r).find(x=>x.id===tid);
-        ptsArr.push(`${24+(r-1)*(320/Math.max(1,played-1||1))},${8+row.pos*8}`);
-      }
-      return `<polyline points="${ptsArr.join(' ')}" fill="none" stroke="${colors[idx]}" stroke-width="3"/>`;
-    }).join('');
-    body = `<div class="panel"><h3>COMPARATIVA JORNADA A JORNADA</h3>
-      ${compSel.map((tid,idx)=>`<div class="kv"><b style="background:${colors[idx]};color:#fff">${idx+1} COMPARA</b>
-        <span><select data-comp="${idx}">${s.teams.map(t=>
-          `<option value="${t.id}" ${t.id===tid?'selected':''}>${esc(t.name)}</option>`).join('')}</select></span></div>`).join('')}
-      <svg viewBox="0 0 360 180" style="width:100%;background:#e8e8a0;border:2px inset #ccc">
-        ${[1,5,10,15,20].map(p=>`<line x1="18" x2="352" y1="${8+p*8}" y2="${8+p*8}" stroke="#bbb"/><text x="2" y="${11+p*8}" font-size="9">${p}</text>`).join('')}
-        ${lines}</svg>
-      <p class="note">Posición en la tabla tras cada jornada.</p></div>`;
+    body = `<div id="realComparativaBox">${realComparativaHTML(realCacheGet(REAL_COMPARATIVA_KEY),
+      realCacheGet(REAL_COMPARATIVA_KEY) ? 'Actualizando…' : '')}</div>`;
   } else if (tab==='partidos'){
-    body = `<div class="panel"><h3>PARTIDOS · JORNADA ${segRound}</h3>
-      <div class="chips" style="margin:0 0 .6rem">
-        <button id="segPrev">◂</button><button class="selg">${segRound}</button><button id="segNext">▸</button>
-      </div>
-      ${resultsHTML(s,c,segRound)}</div>`;
+    body = `<div id="realPartidosBox">${realPartidosHTML(realCacheGet(REAL_PARTIDOS_KEY),
+      realCacheGet(REAL_PARTIDOS_KEY) ? 'Actualizando…' : '')}</div>`;
   } else if (tab==='analisis'){
     const t = teamById(s, segTeam);
     const rows = computeTable(s,c); const row = rows.find(r=>r.id===t.id);
@@ -1907,6 +2086,9 @@ function renderSeguimiento(tab){
   bindMatchRows(s, c, ()=>renderSeguimiento('partidos'));
   document.getElementById('segBack').addEventListener('click', renderCover);
   if (tab==='clasificacion') loadRealTable();
+  if (tab==='pichichi') loadRealPichichi();
+  if (tab==='comparativa'){ bindComparativaReal(); loadRealComparativa(); }
+  if (tab==='partidos') loadRealPartidos();
   window.scrollTo(0,0);
 }
 
