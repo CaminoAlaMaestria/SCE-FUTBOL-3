@@ -75,7 +75,7 @@
      goles, jugador, equipo y partidos sin desbordar ni doblar filas. */
   .panel.pichichi-panel { margin:.45rem .3rem; padding:.45rem .3rem; overflow:hidden; }
   .pichichi-head, .pichichi-row { display:grid; width:100%; max-width:100%;
-    grid-template-columns:2.9rem minmax(0,1fr) 5.4rem 2.3rem; align-items:center; }
+    grid-template-columns:minmax(0,1fr) 5.4rem 2.3rem 2.9rem; align-items:center; }
   .pichichi-head { background:#7ac70c; color:#fff; font-weight:800; font-size:.72rem; }
   .pichichi-head span, .pichichi-row span { min-width:0; overflow:hidden;
     text-overflow:ellipsis; white-space:nowrap; padding:.32rem .22rem; }
@@ -822,7 +822,7 @@ function renderCover(){
       <button class="btn" id="mInfo">ℹ️ Información</button>
       <button class="btn" id="mSalir">🚪 Salir</button>
     </div>
-    <div class="cover-foot">TEMPORADA 3 · <b>SHADOW</b> <i>CODES</i> ESTUDIO · v3.2</div>
+    <div class="cover-foot">TEMPORADA 3 · <b>SHADOW</b> <i>CODES</i> ESTUDIO · v3.3</div>
   </div>`;
   document.getElementById('mHistoria').addEventListener('click', ()=>renderHistoria());
   document.getElementById('mBase').addEventListener('click', ()=>renderBaseDatos());
@@ -1893,9 +1893,9 @@ function realPichichiHTML(data, aviso){
   if (!data) return `<div class="panel pichichi-panel"><h3>PICHICHI<br>La Liga Española</h3>
     <p>⏳ Cargando goleadores…</p>${aviso?`<p class="note">${esc(aviso)}</p>`:''}</div>`;
   return `<div class="panel pichichi-panel"><h3>PICHICHI · ${esc(seasonLabel(data.season))}<br>La Liga Española</h3>
-    <div class="pichichi-head"><span class="c">GOL.</span><span>JUGADOR</span><span>EQUIPO</span><span class="c">P.J.</span></div>
-    ${data.rows.map(r=>`<div class="pichichi-row"><span class="gol">${r.goals}</span><span class="jug" title="${esc(r.name)}">${esc(realShortPlayer(r.name))}</span><span>${esc(realShortName(r.team))}</span><span class="pj">${r.matches||'—'}</span></div>`).join('')}
-    <p class="note">Actualizado al abrir el juego · Última actualización: ${realFecha(data.fetchedAt)} · Fuente: ESPN · v3.2
+    <div class="pichichi-head"><span>JUGADOR</span><span>EQUIPO</span><span class="c">P.J.</span><span class="c">GOL.</span></div>
+    ${data.rows.map(r=>`<div class="pichichi-row"><span class="jug" title="${esc(r.name)}">${esc(realShortPlayer(r.name))}</span><span>${esc(realShortName(r.team))}</span><span class="pj">${r.matches||'—'}</span><span class="gol">${r.goals}</span></div>`).join('')}
+    <p class="note">Actualizado al abrir el juego · Última actualización: ${realFecha(data.fetchedAt)} · Fuente: ESPN · v3.3
     ${aviso?`<br>⚠️ ${esc(aviso)}`:''}</p></div>`;
 }
 async function loadRealPichichi(){
