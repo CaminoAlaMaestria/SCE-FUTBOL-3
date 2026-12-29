@@ -799,6 +799,7 @@ function renderCover(){
       ${item(5,'Liga Arcade', s.arcade?`Jornada ${Math.min(s.arcade.round,38)} de 38 · ${esc(teamById(s,s.arcade.teamId).name)}`:'Liga jugando tú los partidos','mArcade',true)}
       ${item(6,'Liga Entrenador', s.entrenador?`Jornada ${Math.min(s.entrenador.round,38)} de 38 · ${esc(teamById(s,s.entrenador.teamId).name)}`:'Alineación y tácticas, sin finanzas','mEntrenador',true)}
       ${item(7,'Liga Manager', s.manager?`Jornada ${Math.min(s.manager.round,38)} de 38 · ${esc(teamById(s,s.manager.teamId).name)}`:'Entrenador, fichajes y finanzas','mManager',true)}
+      ${item(8,'Temporadas 1 y 2','Capítulo 1 arcade y Capítulo 2 gestión','mTemp12')}
     </div>
     <div class="cover-side">
       <button class="btn" id="mConfig">🖥️ Configuración</button>
@@ -815,6 +816,7 @@ function renderCover(){
   document.getElementById('mArcade').addEventListener('click', ()=>enterMode('arcade'));
   document.getElementById('mEntrenador').addEventListener('click', ()=>enterMode('entrenador'));
   document.getElementById('mManager').addEventListener('click', ()=>enterMode('manager'));
+  document.getElementById('mTemp12').addEventListener('click', ()=>{ save(); window.location.href = 'https://caminoalamaestria.github.io/SCE-Futbol/'; });
   document.getElementById('mConfig').addEventListener('click', renderConfig);
   document.getElementById('mSlots').addEventListener('click', ()=>renderSlots(renderCover));
   document.getElementById('mInfo').addEventListener('click', renderInfo);
