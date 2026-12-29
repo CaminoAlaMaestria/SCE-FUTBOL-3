@@ -1738,6 +1738,55 @@ function renderHistory(i){
 
 /* ---------- Seguimiento de la Liga ---------- */
 let segRound = null, segTeam = 0, compSel = [0,2,6];
+/* Clasificación REAL de Primera División (fuente pública ESPN, sin clave, CORS abierto).
+   Se carga al abrir Seguimiento; si falla, se muestra la última guardada con su fecha. */
+const REAL_TABLE_URL = 'https://site.web.api.espn.com/apis/v2/sports/soccer/esp.1/standings';
+const REAL_TABLE_KEY = 'sce-futbol-3-clasificacion-real';
+function realTableCached(){
+  try { const d = JSON.parse(localStorage.getItem(REAL_TABLE_KEY)||'null');
+    return (d && Array.isArray(d.rows) && d.rows.length) ? d : null; } catch(e){ return null; }
+}
+function realTableHTML(data, aviso){
+  if (!data) return `<div class="panel"><h3>CLASIFICACIÓN REAL · PRIMERA DIVISIÓN</h3>
+    <p>⏳ Cargando la clasificación de verdad…</p>${aviso?`<p class="note">${esc(aviso)}</p>`:''}</div>`;
+  const fecha = new Date(data.fetchedAt).toLocaleString('es-ES',
+    {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  return `<div class="panel"><h3>CLASIFICACIÓN REAL · ${esc(data.season||'Primera División')} · JORNADA ${data.round}</h3>
+    <table class="grid"><tr><th>Nº</th><th style="text-align:left">EQUIPO</th><th>PTS.</th><th>P.J.</th><th>P.G.</th><th>P.E.</th><th>P.P.</th><th>G.F.</th><th>G.C.</th></tr>
+    ${data.rows.map(r=>`<tr class="${r.pos===1?'leader':r.pos>=18?'':''}">
+      <td class="poscell">${r.pos}</td><td>${esc(r.name)}</td><td class="pts">${r.pts}</td>
+      <td class="n">${r.pj}</td><td class="n">${r.pg}</td><td class="n">${r.pe}</td><td class="n">${r.pp}</td>
+      <td class="n">${r.gf}</td><td class="n">${r.gc}</td></tr>`).join('')}
+    </table>
+    <p class="note">Clasificación de verdad, actualizada al abrir el juego · Última actualización: ${fecha} · Fuente: ESPN.
+    ${aviso?`<br>⚠️ ${esc(aviso)}`:''}</p></div>`;
+}
+async function loadRealTable(){
+  const box = document.getElementById('realTableBox');
+  if (!box) return;
+  try {
+    const res = await fetch(REAL_TABLE_URL, {cache:'no-store'});
+    if (!res.ok) throw new Error('HTTP '+res.status);
+    const json = await res.json();
+    const st = json && json.children && json.children[0] && json.children[0].standings;
+    if (!st || !Array.isArray(st.entries) || !st.entries.length) throw new Error('sin datos');
+    const stat = (e,n)=>{ const x=(e.stats||[]).find(s=>s.name===n); return x?Math.round(x.value||0):0; };
+    const rows = st.entries.map(e=>({ pos: stat(e,'rank'), name: e.team.displayName||e.team.name,
+      pts: stat(e,'points'), pj: stat(e,'gamesPlayed'), pg: stat(e,'wins'), pe: stat(e,'ties'),
+      pp: stat(e,'losses'), gf: stat(e,'pointsFor'), gc: stat(e,'pointsAgainst') }))
+      .sort((a,b)=>a.pos-b.pos);
+    const data = { season: st.seasonDisplayName||'Primera División',
+      round: Math.max(...rows.map(r=>r.pj),0), rows, fetchedAt: Date.now() };
+    try { localStorage.setItem(REAL_TABLE_KEY, JSON.stringify(data)); } catch(e){}
+    if (document.getElementById('realTableBox')) box.innerHTML = realTableHTML(data);
+  } catch(e){
+    const cached = realTableCached();
+    if (document.getElementById('realTableBox'))
+      box.innerHTML = realTableHTML(cached, cached
+        ? 'Sin conexión o fuente no disponible: se muestra la última clasificación guardada.'
+        : 'Sin conexión o fuente no disponible y aún no hay clasificación guardada. Vuelve a abrir Seguimiento con conexión.');
+  }
+}
 function renderSeguimiento(tab){
   const s = slot(); const c = currentComp(s);
   const played = Math.max(0, ...Object.keys(c.results).map(Number), 0);
@@ -1746,11 +1795,8 @@ function renderSeguimiento(tab){
     ['partidos','Partidos'],['analisis','Análisis']];
   let body = '';
   if (tab==='clasificacion'){
-    const totalGoals = Object.values(c.results).flat().reduce((a,m)=>a+m.hg+m.ag,0);
-    const cards = Object.values(c.results).flat().flatMap(m=>m.cards||[]);
-    body = `<div class="panel"><h3>CLASIFICACIÓN · JORNADA ${played}</h3>${tableHTML(s,c)}
-      <p><b>⚽ Goles:</b> ${totalGoals} · <b>🟨 Amarillas:</b> ${cards.filter(x=>x.type==='amarilla').length}
-      · <b>🟥 Rojas:</b> ${cards.filter(x=>x.type==='roja').length}</p></div>`;
+    body = `<div id="realTableBox">${realTableHTML(realTableCached(),
+      realTableCached() ? 'Actualizando…' : '')}</div>`;
   } else if (tab==='pichichi'){
     const list = scorersTable(s,c).slice(0,20);
     const top = list[0];
@@ -1835,6 +1881,7 @@ function renderSeguimiento(tab){
   if (ana) ana.addEventListener('change', ()=>{ segTeam = +ana.value; renderSeguimiento('analisis'); });
   bindMatchRows(s, c, ()=>renderSeguimiento('partidos'));
   document.getElementById('segBack').addEventListener('click', renderCover);
+  if (tab==='clasificacion') loadRealTable();
   window.scrollTo(0,0);
 }
 
