@@ -8,7 +8,7 @@
 <meta name="description" content="SCE Fútbol temporada 3: Historia, Base de datos, Seguimiento, Amistoso, Liga Arcade, Liga Entrenador y Liga Manager. Equipos y jugadores inventados.">
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html,body { margin:0; padding:0; background:#3a3a3a; }
+  html,body { margin:0; padding:0; background:#3a3a3a; overflow-x:hidden; max-width:100vw; }
   body { font-family: Verdana, Geneva, Tahoma, sans-serif; color:#111; }
   #stage { max-width:520px; margin:0 auto; min-height:100dvh; background:#a9a9a9; position:relative;
     box-shadow:0 0 0 3px #222, 0 0 40px rgba(0,0,0,.6); padding-bottom:1rem; }
@@ -71,9 +71,21 @@
   table.grid td.n, table.grid th.n { text-align:center; }
   table.grid tr.me td { background:#ffe97a !important; font-weight:800; }
   table.grid tr.leader td { background:#e8f6c8; }
-  table.grid.pichichi { table-layout:fixed; }
-  table.grid.pichichi th, table.grid.pichichi td { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  table.grid.pichichi td.pts { font-size:1rem; }
+  /* Pichichi: filas flexibles (no tabla) para que en el móvil quepan siempre
+     goles, jugador, equipo y partidos sin desbordar ni doblar filas. */
+  .panel.pichichi-panel { margin:.45rem .3rem; padding:.45rem .3rem; overflow:hidden; }
+  .pichichi-head, .pichichi-row { display:grid; width:100%; max-width:100%;
+    grid-template-columns:2.9rem minmax(0,1fr) 5.4rem 2.3rem; align-items:center; }
+  .pichichi-head { background:#7ac70c; color:#fff; font-weight:800; font-size:.72rem; }
+  .pichichi-head span, .pichichi-row span { min-width:0; overflow:hidden;
+    text-overflow:ellipsis; white-space:nowrap; padding:.32rem .22rem; }
+  .pichichi-row { background:#d9d9d9; border-top:1px solid #9a9a9a; font-size:.8rem; }
+  .pichichi-row:nth-child(even) { background:#c4cfe0; }
+  .pichichi-row .gol { background:#333; color:#ffe600; font-weight:900; font-size:1.12rem;
+    text-align:center; align-self:stretch; display:flex; align-items:center; justify-content:center; }
+  .pichichi-row .jug { font-weight:700; }
+  .pichichi-row .pj { text-align:center; }
+  .pichichi-head .c, .pichichi-row .c { text-align:center; }
   .poscell { background:#2743c7 !important; color:#fff; font-weight:900; text-align:center; }
   .pts { background:#333 !important; color:#fff; font-weight:900; text-align:center; }
   .arrow-up { color:#1d7a34; font-weight:900; } .arrow-down { color:#c22; font-weight:900; } .arrow-eq { color:#666; }
@@ -810,7 +822,7 @@ function renderCover(){
       <button class="btn" id="mInfo">ℹ️ Información</button>
       <button class="btn" id="mSalir">🚪 Salir</button>
     </div>
-    <div class="cover-foot">TEMPORADA 3 · <b>SHADOW</b> <i>CODES</i> ESTUDIO · TEMPORADA 3</div>
+    <div class="cover-foot">TEMPORADA 3 · <b>SHADOW</b> <i>CODES</i> ESTUDIO · v3.2</div>
   </div>`;
   document.getElementById('mHistoria').addEventListener('click', ()=>renderHistoria());
   document.getElementById('mBase').addEventListener('click', ()=>renderBaseDatos());
@@ -1776,9 +1788,9 @@ function realShortName(name){
 }
 function realShortPlayer(name){
   const n = String(name||'').trim();
-  if (n.length <= 14) return n;
+  if (n.length <= 15) return n;
   const parts = n.split(/\s+/);
-  if (parts.length === 1) return n.slice(0,13) + '.';
+  if (parts.length === 1) return n.slice(0,14) + '.';
   let surname = parts[parts.length-1];
   if (surname.length > 12) surname = surname.slice(0,11) + '.';
   return parts[0][0] + '. ' + surname;
@@ -1878,15 +1890,12 @@ async function fetchScoreboardMonths(months){
   return Object.values(byId).sort((a,b)=>a.date<b.date?-1:1);
 }
 function realPichichiHTML(data, aviso){
-  if (!data) return `<div class="panel"><h3>PICHICHI<br>La Liga Española</h3>
+  if (!data) return `<div class="panel pichichi-panel"><h3>PICHICHI<br>La Liga Española</h3>
     <p>⏳ Cargando goleadores…</p>${aviso?`<p class="note">${esc(aviso)}</p>`:''}</div>`;
-  return `<div class="panel"><h3>PICHICHI · ${esc(seasonLabel(data.season))}<br>La Liga Española</h3>
-    <table class="grid pichichi"><colgroup><col style="width:15%"><col style="width:41%"><col style="width:30%"><col style="width:14%"></colgroup>
-    <tr><th>GOL.</th><th style="text-align:left">JUGADOR</th><th style="text-align:left">EQUIPO</th><th>P.J.</th></tr>
-    ${data.rows.map(r=>`<tr><td class="pts">${r.goals}</td><td title="${esc(r.name)}">${esc(realShortPlayer(r.name))}</td>
-      <td>${esc(realShortName(r.team))}</td><td class="n">${r.matches||'—'}</td></tr>`).join('')}
-    </table>
-    <p class="note">Actualizado al abrir el juego · Última actualización: ${realFecha(data.fetchedAt)} · Fuente: ESPN.
+  return `<div class="panel pichichi-panel"><h3>PICHICHI · ${esc(seasonLabel(data.season))}<br>La Liga Española</h3>
+    <div class="pichichi-head"><span class="c">GOL.</span><span>JUGADOR</span><span>EQUIPO</span><span class="c">P.J.</span></div>
+    ${data.rows.map(r=>`<div class="pichichi-row"><span class="gol">${r.goals}</span><span class="jug" title="${esc(r.name)}">${esc(realShortPlayer(r.name))}</span><span>${esc(realShortName(r.team))}</span><span class="pj">${r.matches||'—'}</span></div>`).join('')}
+    <p class="note">Actualizado al abrir el juego · Última actualización: ${realFecha(data.fetchedAt)} · Fuente: ESPN · v3.2
     ${aviso?`<br>⚠️ ${esc(aviso)}`:''}</p></div>`;
 }
 async function loadRealPichichi(){
