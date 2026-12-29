@@ -1746,6 +1746,31 @@ function realTableCached(){
   try { const d = JSON.parse(localStorage.getItem(REAL_TABLE_KEY)||'null');
     return (d && Array.isArray(d.rows) && d.rows.length) ? d : null; } catch(e){ return null; }
 }
+/* Nombres cortos para que ninguna fila se doble en el móvil (Rafa, 2026-12-29). */
+const REAL_SHORT_NAMES = {
+  'Racing de Santander':'Racing Sant.', 'Racing Santander':'Racing Sant.',
+  'Atlético de Madrid':'Atlético', 'Atletico Madrid':'Atlético', 'Atlético Madrid':'Atlético',
+  'Real Sociedad':'R. Sociedad', 'Deportivo de La Coruña':'Deportivo',
+  'Deportivo La Coruña':'Deportivo', 'Rayo Vallecano':'Rayo',
+  'Celta de Vigo':'Celta', 'RC Celta':'Celta', 'Athletic Club':'Athletic',
+  'RCD Espanyol':'Espanyol', 'Espanyol Barcelona':'Espanyol',
+  'Real Betis Balompié':'Betis', 'Real Betis':'Betis', 'Valencia CF':'Valencia',
+  'Sevilla FC':'Sevilla', 'Villarreal CF':'Villarreal', 'FC Barcelona':'Barcelona',
+  'CA Osasuna':'Osasuna', 'RCD Mallorca':'Mallorca', 'Deportivo Alavés':'Alavés',
+  'Real Oviedo':'Oviedo', 'Elche CF':'Elche', 'Levante UD':'Levante',
+  'Getafe CF':'Getafe', 'Girona FC':'Girona', 'UD Las Palmas':'Las Palmas',
+  'Real Valladolid':'Valladolid', 'CD Leganés':'Leganés'
+};
+function realShortName(name){
+  const n = String(name||'').trim();
+  if (REAL_SHORT_NAMES[n]) return REAL_SHORT_NAMES[n];
+  if (n.length <= 13) return n;
+  const clean = n.replace(/\s+(CF|FC|UD|CD|RCD|CA|SD|AD)$/i,'');
+  if (clean.length <= 13) return clean;
+  const words = clean.split(/\s+/);
+  if (words.length > 1) return words[0] + ' ' + words[words.length-1][0] + '.';
+  return clean.slice(0,12) + '.';
+}
 function realTableHTML(data, aviso){
   if (!data) return `<div class="panel"><h3>CLASIFICACIÓN REAL · PRIMERA DIVISIÓN</h3>
     <p>⏳ Cargando la clasificación de verdad…</p>${aviso?`<p class="note">${esc(aviso)}</p>`:''}</div>`;
@@ -1754,7 +1779,7 @@ function realTableHTML(data, aviso){
   return `<div class="panel"><h3>CLASIFICACIÓN REAL · ${esc(data.season||'Primera División')} · JORNADA ${data.round}</h3>
     <table class="grid"><tr><th>Nº</th><th style="text-align:left">EQUIPO</th><th>PTS.</th><th>P.J.</th><th>P.G.</th><th>P.E.</th><th>P.P.</th><th>G.F.</th><th>G.C.</th></tr>
     ${data.rows.map(r=>`<tr class="${r.pos===1?'leader':r.pos>=18?'':''}">
-      <td class="poscell">${r.pos}</td><td>${esc(r.name)}</td><td class="pts">${r.pts}</td>
+      <td class="poscell">${r.pos}</td><td style="white-space:nowrap">${esc(realShortName(r.name))}</td><td class="pts">${r.pts}</td>
       <td class="n">${r.pj}</td><td class="n">${r.pg}</td><td class="n">${r.pe}</td><td class="n">${r.pp}</td>
       <td class="n">${r.gf}</td><td class="n">${r.gc}</td></tr>`).join('')}
     </table>
