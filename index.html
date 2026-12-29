@@ -342,11 +342,17 @@ function toast(msg){ document.querySelectorAll('.toast').forEach(e=>e.remove());
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>d.remove(), 3400); }
 /* Botones +/−: un toque un paso, manteniendo sigue hasta soltar (acelerando) */
 function bindHold(el, fn){
-  let t1=null, t2=null, delay=170;
-  const step=()=>{ fn(); delay=Math.max(28, delay*0.82); t2=setTimeout(step, delay); };
-  const start=(e)=>{ e.preventDefault(); fn(); delay=170; t1=setTimeout(step, 380); };
-  const stop=()=>{ clearTimeout(t1); clearTimeout(t2); t1=t2=null; };
-  el.addEventListener('pointerdown', start);
+  if (!el) return;
+  let t1=null, t2=null, delay=170, activo=false;
+  const step=()=>{ if (!activo){ stop(); return; }
+    fn(); delay=Math.max(28, delay*0.82); t2=setTimeout(step, delay); };
+  const start=(e)=>{ e.preventDefault(); if (activo) return; activo=true;
+    fn(); delay=170; t1=setTimeout(step, 380); };
+  const stop=()=>{ activo=false; clearTimeout(t1); clearTimeout(t2); t1=t2=null;
+    window.removeEventListener('pointerup', stop);
+    window.removeEventListener('pointercancel', stop); };
+  el.addEventListener('pointerdown', e=>{ window.addEventListener('pointerup', stop);
+    window.addEventListener('pointercancel', stop); start(e); });
   ['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev, stop));
   el.addEventListener('contextmenu', e=>e.preventDefault());
 }
@@ -876,7 +882,7 @@ function renderCover(){
       <button class="btn" id="mInfo">ℹ️ Información</button>
       <button class="btn" id="mSalir">🚪 Salir</button>
     </div>
-    <div class="cover-foot">TEMPORADA 3 · <b>SHADOW</b> <i>CODES</i> ESTUDIO · v3.8</div>
+    <div class="cover-foot">TEMPORADA 3 · <b>SHADOW</b> <i>CODES</i> ESTUDIO · v3.9</div>
   </div>`;
   document.getElementById('mHistoria').addEventListener('click', ()=>renderHistoria());
   document.getElementById('mBase').addEventListener('click', ()=>renderBaseDatos());
@@ -1951,7 +1957,7 @@ function realPichichiHTML(data, aviso){
   return `<div class="panel pichichi-panel"><h3>PICHICHI · ${esc(seasonLabel(data.season))}<br>La Liga Española</h3>
     <div class="pichichi-head"><span>JUGADOR</span><span>EQUIPO</span><span class="c">P.J.</span><span class="c">TA</span><span class="c">TR</span><span class="c">P</span><span class="c">C</span><span class="c">GOL.</span></div>
     ${data.rows.map(r=>`<div class="pichichi-row"><span class="jug" title="${esc(r.name)}">${esc(realShortPlayer(r.name))}</span><span title="${esc(r.team)}">${esc(realShortName(r.team))}</span><span class="pj">${r.matches??'—'}</span><span class="mini">${r.yellow??'—'}</span><span class="mini">${r.red??'—'}</span><span class="mini">${r.penalty??'—'}</span><span class="mini">${r.headed??'—'}</span><span class="gol">${r.goals}</span></div>`).join('')}
-    <p class="note">TA tarjeta amarilla · TR tarjeta roja · P goles de penalti · C goles de cabeza<br>Actualizado al abrir el juego · Última actualización: ${realFecha(data.fetchedAt)} · Fuente: ESPN · v3.8
+    <p class="note">TA tarjeta amarilla · TR tarjeta roja · P goles de penalti · C goles de cabeza<br>Actualizado al abrir el juego · Última actualización: ${realFecha(data.fetchedAt)} · Fuente: ESPN · v3.9
     ${aviso?`<br>⚠️ ${esc(aviso)}`:''}</p></div>`;
 }
 async function loadRealPichichi(){
@@ -2599,7 +2605,7 @@ function renderTacticas(mode){
   const team = teamById(s,c.teamId);
   const xi = userXI(s,c);
   const trainRow = (key,label)=>`<div class="decrow"><span class="lab">${label}</span>
-    <span class="val">${c.train[key]}</span>
+    <span class="val" id="trainVal-${key}">${c.train[key]}</span>
     <span class="pm"><button data-train="${key}:1">▲</button><button data-train="${key}:-1">▼</button></span></div>`;
   $app.innerHTML = `${topbar(modeLabel(mode),s,c)}
     <div class="titlebar dark">TÁCTICAS · ${esc(team.name.toUpperCase())}</div>
@@ -2631,7 +2637,8 @@ function renderTacticas(mode){
   }));
   document.querySelectorAll('[data-train]').forEach(b=>{
     const [key,dir] = b.getAttribute('data-train').split(':');
-    bindHold(b, ()=>{ c.train[key] = clamp(c.train[key] + (+dir), 0, 100); touch(); renderTacticas(mode); });
+    bindHold(b, ()=>{ c.train[key] = clamp(c.train[key] + (+dir), 0, 100); touch();
+      const e=document.getElementById('trainVal-'+key); if(e) e.textContent=c.train[key]; });
   });
   document.getElementById('taSave').addEventListener('click', ()=>{
     c.tacticSaved = { formation:c.formation, posMode:c.posMode, train:{...c.train}, lineup:c.lineup.slice(), bench:(c.bench||[]).slice() };
@@ -2717,7 +2724,7 @@ function renderComprar(mode){
         <p>Precio: <b>${sel.price} millones</b> · Cláusula: <b>${Math.round(sel.price*1.5)} millones</b> ·
         Disponible: ${fmtPts(c.money)}</p>
         <div class="decrow"><span class="lab">TU OFERTA (millones)</span>
-          <span class="val red">${buyOffer}</span>
+          <span class="val red" id="offerVal">${buyOffer}</span>
           <span class="pm"><button id="offerUp">▲</button><button id="offerDown">▼</button></span></div>
         <div class="backrow" style="margin:.4rem 0 0">
           <button class="btn primary" id="offerGo">🤝 Hacer oferta</button>
@@ -2734,8 +2741,9 @@ function renderComprar(mode){
     renderComprar(mode);
   }));
   const up = document.getElementById('offerUp'), down = document.getElementById('offerDown');
-  if (up) bindHold(up, ()=>{ buyOffer = clamp(buyOffer+1,0,9999); renderComprar(mode); });
-  if (down) bindHold(down, ()=>{ buyOffer = clamp(buyOffer-1,0,9999); renderComprar(mode); });
+  const updOffer=()=>{ const e=document.getElementById('offerVal'); if(e) e.textContent=buyOffer; };
+  if (up) bindHold(up, ()=>{ buyOffer = clamp(buyOffer+1,0,9999); updOffer(); });
+  if (down) bindHold(down, ()=>{ buyOffer = clamp(buyOffer-1,0,9999); updOffer(); });
   const doBuy = (amount, sure)=>{
     if (!sel) return;
     const cost = amount*1000000;
@@ -2786,7 +2794,7 @@ function renderVender(mode){
             <button class="btn primary" id="sellAccept">✅ Aceptar oferta</button>
             <button class="btn red" id="sellReject">❌ Rechazar</button></div>`:''}
         <div class="decrow"><span class="lab">PRECIO DE VENTA (millones)</span>
-          <span class="val red">${sellPrice}</span>
+          <span class="val red" id="sellVal">${sellPrice}</span>
           <span class="pm"><button id="sellUp">▲</button><button id="sellDown">▼</button></span></div>
         <div class="backrow" style="margin:.4rem 0 0">
           <button class="btn primary" id="sellList" ${c.lineup.includes(sel.id)?'disabled':''}>🏷️ Poner en venta</button>
@@ -2804,8 +2812,9 @@ function renderVender(mode){
     renderVender(mode);
   }));
   const up=document.getElementById('sellUp'), down=document.getElementById('sellDown');
-  if (up) bindHold(up, ()=>{ sellPrice=clamp(sellPrice+1,1,9999); renderVender(mode); });
-  if (down) bindHold(down, ()=>{ sellPrice=clamp(sellPrice-1,1,9999); renderVender(mode); });
+  const updSell=()=>{ const e=document.getElementById('sellVal'); if(e) e.textContent=sellPrice; };
+  if (up) bindHold(up, ()=>{ sellPrice=clamp(sellPrice+1,1,9999); updSell(); });
+  if (down) bindHold(down, ()=>{ sellPrice=clamp(sellPrice-1,1,9999); updSell(); });
   const listBtn=document.getElementById('sellList');
   if (listBtn) listBtn.addEventListener('click', ()=>{
     c.listed[sel.id] = { price:sellPrice, bestOffer:null };
@@ -2865,14 +2874,14 @@ function renderDecisiones(mode){
   const f = c.finished?null:userFixture(c);
   const rows = computeTable(s,c);
   const decRow = (label, val, key, step, fmt)=>`<div class="decrow"><span class="lab">${label}</span>
-    <span class="val">${fmt(val)}</span>
+    <span class="val" id="decVal-${key}">${fmt(val)}</span>
     <span class="pm"><button data-dec="${key}:${step}">▲</button><button data-dec="${key}:${-step}">▼</button></span></div>`;
   $app.innerHTML = `${topbar(modeLabel(mode),s,c)}
     <div class="titlebar blue">DECISIONES ECONÓMICAS</div>
     <div class="panel">
       <div style="text-align:center">${crestSVG(teamById(s,c.teamId),64)}</div>
-      <div class="kv"><b>DISPONIBLE</b><span>${fmtPts(c.money)}</span></div>
-      <div class="kv"><b>CRÉDITO ACTUAL</b><span>${fmtPts(c.credit)}</span></div>
+      <div class="kv"><b>DISPONIBLE</b><span id="decMoney">${fmtPts(c.money)}</span></div>
+      <div class="kv"><b>CRÉDITO ACTUAL</b><span id="decCredit">${fmtPts(c.credit)}</span></div>
       ${decRow('🎟️ PRECIO DE LAS ENTRADAS', c.ticket, 'ticket', 250, v=>fmtNum(v)+' pts')}
       ${decRow('📣 PRECIO POR VALLA PUBLICITARIA', c.board, 'board', 25000, v=>fmtNum(v)+' pts')}
       ${decRow('🏦 AUMENTAR EL CRÉDITO (millones)', 0, 'creditUp', 10, v=>v+' mill.')}
@@ -2901,7 +2910,17 @@ function renderDecisiones(mode){
         const pay = Math.min(c.credit, c.money, d*1000000);
         c.credit -= pay; c.money -= pay;
       }
-      touch(); renderDecisiones(mode);
+      touch();
+      // Como en la temporada 2: se actualiza solo el número, sin repintar
+      // la pantalla (repintarla destruía el botón pulsado y se rayaba).
+      const set=(id,txt)=>{ const e=document.getElementById(id); if(e) e.textContent=txt; };
+      set('decVal-ticket', fmtNum(c.ticket)+' pts');
+      set('decVal-board', fmtNum(c.board)+' pts');
+      set('decVal-creditWeeks', c.creditWeeks+' SEMANAS');
+      set('decVal-primaWin', (c.primaWin/1000000)+' mill.');
+      set('decVal-primaDraw', (c.primaDraw/1000000)+' mill.');
+      set('decMoney', fmtPts(c.money));
+      set('decCredit', fmtPts(c.credit));
     });
   });
   document.getElementById('decBack').addEventListener('click', ()=>renderHub(mode));
