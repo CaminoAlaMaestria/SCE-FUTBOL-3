@@ -2024,6 +2024,119 @@ function bindComparativaReal(){
     if (box){ box.innerHTML = realComparativaHTML(realCacheGet(REAL_COMPARATIVA_KEY)); bindComparativaReal(); }
   }));
 }
+/* Análisis de La Liga Española (ESPN, sin clave, CORS abierto): posición, racha,
+   goles, próximo rival y goleadores del equipo, todo derivado de los datos.
+   Se carga al abrir la pestaña; sin conexión, última copia guardada con su fecha. */
+const REAL_ANALISIS_KEY = 'sce-futbol-3-analisis';
+let segTeamReal = 0;
+function realAnalisisHTML(data, aviso){
+  if (!data || !data.rows || !data.rows.length)
+    return `<div class="panel"><h3>ANÁLISIS<br>La Liga Española</h3>
+    <p>⏳ Cargando el análisis…</p>${aviso?`<p class="note">${esc(aviso)}</p>`:''}</div>`;
+  segTeamReal = Math.min(Math.max(0, segTeamReal), data.rows.length-1);
+  const r = data.rows[segTeamReal];
+  const mine = (data.events||[]).filter(e=>e.home===r.name || e.away===r.name);
+  const played = mine.filter(e=>e.completed);
+  const last5 = played.slice(-5);
+  const form = last5.map(e=>{
+    const gf = e.home===r.name ? e.hg : e.ag, gc = e.home===r.name ? e.ag : e.hg;
+    return gf>gc ? 'V' : gf<gc ? 'D' : 'E';
+  });
+  const last = played[played.length-1];
+  const next = mine.find(e=>!e.completed);
+  const scorers = (data.scorers||[]).filter(x=>x.team===r.name);
+  const leader = data.rows[0], drop = data.rows[17];
+  const gapLeader = leader.pts - r.pts;
+  const gapDrop = drop ? r.pts - drop.pts : 0;
+  const gfAvg = r.pj ? (r.gf/r.pj).toFixed(2).replace('.',',') : '—';
+  const gcAvg = r.pj ? (r.gc/r.pj).toFixed(2).replace('.',',') : '—';
+  const resultLine = e=>{
+    const gf = e.home===r.name ? e.hg : e.ag, gc = e.home===r.name ? e.ag : e.hg;
+    const rival = e.home===r.name ? e.away : e.home;
+    const donde = e.home===r.name ? 'en casa' : 'fuera';
+    return `${gf>gc?'Victoria':gf<gc?'Derrota':'Empate'} ${gf}-${gc} ${donde} ante ${realShortName(rival)}`;
+  };
+  return `<div class="panel"><h3>🎙️ ANÁLISIS · ${esc(seasonLabel(data.season))}<br>La Liga Española · JORNADA ${data.round}</h3>
+    <div class="kv"><b>Comentario del</b><span><select id="anaTeamReal">${data.rows.map((x,j)=>
+      `<option value="${j}" ${j===segTeamReal?'selected':''}>${esc(realShortName(x.name))}</option>`).join('')}</select></span></div>
+    <div class="news">
+      <div class="it"><b>Novedades en el equipo:</b></div>
+      <div class="it">El ${esc(realShortName(r.name))} va ${r.pos}º con ${r.pts} puntos en ${r.pj} partidos
+      (${r.pg} victorias, ${r.pe} empates, ${r.pp} derrotas), con ${r.gf} goles a favor y ${r.gc} en contra
+      (diferencia ${r.gf-r.gc>=0?'+':''}${r.gf-r.gc}).</div>
+      <div class="it">Racha de los últimos ${last5.length} partidos: ${form.join(' ')||'—'}.
+      ${last?`El último: ${esc(resultLine(last))} (${esc(realPartidoFecha(last.date))}).`:''}</div>
+      <div class="it">Marca ${gfAvg} goles por partido y encaja ${gcAvg}.
+      ${r.pos===1?'Es el líder de la clasificación.':`Está a ${gapLeader} puntos del líder, ${esc(realShortName(leader.name))}.`}
+      ${r.pos>=18?'Está en puestos de descenso.':drop?`Tiene ${gapDrop} puntos de ventaja sobre el descenso.` : ''}</div>
+      ${scorers.length?`<div class="it">Sus goleadores en la tabla del Pichichi: ${scorers.map(x=>
+        `${esc(x.name)} (${x.goals})`).join(', ')}.</div>`:''}
+      ${next?`<div class="it">Próximo partido: ${next.home===r.name?'en casa ante':'fuera ante'}
+        ${esc(realShortName(next.home===r.name?next.away:next.home))}, ${esc(realPartidoFecha(next.date))}.</div>`
+        :'<div class="it">Sin próximo partido en el calendario cargado.</div>'}
+    </div>
+    <table class="grid"><tr><th>Nº</th><th style="text-align:left">EQUIPO</th><th>PTS.</th><th>P.J.</th><th>P.G.</th><th>P.E.</th><th>P.P.</th><th>G.F.</th><th>G.C.</th></tr>
+    <tr><td class="poscell">${r.pos}</td><td style="white-space:nowrap">${esc(realShortName(r.name))}</td><td class="pts">${r.pts}</td>
+    <td class="n">${r.pj}</td><td class="n">${r.pg}</td><td class="n">${r.pe}</td><td class="n">${r.pp}</td>
+    <td class="n">${r.gf}</td><td class="n">${r.gc}</td></tr></table>
+    <p class="note">Actualizado al abrir el juego · Última actualización: ${realFecha(data.fetchedAt)} · Fuente: ESPN.
+    ${aviso?`<br>⚠️ ${esc(aviso)}`:''}</p></div>`;
+}
+function bindAnalisisReal(){
+  const sel = document.getElementById('anaTeamReal');
+  if (sel) sel.addEventListener('change', ()=>{
+    segTeamReal = +sel.value;
+    const box = document.getElementById('realAnalisisBox');
+    if (box){ box.innerHTML = realAnalisisHTML(realCacheGet(REAL_ANALISIS_KEY)); bindAnalisisReal(); }
+  });
+}
+async function loadRealAnalisis(){
+  const box = document.getElementById('realAnalisisBox');
+  if (!box) return;
+  try {
+    const now = new Date(), months = [];
+    for (let i=-2;i<=1;i++){
+      const d = new Date(now.getFullYear(), now.getMonth()+i, 1);
+      months.push(monthKey(d.getFullYear(), d.getMonth()));
+    }
+    const [stRes, statsRes, events] = await Promise.all([
+      fetch(REAL_TABLE_URL, {cache:'no-store'}),
+      fetch(REAL_STATS_URL, {cache:'no-store'}),
+      fetchScoreboardMonths(months)
+    ]);
+    if (!stRes.ok) throw new Error('HTTP '+stRes.status);
+    const stJson = await stRes.json();
+    const st = stJson && stJson.children && stJson.children[0] && stJson.children[0].standings;
+    if (!st || !Array.isArray(st.entries) || !st.entries.length) throw new Error('sin datos');
+    const stat = (e,n)=>{ const x=(e.stats||[]).find(s=>s.name===n); return x?Math.round(x.value||0):0; };
+    const rows = st.entries.map(e=>({ pos: stat(e,'rank'), name: e.team.displayName||e.team.name,
+      pts: stat(e,'points'), pj: stat(e,'gamesPlayed'), pg: stat(e,'wins'), pe: stat(e,'ties'),
+      pp: stat(e,'losses'), gf: stat(e,'pointsFor'), gc: stat(e,'pointsAgainst') }))
+      .sort((a,b)=>a.pos-b.pos);
+    let scorers = [];
+    if (statsRes.ok){
+      const statsJson = await statsRes.json();
+      const cat = (statsJson.stats||[]).find(x=>x.name==='goalsLeaders');
+      if (cat && cat.leaders) scorers = cat.leaders.slice(0,20).map(l=>({
+        name:l.athlete.displayName, team:(l.athlete.team||{}).displayName||'',
+        goals:Math.round(l.value||0) }));
+    }
+    const data = { season: st.seasonDisplayName||'Primera División',
+      round: Math.max(...rows.map(r=>r.pj),0), rows, scorers,
+      events: events.map(e=>({date:e.date,home:e.home,away:e.away,hg:e.hg,ag:e.ag,completed:e.completed})),
+      fetchedAt: Date.now() };
+    realCacheSet(REAL_ANALISIS_KEY, data);
+    if (document.getElementById('realAnalisisBox')){ box.innerHTML = realAnalisisHTML(data); bindAnalisisReal(); }
+  } catch(e){
+    const cached = realCacheGet(REAL_ANALISIS_KEY);
+    if (document.getElementById('realAnalisisBox')){
+      box.innerHTML = realAnalisisHTML(cached, cached
+        ? 'Sin conexión o fuente no disponible: se muestra la última copia guardada.'
+        : 'Sin conexión o fuente no disponible y aún no hay copia guardada. Vuelve a abrirlo con conexión.');
+      bindAnalisisReal();
+    }
+  }
+}
 function renderSeguimiento(tab){
   const s = slot(); const c = currentComp(s);
   const played = Math.max(0, ...Object.keys(c.results).map(Number), 0);
@@ -2044,29 +2157,8 @@ function renderSeguimiento(tab){
     body = `<div id="realPartidosBox">${realPartidosHTML(realCacheGet(REAL_PARTIDOS_KEY),
       realCacheGet(REAL_PARTIDOS_KEY) ? 'Actualizando…' : '')}</div>`;
   } else if (tab==='analisis'){
-    const t = teamById(s, segTeam);
-    const rows = computeTable(s,c); const row = rows.find(r=>r.id===t.id);
-    const form = [];
-    for (let r=played;r>=1 && form.length<5;r--){
-      const m = (c.results[r]||[]).find(x=>x.h===t.id||x.a===t.id);
-      if (!m) continue;
-      const gf = m.h===t.id?m.hg:m.ag, gc = m.h===t.id?m.ag:m.hg;
-      form.push(gf>gc?'V':gf<gc?'D':'E');
-    }
-    const newsTeam = c.news.filter(n=>n.text.includes(t.name)).slice(0,6);
-    body = `<div class="panel"><h3>🎙️ ANÁLISIS DE LA JORNADA</h3>
-      <div class="kv"><b>Comentario del</b><span><select id="anaTeam">${s.teams.map(x=>
-        `<option value="${x.id}" ${x.id===segTeam?'selected':''}>${esc(x.name)}</option>`).join('')}</select></span></div>
-      <div style="text-align:center">${crestSVG(t,64)}</div>
-      <div class="news">
-        <div class="it"><b>Novedades en el equipo:</b></div>
-        <div class="it">El ${esc(t.name)} va ${row.pos}º con ${row.pts} puntos (${row.pg} victorias, ${row.pe} empates,
-        ${row.pp} derrotas), ${row.gf} goles a favor y ${row.gc} en contra. Últimos resultados: ${form.join(' ')||'—'}.</div>
-        <div class="it">Su entrenador, ${esc(t.coach)}, cuenta con una plantilla de media ${teamMedia(t)}.
-        ${row.pos<=4?'Está en puestos de honor y la afición sueña.':row.pos>=18?'La zona baja aprieta y cada punto vale oro.':'La temporada está en un punto clave.'}</div>
-        ${newsTeam.map(n=>`<div class="it">${esc(n.text)}</div>`).join('')}
-      </div>
-      <p class="note">Actualizado hasta la jornada ${played}.</p></div>`;
+    body = `<div id="realAnalisisBox">${realAnalisisHTML(realCacheGet(REAL_ANALISIS_KEY),
+      realCacheGet(REAL_ANALISIS_KEY) ? 'Actualizando…' : '')}</div>`;
   }
   $app.innerHTML = `
     <div class="titlebar">👁️ SEGUIMIENTO DE LA LIGA</div>
@@ -2081,14 +2173,13 @@ function renderSeguimiento(tab){
   const prev = document.getElementById('segPrev'), next = document.getElementById('segNext');
   if (prev) prev.addEventListener('click', ()=>{ segRound = Math.max(1, segRound-1); renderSeguimiento('partidos'); });
   if (next) next.addEventListener('click', ()=>{ segRound = Math.min(Math.max(1,played), segRound+1); renderSeguimiento('partidos'); });
-  const ana = document.getElementById('anaTeam');
-  if (ana) ana.addEventListener('change', ()=>{ segTeam = +ana.value; renderSeguimiento('analisis'); });
   bindMatchRows(s, c, ()=>renderSeguimiento('partidos'));
   document.getElementById('segBack').addEventListener('click', renderCover);
   if (tab==='clasificacion') loadRealTable();
   if (tab==='pichichi') loadRealPichichi();
   if (tab==='comparativa'){ bindComparativaReal(); loadRealComparativa(); }
   if (tab==='partidos') loadRealPartidos();
+  if (tab==='analisis'){ bindAnalisisReal(); loadRealAnalisis(); }
   window.scrollTo(0,0);
 }
 
