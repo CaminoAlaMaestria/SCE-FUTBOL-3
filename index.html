@@ -129,12 +129,22 @@
   .pchip .nm { display:block; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .pchip .lv { color:#ffe600; font-weight:900; }
   .pchip.sel { background:#b71f0e; border-color:#ffe600; }
-  .prow { display:flex; align-items:center; gap:.4rem; width:100%; text-align:left; background:#d9d9d9;
-    border:2px outset #eee; padding:.38rem .45rem; font-size:.86rem; margin-bottom:.3rem; }
-  .prow.sel { background:#ffe97a; border-style:inset; }
-  .prow .pos { background:#2743c7; color:#fff; font-weight:900; font-size:.7rem; padding:.18rem .3rem; min-width:2.4rem; text-align:center; }
-  .prow .nm { flex:1; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .prow .at { font-size:.72rem; color:#123; background:#a9c6de; padding:.15rem .25rem; font-weight:700; }
+  .prow { display:flex; align-items:center; gap:.28rem; width:100%; text-align:left; background:#d9d9d9;
+    border:2px outset #eee; padding:.34rem .32rem; font-size:.86rem; margin-bottom:.3rem; }
+  .prow.pos-POR { background:#ffedb3; } .prow.pos-DEF { background:#c3dcf7; }
+  .prow.pos-MED { background:#c6e7b8; } .prow.pos-DEL { background:#f7c9c9; }
+  .prow.sel { border-style:inset; outline:3px solid #111; outline-offset:-3px; }
+  .prow .pos { background:#2743c7; color:#fff; font-weight:900; font-size:.68rem; padding:.18rem .22rem; min-width:2.05rem; text-align:center; }
+  .prow.pos-POR .pos { background:#a86e00; } .prow.pos-DEF .pos { background:#1d4fa1; }
+  .prow.pos-MED .pos { background:#2e7d1e; } .prow.pos-DEL .pos { background:#b01e1e; }
+  .prow .nm { flex:1 1 auto; min-width:0; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .prow .at { font-size:.66rem; letter-spacing:-.02em; white-space:nowrap; color:#123; background:rgba(255,255,255,.55); padding:.15rem .18rem; font-weight:700; }
+  .poslegend { display:flex; flex-wrap:wrap; gap:.3rem; margin:.45rem 0; font-size:.74rem; font-weight:800; }
+  .poslegend span { padding:.22rem .45rem; border:2px outset #eee; }
+  .poslegend .pos-POR { background:#ffedb3; } .poslegend .pos-DEF { background:#c3dcf7; }
+  .poslegend .pos-MED { background:#c6e7b8; } .poslegend .pos-DEL { background:#f7c9c9; }
+  .pchip.pos-POR { border-color:#ffd23e; } .pchip.pos-DEF { border-color:#6db3ff; }
+  .pchip.pos-MED { border-color:#7ee06b; } .pchip.pos-DEL { border-color:#ff7b7b; }
   .prow .me { font-weight:900; background:#333; color:#ffe600; padding:.15rem .4rem; }
   .prow .bad { color:#c22; font-weight:900; }
   .bar { height:.85rem; background:#222; position:relative; margin:.15rem 0 .45rem; }
@@ -823,7 +833,7 @@ function renderCover(){
       <button class="btn" id="mInfo">ℹ️ Información</button>
       <button class="btn" id="mSalir">🚪 Salir</button>
     </div>
-    <div class="cover-foot">TEMPORADA 3 · <b>SHADOW</b> <i>CODES</i> ESTUDIO · v3.5</div>
+    <div class="cover-foot">TEMPORADA 3 · <b>SHADOW</b> <i>CODES</i> ESTUDIO · v3.6</div>
   </div>`;
   document.getElementById('mHistoria').addEventListener('click', ()=>renderHistoria());
   document.getElementById('mBase').addEventListener('click', ()=>renderBaseDatos());
@@ -1026,10 +1036,11 @@ function renderClub(teamId){
       <p class="note">Posición final cada temporada (1 arriba, 20 abajo).</p>
     </div>
     <div class="panel"><h3>👥 LA PLANTILLA · Media ${xiMedia(xi)}</h3>
+      ${posLegendHTML()}
       ${t.players.slice().sort((a,b)=>POS_ORDER[a.pos]-POS_ORDER[b.pos]||b.level-a.level).map(p=>
-        `<div class="prow"><span class="pos">${p.pos}</span><span class="nm">${p.ext?'• ':''}${esc(p.name)}</span>
-         <span class="at">VE ${p.ve} RE ${p.re} AG ${p.ag} CA ${p.ca}</span><span class="me">${p.level}</span></div>`).join('')}
-      <p class="note">• Extranjero</p>
+        `<div class="prow pos-${p.pos}"><span class="pos">${p.pos}</span><span class="nm">${p.ext?'• ':''}${esc(shortPlayerName(p.name))}</span>
+         <span class="at" title="VE RE AG CA">${p.ve} ${p.re} ${p.ag} ${p.ca}</span><span class="me">${p.level}</span></div>`).join('')}
+      <p class="note">• Extranjero · Números: VE RE AG CA · Media a la derecha</p>
     </div>
     <div class="backrow"><button class="btn" id="clubBack">↩ Volver</button>
       <button class="btn" id="clubPrev">◂ Anterior</button><button class="btn" id="clubNext">Siguiente ▸</button></div>`;
@@ -1896,7 +1907,7 @@ function realPichichiHTML(data, aviso){
   return `<div class="panel pichichi-panel"><h3>PICHICHI · ${esc(seasonLabel(data.season))}<br>La Liga Española</h3>
     <div class="pichichi-head"><span>JUGADOR</span><span>EQUIPO</span><span class="c">P.J.</span><span class="c">TA</span><span class="c">TR</span><span class="c">P</span><span class="c">C</span><span class="c">GOL.</span></div>
     ${data.rows.map(r=>`<div class="pichichi-row"><span class="jug" title="${esc(r.name)}">${esc(realShortPlayer(r.name))}</span><span title="${esc(r.team)}">${esc(realShortName(r.team))}</span><span class="pj">${r.matches??'—'}</span><span class="mini">${r.yellow??'—'}</span><span class="mini">${r.red??'—'}</span><span class="mini">${r.penalty??'—'}</span><span class="mini">${r.headed??'—'}</span><span class="gol">${r.goals}</span></div>`).join('')}
-    <p class="note">TA tarjeta amarilla · TR tarjeta roja · P goles de penalti · C goles de cabeza<br>Actualizado al abrir el juego · Última actualización: ${realFecha(data.fetchedAt)} · Fuente: ESPN · v3.5
+    <p class="note">TA tarjeta amarilla · TR tarjeta roja · P goles de penalti · C goles de cabeza<br>Actualizado al abrir el juego · Última actualización: ${realFecha(data.fetchedAt)} · Fuente: ESPN · v3.6
     ${aviso?`<br>⚠️ ${esc(aviso)}`:''}</p></div>`;
 }
 async function loadRealPichichi(){
@@ -2407,13 +2418,24 @@ function renderNoticias(mode, tab){
 
 /* ---------- Entrenador: alineación, tácticas, rival ---------- */
 let selPlayer = null;
+function shortPlayerName(name){
+  const n = String(name||'').trim();
+  if (n.length<=15) return n;
+  const parts = n.split(/\s+/);
+  if (parts.length<2) return n;
+  const short = parts[0][0]+'. '+parts.slice(1).join(' ');
+  return short.length<=16 ? short : parts[0][0]+'. '+parts[parts.length-1];
+}
+function posLegendHTML(){
+  return `<div class="poslegend"><span class="pos-POR">POR Portero</span><span class="pos-DEF">DEF Defensa</span><span class="pos-MED">MED Medio</span><span class="pos-DEL">DEL Delantero</span></div>`;
+}
 function playerRowHTML(s, c, p, num){
   const e = estadoOf(c,p.id);
   const bad = e.inj>0 ? `<span class="bad">🩹 ${e.inj}</span>` : e.sus>0 ? `<span class="bad">🟥 ${e.sus}</span>` : '';
-  return `<button class="prow ${selPlayer===p.id?'sel':''}" data-player="${p.id}">
-    <span class="pos">${num||p.pos}</span>
-    <span class="nm">${p.ext?'• ':''}${esc(p.name)} ${bad}</span>
-    <span class="at">VE ${p.ve} RE ${p.re} AG ${p.ag} CA ${p.ca} EN ${p.en}</span>
+  return `<button class="prow pos-${p.pos} ${selPlayer===p.id?'sel':''}" data-player="${p.id}">
+    <span class="pos">${p.pos}</span>
+    <span class="nm">${num?num+'. ':''}${p.ext?'• ':''}${esc(shortPlayerName(p.name))} ${bad}</span>
+    <span class="at" title="VE RE AG CA EN">${p.ve} ${p.re} ${p.ag} ${p.ca} ${p.en}</span>
     <span class="me">${p.level}</span></button>`;
 }
 function pitchHTML(s, c){
@@ -2432,7 +2454,7 @@ function pitchHTML(s, c){
     g.forEach((p,i)=>{
       const x = (i+1)*(100/(g.length+1));
       const y = clamp(ys[gi]+(gi===0?0:shift), 6, 94);
-      chips += `<button class="pchip ${selPlayer===p.id?'sel':''}" data-player="${p.id}"
+      chips += `<button class="pchip pos-${p.pos} ${selPlayer===p.id?'sel':''}" data-player="${p.id}"
         style="left:${x}%;top:${y}%"><span class="nm">${esc(p.name.split(' ').slice(-1)[0])}</span>
         <span class="lv">${p.level}</span></button>`;
     });
@@ -2472,8 +2494,9 @@ function renderAlineacion(mode){
     <div class="panel">
       <p style="text-align:center"><b>MEDIA EQUIPO ${xiMedia(xi)}</b> · Sistema ${c.formation}</p>
       ${pitchHTML(s,c)}
-      <p class="note">Pulsa un jugador y luego otro para cambiarlos. Columnas: VE velocidad, RE resistencia,
-      AG agresividad, CA calidad, EN energía, ME media.</p>
+      <p class="note">Pulsa un jugador y luego otro para cambiarlos. Números en orden: VE velocidad, RE resistencia,
+      AG agresividad, CA calidad, EN energía; ME media a la derecha.</p>
+      ${posLegendHTML()}
       <h3>ONCE INICIAL</h3>
       ${xi.map((p,i)=>playerRowHTML(s,c,p,i+1)).join('')}
       <h3>RESTO DE JUGADORES CONVOCADOS</h3>
@@ -2573,6 +2596,7 @@ function renderRival(mode){
       <p><b>MEDIA EQUIPO ${xiMedia(xi)}</b> · Tu media ${xiMedia(userXI(s,c))}</p>
     </div>
     <div class="panel"><h3>ONCE PROBABLE</h3>
+      ${posLegendHTML()}
       ${xi.map((p,i)=>playerRowHTML(s,c,p,i+1)).join('')}
       <p class="note">Ojo con su delantero más en forma: ${esc(xi.filter(p=>p.pos==='DEL').sort((a,b)=>b.level-a.level)[0].name)}.</p>
     </div>
@@ -2608,10 +2632,11 @@ function renderComprar(mode){
     <div class="panel">
       <p><b>Disponible:</b> ${fmtPts(c.money)} · Pulsa un jugador y haz tu oferta en millones.
       Pagando la cláusula (precio × 1,5) el fichaje es seguro.</p>
-      ${items.map(x=>`<button class="prow ${buySel===x.pid?'sel':''}" data-buy="${x.pid}">
+      ${posLegendHTML()}
+      ${items.map(x=>`<button class="prow pos-${x.player.pos} ${buySel===x.pid?'sel':''}" data-buy="${x.pid}">
         <span class="pos">${x.player.pos}</span>
-        <span class="nm">${x.player.ext?'• ':''}${esc(x.player.name)}<br><small>${esc(x.team.name)}</small></span>
-        <span class="at">VE ${x.player.ve} RE ${x.player.re} AG ${x.player.ag} CA ${x.player.ca}</span>
+        <span class="nm">${x.player.ext?'• ':''}${esc(shortPlayerName(x.player.name))}<br><small>${esc(x.team.name)}</small></span>
+        <span class="at" title="VE RE AG CA">${x.player.ve} ${x.player.re} ${x.player.ag} ${x.player.ca}</span>
         <span class="me">${x.player.level}</span>
         <span class="at">${x.price} mill.</span></button>`).join('')}
       ${sel?`<div class="panel blue"><h3>Comprar a ${esc(sel.player.name)}</h3>
@@ -2669,12 +2694,13 @@ function renderVender(mode){
     <div class="panel">
       <p>Disponible: <b>${fmtPts(c.money)}</b>. Pon precio en millones y el jugador entrará en la tabla de venta;
       la mejor oferta llegará en Noticias la jornada siguiente.</p>
+      ${posLegendHTML()}
       ${list.map(p=>{
         const inXI = c.lineup.includes(p.id);
         const listed = c.listed[p.id];
-        return `<button class="prow ${sellSel===p.id?'sel':''}" data-sellpick="${p.id}">
+        return `<button class="prow pos-${p.pos} ${sellSel===p.id?'sel':''}" data-sellpick="${p.id}">
           <span class="pos">${p.pos}</span>
-          <span class="nm">${p.ext?'• ':''}${esc(p.name)}${inXI?' <small>(once inicial)</small>':''}
+          <span class="nm">${p.ext?'• ':''}${esc(shortPlayerName(p.name))}${inXI?' <small>(once)</small>':''}
           ${listed?`<br><small>En venta por ${listed.price} mill.${listed.bestOffer?` · Mejor oferta: <b>${listed.bestOffer} mill.</b>`:''}</small>`:''}</span>
           <span class="me">${p.level}</span><span class="at">${priceOf(p)} mill.</span></button>`;
       }).join('')}
