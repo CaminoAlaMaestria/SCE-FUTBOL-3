@@ -75,11 +75,12 @@
      goles, jugador, equipo y partidos sin desbordar ni doblar filas. */
   .panel.pichichi-panel { margin:.45rem .3rem; padding:.45rem .3rem; overflow:hidden; }
   .pichichi-head, .pichichi-row { display:grid; width:100%; max-width:100%;
-    grid-template-columns:minmax(0,1fr) 5.4rem 2.3rem 2.9rem; align-items:center; }
+    grid-template-columns:minmax(0,1fr) 3.7rem 1.9rem 1.55rem 1.55rem 1.35rem 1.35rem 2.55rem; align-items:center; }
   .pichichi-head { background:#7ac70c; color:#fff; font-weight:800; font-size:.72rem; }
   .pichichi-head span, .pichichi-row span { min-width:0; overflow:hidden;
     text-overflow:ellipsis; white-space:nowrap; padding:.32rem .22rem; }
-  .pichichi-row { background:#d9d9d9; border-top:1px solid #9a9a9a; font-size:.8rem; }
+  .pichichi-row { background:#d9d9d9; border-top:1px solid #9a9a9a; font-size:.76rem; }
+  .pichichi-row .mini { text-align:center; }
   .pichichi-row:nth-child(even) { background:#c4cfe0; }
   .pichichi-row .gol { background:#333; color:#ffe600; font-weight:900; font-size:1.12rem;
     text-align:center; align-self:stretch; display:flex; align-items:center; justify-content:center; }
@@ -822,7 +823,7 @@ function renderCover(){
       <button class="btn" id="mInfo">ℹ️ Información</button>
       <button class="btn" id="mSalir">🚪 Salir</button>
     </div>
-    <div class="cover-foot">TEMPORADA 3 · <b>SHADOW</b> <i>CODES</i> ESTUDIO · v3.3</div>
+    <div class="cover-foot">TEMPORADA 3 · <b>SHADOW</b> <i>CODES</i> ESTUDIO · v3.4</div>
   </div>`;
   document.getElementById('mHistoria').addEventListener('click', ()=>renderHistoria());
   document.getElementById('mBase').addEventListener('click', ()=>renderBaseDatos());
@@ -1893,9 +1894,9 @@ function realPichichiHTML(data, aviso){
   if (!data) return `<div class="panel pichichi-panel"><h3>PICHICHI<br>La Liga Española</h3>
     <p>⏳ Cargando goleadores…</p>${aviso?`<p class="note">${esc(aviso)}</p>`:''}</div>`;
   return `<div class="panel pichichi-panel"><h3>PICHICHI · ${esc(seasonLabel(data.season))}<br>La Liga Española</h3>
-    <div class="pichichi-head"><span>JUGADOR</span><span>EQUIPO</span><span class="c">P.J.</span><span class="c">GOL.</span></div>
-    ${data.rows.map(r=>`<div class="pichichi-row"><span class="jug" title="${esc(r.name)}">${esc(realShortPlayer(r.name))}</span><span>${esc(realShortName(r.team))}</span><span class="pj">${r.matches||'—'}</span><span class="gol">${r.goals}</span></div>`).join('')}
-    <p class="note">Actualizado al abrir el juego · Última actualización: ${realFecha(data.fetchedAt)} · Fuente: ESPN · v3.3
+    <div class="pichichi-head"><span>JUGADOR</span><span>EQUIPO</span><span class="c">P.J.</span><span class="c">TA</span><span class="c">TR</span><span class="c">P</span><span class="c">C</span><span class="c">GOL.</span></div>
+    ${data.rows.map(r=>`<div class="pichichi-row"><span class="jug" title="${esc(r.name)}">${esc(realShortPlayer(r.name))}</span><span title="${esc(r.team)}">${esc(realShortName(r.team))}</span><span class="pj">${r.matches??'—'}</span><span class="mini">${r.yellow??'—'}</span><span class="mini">${r.red??'—'}</span><span class="mini">${r.penalty??'—'}</span><span class="mini">${r.headed??'—'}</span><span class="gol">${r.goals}</span></div>`).join('')}
+    <p class="note">TA tarjeta amarilla · TR tarjeta roja · P goles de penalti · C goles de cabeza<br>Actualizado al abrir el juego · Última actualización: ${realFecha(data.fetchedAt)} · Fuente: ESPN · v3.4
     ${aviso?`<br>⚠️ ${esc(aviso)}`:''}</p></div>`;
 }
 async function loadRealPichichi(){
@@ -1907,11 +1908,28 @@ async function loadRealPichichi(){
     const json = await res.json();
     const cat = (json.stats||[]).find(x=>x.name==='goalsLeaders');
     if (!cat || !cat.leaders || !cat.leaders.length) throw new Error('sin datos');
-    const rows = cat.leaders.slice(0,20).map(l=>{
+    const rows = await Promise.all(cat.leaders.slice(0,20).map(async l=>{
       const m = String(l.displayValue||'').match(/Matches:\s*(\d+)/);
-      return { name:l.athlete.displayName, team:(l.athlete.team||{}).displayName||'',
-        goals:Math.round(l.value||0), matches:m?+m[1]:null };
-    });
+      const row = { name:l.athlete.displayName, team:(l.athlete.team||{}).displayName||'',
+        goals:Math.round(l.value||0), matches:m?+m[1]:null,
+        yellow:null, red:null, penalty:null, headed:null };
+      try {
+        const url = 'https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/seasons/'
+          + realSeasonYear() + '/types/1/athletes/' + l.athlete.id + '/statistics?lang=en';
+        const r2 = await fetch(url, {cache:'no-store'});
+        if (r2.ok){
+          const j2 = await r2.json();
+          const stats = {};
+          for (const c of ((j2.splits||{}).categories||[]))
+            for (const st of (c.stats||[])) stats[st.name] = st.value;
+          if (stats.yellowCards!=null) row.yellow = Math.round(stats.yellowCards);
+          if (stats.redCards!=null) row.red = Math.round(stats.redCards);
+          if (stats.penaltyKickGoals!=null) row.penalty = Math.round(stats.penaltyKickGoals);
+          if (stats.headedGoals!=null) row.headed = Math.round(stats.headedGoals);
+        }
+      } catch(e){}
+      return row;
+    }));
     const data = { season:(json.season||{}).displayName||'', rows, fetchedAt:Date.now() };
     realCacheSet(REAL_PICHICHI_KEY, data);
     if (document.getElementById('realPichichiBox')) box.innerHTML = realPichichiHTML(data);
