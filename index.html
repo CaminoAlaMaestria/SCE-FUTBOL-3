@@ -132,19 +132,28 @@
   .prow { display:flex; align-items:center; gap:.28rem; width:100%; text-align:left; background:#d9d9d9;
     border:2px outset #eee; padding:.34rem .32rem; font-size:.86rem; margin-bottom:.3rem; }
   .prow.pos-POR { background:#ffedb3; } .prow.pos-DEF { background:#c3dcf7; }
-  .prow.pos-MED { background:#c6e7b8; } .prow.pos-DEL { background:#f7c9c9; }
+  .prow.pos-MED { background:#c6e7b8; } .prow.pos-DEL { background:#e6ccf5; }
+  .prow.injured { background:#f7c9c9; }
   .prow.sel { border-style:inset; outline:3px solid #111; outline-offset:-3px; }
   .prow .pos { background:#2743c7; color:#fff; font-weight:900; font-size:.68rem; padding:.18rem .22rem; min-width:2.05rem; text-align:center; }
   .prow.pos-POR .pos { background:#a86e00; } .prow.pos-DEF .pos { background:#1d4fa1; }
-  .prow.pos-MED .pos { background:#2e7d1e; } .prow.pos-DEL .pos { background:#b01e1e; }
+  .prow.pos-MED .pos { background:#2e7d1e; } .prow.pos-DEL .pos { background:#6a1b9a; }
+  .prow.injured .pos { background:#b01e1e; }
   .prow .nm { flex:1 1 auto; min-width:0; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .prow .at { font-size:.66rem; letter-spacing:-.02em; white-space:nowrap; color:#123; background:rgba(255,255,255,.55); padding:.15rem .18rem; font-weight:700; }
   .poslegend { display:flex; flex-wrap:wrap; gap:.3rem; margin:.45rem 0; font-size:.74rem; font-weight:800; }
   .poslegend span { padding:.22rem .45rem; border:2px outset #eee; }
   .poslegend .pos-POR { background:#ffedb3; } .poslegend .pos-DEF { background:#c3dcf7; }
-  .poslegend .pos-MED { background:#c6e7b8; } .poslegend .pos-DEL { background:#f7c9c9; }
+  .poslegend .pos-MED { background:#c6e7b8; } .poslegend .pos-DEL { background:#e6ccf5; }
+  .poslegend .injured { background:#f7c9c9; }
   .pchip.pos-POR { border-color:#ffd23e; } .pchip.pos-DEF { border-color:#6db3ff; }
-  .pchip.pos-MED { border-color:#7ee06b; } .pchip.pos-DEL { border-color:#ff7b7b; }
+  .pchip.pos-MED { border-color:#7ee06b; } .pchip.pos-DEL { border-color:#c77dff; }
+  .pchip.injured { border-color:#ff2222; background:rgba(120,0,0,.8); }
+  .prow .nm.small { font-size:.78rem; font-weight:600; }
+  .viewtab { display:flex; justify-content:flex-end; margin:.2rem 0 -.1rem; }
+  .viewtab button { background:linear-gradient(#ffe600,#e6b800); border:3px outset #fff3b0; border-bottom:none;
+    border-radius:.55rem .55rem 0 0; font-weight:900; font-size:.78rem; padding:.38rem .6rem; color:#222; }
+  .viewtab button:active { border-style:inset; }
   .prow .me { font-weight:900; background:#333; color:#ffe600; padding:.15rem .4rem; }
   .prow .bad { color:#c22; font-weight:900; }
   .bar { height:.85rem; background:#222; position:relative; margin:.15rem 0 .45rem; }
@@ -478,7 +487,7 @@ function newComp(mode, teamId){
     train:{def:50,med:50,del:50}, posMode:'defensa', tacticSaved:null, news:[], caja:[], market:null,
     finished:false, titleCounted:false, started:Date.now(), pendingOffers:[], listed:{}, weekCompras:0, weekVentas:0 };
 }
-function estadoOf(c, pid){ return c.estado[pid] || { inj:0, sus:0 }; }
+function estadoOf(c, pid){ return c.estado[pid] || { inj:0, sus:0, yel:0 }; }
 function isAvailable(c, pid){ const e = estadoOf(c,pid); return e.inj<=0 && e.sus<=0; }
 function ensureLineup(s, c){
   const team = teamById(s, c.teamId);
@@ -572,6 +581,9 @@ function applyRoundEffects(s, c, round, results){
   // sanciones y lesiones
   for (const m of results){
     for (const card of (m.cards||[])){
+      if (card.type==='amarilla'){
+        const e = estadoOf(c, card.pid); e.yel = (e.yel||0)+1; c.estado[card.pid]=e;
+      }
       if (card.type==='roja'){
         const e = estadoOf(c, card.pid); e.sus = Math.max(e.sus, 1); c.estado[card.pid]=e;
         const t = teamById(s, card.teamId);
@@ -648,7 +660,7 @@ function finishRound(s, c, userResult){
   for (const pid of Object.keys(c.estado)){
     const e = c.estado[pid];
     if (e.sus>0) e.sus--; if (e.inj>0) e.inj--;
-    if (e.sus<=0 && e.inj<=0) delete c.estado[pid];
+    if (e.sus<=0 && e.inj<=0 && !(e.yel>0)) delete c.estado[pid];
   }
   c.round++;
   if (c.round>38){
@@ -833,7 +845,7 @@ function renderCover(){
       <button class="btn" id="mInfo">ℹ️ Información</button>
       <button class="btn" id="mSalir">🚪 Salir</button>
     </div>
-    <div class="cover-foot">TEMPORADA 3 · <b>SHADOW</b> <i>CODES</i> ESTUDIO · v3.6</div>
+    <div class="cover-foot">TEMPORADA 3 · <b>SHADOW</b> <i>CODES</i> ESTUDIO · v3.7</div>
   </div>`;
   document.getElementById('mHistoria').addEventListener('click', ()=>renderHistoria());
   document.getElementById('mBase').addEventListener('click', ()=>renderBaseDatos());
@@ -1036,14 +1048,15 @@ function renderClub(teamId){
       <p class="note">Posición final cada temporada (1 arriba, 20 abajo).</p>
     </div>
     <div class="panel"><h3>👥 LA PLANTILLA · Media ${xiMedia(xi)}</h3>
+      ${playerViewTabHTML()}
       ${posLegendHTML()}
       ${t.players.slice().sort((a,b)=>POS_ORDER[a.pos]-POS_ORDER[b.pos]||b.level-a.level).map(p=>
-        `<div class="prow pos-${p.pos}"><span class="pos">${p.pos}</span><span class="nm">${p.ext?'• ':''}${esc(shortPlayerName(p.name))}</span>
-         <span class="at" title="VE RE AG CA">${p.ve} ${p.re} ${p.ag} ${p.ca}</span><span class="me">${p.level}</span></div>`).join('')}
-      <p class="note">• Extranjero · Números: VE RE AG CA · Media a la derecha</p>
+        `<div class="${prowCls(null,p)}"><span class="pos">${p.pos}</span>${playerNameHTML(p)}${playerInfoHTML(null,p)}</div>`).join('')}
+      <p class="note">• Extranjero · EN energía · Nivel a la derecha</p>
     </div>
     <div class="backrow"><button class="btn" id="clubBack">↩ Volver</button>
       <button class="btn" id="clubPrev">◂ Anterior</button><button class="btn" id="clubNext">Siguiente ▸</button></div>`;
+  bindPlayerView(()=>renderClub(teamId));
   document.getElementById('clubBack').addEventListener('click', renderBaseDatos);
   document.getElementById('clubPrev').addEventListener('click', ()=>renderClub((teamId+19)%20));
   document.getElementById('clubNext').addEventListener('click', ()=>renderClub((teamId+1)%20));
@@ -1907,7 +1920,7 @@ function realPichichiHTML(data, aviso){
   return `<div class="panel pichichi-panel"><h3>PICHICHI · ${esc(seasonLabel(data.season))}<br>La Liga Española</h3>
     <div class="pichichi-head"><span>JUGADOR</span><span>EQUIPO</span><span class="c">P.J.</span><span class="c">TA</span><span class="c">TR</span><span class="c">P</span><span class="c">C</span><span class="c">GOL.</span></div>
     ${data.rows.map(r=>`<div class="pichichi-row"><span class="jug" title="${esc(r.name)}">${esc(realShortPlayer(r.name))}</span><span title="${esc(r.team)}">${esc(realShortName(r.team))}</span><span class="pj">${r.matches??'—'}</span><span class="mini">${r.yellow??'—'}</span><span class="mini">${r.red??'—'}</span><span class="mini">${r.penalty??'—'}</span><span class="mini">${r.headed??'—'}</span><span class="gol">${r.goals}</span></div>`).join('')}
-    <p class="note">TA tarjeta amarilla · TR tarjeta roja · P goles de penalti · C goles de cabeza<br>Actualizado al abrir el juego · Última actualización: ${realFecha(data.fetchedAt)} · Fuente: ESPN · v3.6
+    <p class="note">TA tarjeta amarilla · TR tarjeta roja · P goles de penalti · C goles de cabeza<br>Actualizado al abrir el juego · Última actualización: ${realFecha(data.fetchedAt)} · Fuente: ESPN · v3.7
     ${aviso?`<br>⚠️ ${esc(aviso)}`:''}</p></div>`;
 }
 async function loadRealPichichi(){
@@ -2427,16 +2440,42 @@ function shortPlayerName(name){
   return short.length<=16 ? short : parts[0][0]+'. '+parts[parts.length-1];
 }
 function posLegendHTML(){
-  return `<div class="poslegend"><span class="pos-POR">POR Portero</span><span class="pos-DEF">DEF Defensa</span><span class="pos-MED">MED Medio</span><span class="pos-DEL">DEL Delantero</span></div>`;
+  return `<div class="poslegend"><span class="pos-POR">POR Portero</span><span class="pos-DEF">DEF Defensa</span><span class="pos-MED">MED Medio</span><span class="pos-DEL">DEL Delantero</span><span class="injured">🩹🟥 Lesionado/sancionado</span></div>`;
+}
+/* Lengüeta de vistas: 1 = nombre, nivel, energía, tarjetas y lesiones;
+   2 = todos los datos, sin dar preferencia al nombre */
+let playerView = 1;
+function playerViewTabHTML(){
+  const lab = playerView===1
+    ? '👁 Vista 1/2 · Nombre y estado ▸ pulsa: todos los datos'
+    : '👁 Vista 2/2 · Todos los datos ▸ pulsa: nombre y estado';
+  return `<div class="viewtab"><button data-pview="1" title="Cambiar vista de jugadores">${lab}</button></div>`;
+}
+function bindPlayerView(rerender){
+  document.querySelectorAll('[data-pview]').forEach(b=>b.addEventListener('click', ()=>{
+    playerView = playerView===1 ? 2 : 1; rerender();
+  }));
+}
+function prowCls(c, p){
+  return `prow pos-${p.pos}${c && (estadoOf(c,p.id).inj>0 || estadoOf(c,p.id).sus>0) ? ' injured' : ''}`;
+}
+function playerNameHTML(p, num){
+  const nm = playerView===1 ? shortPlayerName(p.name) : p.name.split(' ').slice(-1)[0];
+  return `<span class="nm${playerView===2?' small':''}">${num?num+'. ':''}${p.ext?'• ':''}${esc(nm)}</span>`;
+}
+function playerInfoHTML(c, p){
+  if (playerView===1){
+    const e = c ? estadoOf(c,p.id) : null;
+    const estado = e ? ` 🟨${e.yel||0} 🟥${e.sus||0} 🩹${e.inj||0}` : '';
+    return `<span class="at" title="Energía · tarjetas amarillas/rojas · lesión (jornadas)">EN ${p.en}${estado}</span><span class="me" title="Nivel">${p.level}</span>`;
+  }
+  return `<span class="at" title="VE velocidad · RE resistencia · AG agresividad · CA calidad · EN energía">VE ${p.ve} RE ${p.re} AG ${p.ag} CA ${p.ca} EN ${p.en}</span><span class="me" title="Nivel">${p.level}</span>`;
 }
 function playerRowHTML(s, c, p, num){
-  const e = estadoOf(c,p.id);
-  const bad = e.inj>0 ? `<span class="bad">🩹 ${e.inj}</span>` : e.sus>0 ? `<span class="bad">🟥 ${e.sus}</span>` : '';
-  return `<button class="prow pos-${p.pos} ${selPlayer===p.id?'sel':''}" data-player="${p.id}">
+  return `<button class="${prowCls(c,p)} ${selPlayer===p.id?'sel':''}" data-player="${p.id}">
     <span class="pos">${p.pos}</span>
-    <span class="nm">${num?num+'. ':''}${p.ext?'• ':''}${esc(shortPlayerName(p.name))} ${bad}</span>
-    <span class="at" title="VE RE AG CA EN">${p.ve} ${p.re} ${p.ag} ${p.ca} ${p.en}</span>
-    <span class="me">${p.level}</span></button>`;
+    ${playerNameHTML(p, num)}
+    ${playerInfoHTML(c, p)}</button>`;
 }
 function pitchHTML(s, c){
   const xi = userXI(s,c);
@@ -2454,7 +2493,7 @@ function pitchHTML(s, c){
     g.forEach((p,i)=>{
       const x = (i+1)*(100/(g.length+1));
       const y = clamp(ys[gi]+(gi===0?0:shift), 6, 94);
-      chips += `<button class="pchip pos-${p.pos} ${selPlayer===p.id?'sel':''}" data-player="${p.id}"
+      chips += `<button class="pchip pos-${p.pos}${(estadoOf(c,p.id).inj>0||estadoOf(c,p.id).sus>0)?' injured':''} ${selPlayer===p.id?'sel':''}" data-player="${p.id}"
         style="left:${x}%;top:${y}%"><span class="nm">${esc(p.name.split(' ').slice(-1)[0])}</span>
         <span class="lv">${p.level}</span></button>`;
     });
@@ -2494,8 +2533,9 @@ function renderAlineacion(mode){
     <div class="panel">
       <p style="text-align:center"><b>MEDIA EQUIPO ${xiMedia(xi)}</b> · Sistema ${c.formation}</p>
       ${pitchHTML(s,c)}
-      <p class="note">Pulsa un jugador y luego otro para cambiarlos. Números en orden: VE velocidad, RE resistencia,
-      AG agresividad, CA calidad, EN energía; ME media a la derecha.</p>
+      <p class="note">Pulsa un jugador y luego otro para cambiarlos. Con la lengüeta de arriba cambias la vista:
+      nombre y estado, o todos los datos (VE velocidad, RE resistencia, AG agresividad, CA calidad, EN energía).</p>
+      ${playerViewTabHTML()}
       ${posLegendHTML()}
       <h3>ONCE INICIAL</h3>
       ${xi.map((p,i)=>playerRowHTML(s,c,p,i+1)).join('')}
@@ -2515,6 +2555,7 @@ function renderAlineacion(mode){
       </div>
     </div>
     <div class="backrow"><button class="btn" id="alBack">↩ Volver</button></div>`;
+  bindPlayerView(()=>renderAlineacion(mode));
   document.querySelectorAll('[data-player]').forEach(b=>b.addEventListener('click', ()=>{
     swapPlayer(s,c,b.getAttribute('data-player')); renderAlineacion(mode);
   }));
@@ -2596,11 +2637,13 @@ function renderRival(mode){
       <p><b>MEDIA EQUIPO ${xiMedia(xi)}</b> · Tu media ${xiMedia(userXI(s,c))}</p>
     </div>
     <div class="panel"><h3>ONCE PROBABLE</h3>
+      ${playerViewTabHTML()}
       ${posLegendHTML()}
       ${xi.map((p,i)=>playerRowHTML(s,c,p,i+1)).join('')}
       <p class="note">Ojo con su delantero más en forma: ${esc(xi.filter(p=>p.pos==='DEL').sort((a,b)=>b.level-a.level)[0].name)}.</p>
     </div>
     <div class="backrow"><button class="btn" id="rvBack">↩ Volver</button></div>`;
+  bindPlayerView(()=>renderRival(mode));
   document.getElementById('rvBack').addEventListener('click', ()=>renderHub(mode));
 }
 
@@ -2632,12 +2675,12 @@ function renderComprar(mode){
     <div class="panel">
       <p><b>Disponible:</b> ${fmtPts(c.money)} · Pulsa un jugador y haz tu oferta en millones.
       Pagando la cláusula (precio × 1,5) el fichaje es seguro.</p>
+      ${playerViewTabHTML()}
       ${posLegendHTML()}
-      ${items.map(x=>`<button class="prow pos-${x.player.pos} ${buySel===x.pid?'sel':''}" data-buy="${x.pid}">
+      ${items.map(x=>`<button class="${prowCls(c,x.player)} ${buySel===x.pid?'sel':''}" data-buy="${x.pid}">
         <span class="pos">${x.player.pos}</span>
-        <span class="nm">${x.player.ext?'• ':''}${esc(shortPlayerName(x.player.name))}<br><small>${esc(x.team.name)}</small></span>
-        <span class="at" title="VE RE AG CA">${x.player.ve} ${x.player.re} ${x.player.ag} ${x.player.ca}</span>
-        <span class="me">${x.player.level}</span>
+        <span class="nm${playerView===2?' small':''}">${x.player.ext?'• ':''}${esc(playerView===1?shortPlayerName(x.player.name):x.player.name.split(' ').slice(-1)[0])}<br><small>${esc(x.team.name)}</small></span>
+        ${playerInfoHTML(c,x.player)}
         <span class="at">${x.price} mill.</span></button>`).join('')}
       ${sel?`<div class="panel blue"><h3>Comprar a ${esc(sel.player.name)}</h3>
         <p>Precio: <b>${sel.price} millones</b> · Cláusula: <b>${Math.round(sel.price*1.5)} millones</b> ·
@@ -2652,6 +2695,7 @@ function renderComprar(mode){
       <div class="backrow" style="margin:.6rem 0 0"><button class="btn" id="buyRefresh">🔄 Ver otros jugadores</button></div>
     </div>
     <div class="backrow"><button class="btn" id="buyBack">↩ Volver</button></div>`;
+  bindPlayerView(()=>renderComprar(mode));
   document.querySelectorAll('[data-buy]').forEach(b=>b.addEventListener('click', ()=>{
     buySel = b.getAttribute('data-buy');
     const it = items.find(x=>x.pid===buySel);
@@ -2694,15 +2738,16 @@ function renderVender(mode){
     <div class="panel">
       <p>Disponible: <b>${fmtPts(c.money)}</b>. Pon precio en millones y el jugador entrará en la tabla de venta;
       la mejor oferta llegará en Noticias la jornada siguiente.</p>
+      ${playerViewTabHTML()}
       ${posLegendHTML()}
       ${list.map(p=>{
         const inXI = c.lineup.includes(p.id);
         const listed = c.listed[p.id];
-        return `<button class="prow pos-${p.pos} ${sellSel===p.id?'sel':''}" data-sellpick="${p.id}">
+        return `<button class="${prowCls(c,p)} ${sellSel===p.id?'sel':''}" data-sellpick="${p.id}">
           <span class="pos">${p.pos}</span>
-          <span class="nm">${p.ext?'• ':''}${esc(shortPlayerName(p.name))}${inXI?' <small>(once)</small>':''}
+          <span class="nm${playerView===2?' small':''}">${p.ext?'• ':''}${esc(playerView===1?shortPlayerName(p.name):p.name.split(' ').slice(-1)[0])}${inXI?' <small>(once)</small>':''}
           ${listed?`<br><small>En venta por ${listed.price} mill.${listed.bestOffer?` · Mejor oferta: <b>${listed.bestOffer} mill.</b>`:''}</small>`:''}</span>
-          <span class="me">${p.level}</span><span class="at">${priceOf(p)} mill.</span></button>`;
+          ${playerInfoHTML(c,p)}<span class="at">${priceOf(p)} mill.</span></button>`;
       }).join('')}
       ${sel?`<div class="panel blue"><h3>Vender a ${esc(sel.name)}</h3>
         ${c.listed[sel.id] && c.listed[sel.id].bestOffer?`<p>Mejor oferta: <b>${c.listed[sel.id].bestOffer} millones</b></p>
@@ -2720,6 +2765,7 @@ function renderVender(mode){
       </div>`:''}
     </div>
     <div class="backrow"><button class="btn" id="sellBack">↩ Volver</button></div>`;
+  bindPlayerView(()=>renderVender(mode));
   document.querySelectorAll('[data-sellpick]').forEach(b=>b.addEventListener('click', ()=>{
     sellSel = b.getAttribute('data-sellpick');
     const p = list.find(x=>x.id===sellSel);
