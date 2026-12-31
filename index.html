@@ -389,9 +389,8 @@
   .lh-table:not(.lh-cal) th:nth-child(12),.lh-table:not(.lh-cal) td:nth-child(12){width:7%!important}
   .lh-rol{background:transparent!important;text-align:center}
   .lh-main{align-items:start!important}
-  .lh-aside{position:sticky!important;top:0;height:calc(100dvh - 50px);gap:4px!important;margin-top:2px}
-  @media(orientation:portrait){.lh-aside{height:calc(100dvw - 50px)}}
-  .lh-pitch{flex:1 1 auto!important;height:auto!important;min-height:56px!important}
+  .lh-aside{position:static!important;height:auto!important;gap:6px!important;margin-top:2px}
+  .lh-pitch{flex:none!important;height:148px!important;min-height:100px!important}
   .lh-aside button{padding:4px 2px!important;font-size:clamp(10px,1.3vw,15px)!important}
 </style>
 </head>
@@ -2704,12 +2703,12 @@ function renderAlineacion(mode){
   const ordered = xi.slice().sort((a,b)=>POS_ORDER[a.pos]-POS_ORDER[b.pos]);
   const groups = [ordered.slice(0,1), ordered.slice(1,1+need.DEF),
     ordered.slice(1+need.DEF,1+need.DEF+need.MED), ordered.slice(1+need.DEF+need.MED)];
-  const lineX = [8,30,55,82];
+  const lineX = [8,24,46,72];
   let dots = '';
   groups.forEach((g,gi)=>{ g.forEach((p,i)=>{
     const e = estadoOf(c,p.id);
     dots += `<div class="lh-dot${p.pos==='DEL'?' lh-att':''}${selPlayer===p.id?' lh-dot-sel':(e.inj>0||e.sus>0)?' lh-baddot':''}"
-      title="${esc(p.name)}" style="left:${lineX[gi]}%;top:${Math.round((i+1)*(100/(g.length+1)))}%"></div>`;
+      title="${esc(p.name)}" style="left:${lineX[gi]}%;top:${g.length<=1?50:Math.round(18+i*(64/(g.length-1)))}%"></div>`;
   }); });
   const prevMain = document.querySelector('.lh-main');
   const prevScroll = prevMain ? prevMain.scrollTop : 0;
