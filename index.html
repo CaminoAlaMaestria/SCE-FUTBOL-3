@@ -669,6 +669,31 @@
   .vn-foot button{width:38%;background:linear-gradient(#f4f4f4,#b8b8b8);border:2px outset #fff;font-weight:900;font-style:italic;font-size:2.4cqh;padding:.9cqh;cursor:pointer;font-family:inherit}
   .vn-foot .rojo{color:#d00}
 
+  /* Comprar temporada 3 (captura Rafa 2027-01-01, horizontal) */
+  .cp-title{background:linear-gradient(90deg,#7a103f,#a81c5c);color:#fff;text-align:center;font-weight:900;letter-spacing:.06em;font-size:3.4cqh;padding:.7cqh}
+  .cp-table td.nm{width:34%}
+  .cp-table tr.ownlisted td{background:#8f8f8f!important;color:#555!important;filter:grayscale(1)}
+  .cp-table tr.ownlisted td.nm{background:#9a9a9a!important;color:#444!important}
+  .cp-table tr[data-buypick]{cursor:pointer}
+  .cp-buyto{border:3px outset #eee;background:#d9d9d9}
+  .cp-buyto .t{background:#000;color:#fff;text-align:center;font-weight:900;font-size:2.5cqh;padding:.5cqh}
+  .cp-buyto .who{background:#c3d6ee;text-align:center;font-weight:900;font-size:3cqh;padding:.55cqh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cp-buyto .row{display:flex;align-items:center;justify-content:center;gap:1cqw;padding:.7cqh;font-weight:900;font-size:2.5cqh}
+  .cp-buyto .row>button{width:5cqh;height:5cqh;background:linear-gradient(#f4f4f4,#a8a8a8);border:2px outset #fff;font-weight:900;font-size:2.4cqh;cursor:pointer;font-family:inherit;touch-action:none;padding:0}
+  .cp-buyto .mill{background:#e30613;color:#fff;font-weight:900;font-size:3.2cqh;padding:.3cqh 1cqw;width:11cqw;min-width:9cqw;text-align:center;border:0;font-family:inherit}
+  .cp-buyto .go{display:block;margin:0 auto 1cqh;width:42%;background:linear-gradient(#f4f4f4,#b8b8b8);border:2px outset #fff;font-weight:900;font-style:italic;font-size:2.5cqh;padding:.8cqh;cursor:pointer;font-family:inherit;color:#c22}
+  .cp-buyto .go:disabled{opacity:.45;cursor:default}
+  .cp-blue{flex:1;min-height:0;border:3px outset #eee;background:linear-gradient(#4668c8 0 58%,#0b2c50 58%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7cqh;text-align:center;font-weight:900;font-size:2.3cqh;color:#fff;padding:.6cqh}
+  .cp-blue button{background:linear-gradient(#f4f4f4,#b8b8b8);border:2px outset #fff;font-weight:900;font-style:italic;font-size:2.2cqh;padding:.6cqh 1cqw;cursor:pointer;font-family:inherit;color:#123}
+  .cp-blue button:disabled{opacity:.45;cursor:default}
+  .cp-foot{flex:none;display:grid;grid-template-columns:56% 1fr;gap:1.6cqw;padding:.5cqh 1cqw .3cqh;align-items:center}
+  .cp-strip{display:grid;grid-template-columns:1.1fr 1.5fr 1fr;border:2px solid #222;font-weight:900;font-size:2.3cqh;text-align:center;white-space:nowrap;overflow:hidden}
+  .cp-strip span{padding:.55cqh .4cqw;overflow:hidden;text-overflow:ellipsis}
+  .cp-strip .nm{background:#ffe600;text-align:left}
+  .cp-strip .cat{background:#fff}
+  .cp-strip .ext{background:#000;color:#ff3b30}
+  .cp-strip .nac{background:#000;color:#fff}
+
   /* Decisiones económicas temporada 3 (captura Rafa 2027-01-01) */
   .de-title{flex:none;background:linear-gradient(90deg,#2e4a9e,#4668c8 50%,#2e4a9e);color:#fff;
     text-align:center;font-weight:900;letter-spacing:.06em;font-size:3.6cqh;padding:.8cqh;margin-top:.7cqh;
@@ -1506,7 +1531,7 @@ function renderCover(){
       </div>
     </div>
     <div class="cover-foot">⚽ LIGA TEMPORADA 3&nbsp;&nbsp;<b>SHADOW</b> <i>CODES</i> ESTUDIO&nbsp;&nbsp;LIGA TEMPORADA 3 ⚽</div>
-    <div class="cover-ver">ver. 3.51</div>
+    <div class="cover-ver">ver. 3.52</div>
   </div>`;
   document.getElementById('mHistoria').addEventListener('click', ()=>renderHistoria());
   document.getElementById('mBase').addEventListener('click', ()=>renderBaseDatos());
@@ -3942,54 +3967,89 @@ let buySel = null, buyOffer = 0;
 function renderComprar(mode){
   const s = slot(); const c = s[mode];
   if (!c.market) genMarket(s,c);
-  const items = c.market.map(m=>{
-    const f = playerById(s,m.pid); if (!f) return null;
-    return { ...m, player:f.player, team:f.team };
+  c.listed = c.listed || {};
+  const team = teamById(s,c.teamId);
+  const f = c.finished?null:userFixture(c);
+  const marketItems = c.market.map(m=>{
+    const found = playerById(s,m.pid); if (!found) return null;
+    return { ...m, player:found.player, team:found.team, ownListed:false };
   }).filter(Boolean);
-  const sel = items.find(x=>x.pid===buySel);
+  // Los jugadores que Rafa pone a la venta salen en gris en Comprar: son suyos, no se pueden comprar.
+  const ownListed = Object.keys(c.listed).map(pid=>{
+    const player = team.players.find(p=>p.id===pid); if (!player) return null;
+    return { pid, teamId:team.id, price:c.listed[pid].price, player, team, ownListed:true };
+  }).filter(Boolean);
+  const items = [...ownListed, ...marketItems];
+  if (!items.find(x=>x.pid===buySel && !x.ownListed)){
+    const first = marketItems[0];
+    buySel = first ? first.pid : null;
+    buyOffer = first ? first.price : 0;
+  }
+  const sel = items.find(x=>x.pid===buySel && !x.ownListed) || null;
   const pendingOff = (c.pendingOffers||[])[0] || null;
-  $app.innerHTML = `${topbar(modeLabel(mode),s,c)}
-    <div class="titlebar" style="background:linear-gradient(#c22,#800);border-bottom-color:#500">COMPRAR UN JUGADOR</div>
-    <div class="panel">
-      <p><b>Disponible:</b> ${fmtPts(c.money)} · Pulsa un jugador y haz tu oferta en millones.
-      Pagando la cláusula (precio × 1,5) el fichaje es seguro.</p>
-      ${pendingOff?`<div class="buy-pending">🤝 Oferta en negociación por ${esc(pendingOff.playerName||'un jugador')} (${pendingOff.amount} millones).
-        No puedes hacer más ofertas hasta la semana siguiente: la respuesta saldrá en <b>Noticias</b> después del partido.</div>`:''}
-      ${playerViewTabHTML()}
-      ${posLegendHTML()}
-      ${items.map(x=>`<button class="${prowCls(c,x.player)} ${buySel===x.pid?'sel':''}" data-buy="${x.pid}">
-        <span class="pos">${x.player.pos}</span>
-        <span class="nm${playerView===2?' small':''}">${x.player.ext?'• ':''}${esc(playerView===1?shortPlayerName(x.player.name):x.player.name.split(' ').slice(-1)[0])}<br><small>${esc(x.team.name)}</small></span>
-        ${playerInfoHTML(c,x.player)}
-        <span class="at">${x.price} mill.</span></button>`).join('')}
-      ${sel?`<div class="panel blue"><h3>Comprar a ${esc(sel.player.name)}</h3>
-        <p>Precio: <b>${sel.price} millones</b> · Cláusula: <b>${Math.round(sel.price*1.5)} millones</b> ·
-        Disponible: ${fmtPts(c.money)}</p>
-        <div class="decrow"><span class="lab">TU OFERTA (millones)</span>
-          <input class="val red" id="offerVal" type="number" inputmode="numeric" min="0" max="9999" step="1" value="${buyOffer}" aria-label="Escribir oferta en millones" title="Toca para escribir la oferta">
-          <span class="pm"><button id="offerUp">▲</button><button id="offerDown">▼</button></span></div>
-        <div class="backrow" style="margin:.4rem 0 0">
-          <button class="btn primary" id="offerGo" ${pendingOff?'disabled':''}>🤝 Hacer oferta</button>
-          <button class="btn" id="offerClause" ${pendingOff?'disabled':''}>Pagar cláusula</button>
-        </div></div>`:''}
-      <div class="backrow" style="margin:.6rem 0 0"><button class="btn" id="buyRefresh">🔄 Ver otros jugadores</button></div>
+  const categoria = p=> p.level>=85 ? 'Estrellas Mundiales' : p.level>=78 ? 'Primera División' : p.level>=70 ? 'Segunda División' : 'Promesas';
+  const rows = items.map(x=>{
+    const p=x.player;
+    return `<tr data-buypick="${x.pid}" class="${buySel===x.pid&&!x.ownListed?'sel':''}${x.ownListed?' ownlisted':''}" ${x.ownListed?'title="Tuyo, en venta"':''}>
+      <td class="nm">${p.ext?'<span class="t3-ext">•</span> ':''}${esc(shortPlayerName(p.name))}</td>
+      <td class="st">${p.ve}</td><td class="st">${p.re}</td><td class="st">${p.ag}</td><td class="st">${p.ca}</td>
+      <td class="st">${p.en}</td><td class="st">${p.level}</td><td class="dem">${p.pos}</td>
+      <td class="pr">${x.price} m.</td></tr>`;
+  }).join('');
+  $app.innerHTML = `<div class="mgr-screen">
+    <div class="t3-head"><div class="t3-mode">⚽ ${modeLabel(mode).replace('Liga ','Liga<br>')}</div>
+      <div class="t3-vs"><div>${esc(f?teamById(s,f.h).city:team.city)}</div><div>${esc(f?teamById(s,f.a).city:'—')}</div></div>
+      <div class="t3-jor"><b>JORNADA</b><span>${Math.min(c.round,38)}</span></div></div>
+    <div class="vn-main">
+      <div class="vn-left"><div class="cp-title">COMPRAR UN JUGADOR</div>
+        <div class="vn-scrollwrap"><div class="vn-scroll" id="cpScroll">
+          <table class="vn-table cp-table"><tr><th>JUGADOR</th><th>VE</th><th>RE</th><th>AG</th><th>CA</th><th>EN</th><th>ME</th><th>DEM.</th><th>PRECIO</th></tr>${rows}</table>
+        </div><div class="vn-arrows"><button id="cpUp" aria-label="Subir">⬆</button><button id="cpDown" aria-label="Bajar">⬇</button></div></div>
+      </div>
+      <div class="vn-right">
+        <div class="rs-turno"><div class="box"><div class="t">Turno de:</div>
+          <div class="jn"><b>1</b><span>${esc(s.playerName||'Jugador 1')}</span></div>
+          <div class="who">${esc(team.city)}</div></div>
+          <div class="crest">${crestSVG(team,64)}</div></div>
+        <div class="vn-disp"><div class="t">disponible</div><div class="v">${fmtPts(c.money).replace(' PTS',' pts.')}</div></div>
+        <div class="cp-buyto"><div class="t">Comprar a:</div>
+          <div class="who">${sel?esc(shortPlayerName(sel.player.name)):'—'}</div>
+          <div class="row"><span>${sel?sel.player.pos:''}</span><button id="offerDown" aria-label="Menos millones">◂</button>
+            <input class="mill" id="offerVal" type="number" inputmode="numeric" min="0" max="9999" step="1" value="${buyOffer}" aria-label="Escribir oferta en millones" title="Toca para escribir la oferta"><button id="offerUp" aria-label="Más millones">▸</button>
+            <span>MILLONES</span></div>
+          <button class="go" id="offerGo" ${pendingOff||!sel?'disabled':''}>Comprar</button></div>
+        <div class="cp-blue">${pendingOff
+          ? `<span>🤝 Oferta en negociación por ${esc(pendingOff.playerName||'un jugador')} (${pendingOff.amount} millones).<br><small>No más ofertas hasta la semana siguiente.</small></span>`
+          : sel?`<span>Precio ${sel.price} m. · Cláusula ${Math.round(sel.price*1.5)} m.</span>
+            <button id="offerClause">Pagar cláusula</button><button id="buyRefresh">Ver otros jugadores</button>`
+          : `<span>Sin jugadores disponibles.</span>`}</div>
+      </div>
     </div>
-    <div class="backrow"><button class="btn" id="buyBack">↩ Volver</button></div>`;
-  bindPlayerView(()=>renderComprar(mode));
-  document.querySelectorAll('[data-buy]').forEach(b=>b.addEventListener('click', ()=>{
-    buySel = b.getAttribute('data-buy');
-    const it = items.find(x=>x.pid===buySel);
-    buyOffer = it ? it.price : 0;
+    <div class="cp-foot">
+      <div class="cp-strip"><span class="nm">${sel?esc(shortPlayerName(sel.player.name)):'—'}</span>
+        <span class="cat">${sel?categoria(sel.player):''}</span>
+        <span class="${sel&&sel.player.ext?'ext':'nac'}">${sel?(sel.player.ext?'EXTRANJERO':'NACIONAL'):''}</span></div>
+      <div class="vn-foot"><span class="ext"><b>•</b> Extranjero</span>
+        <button id="buyBack">↩ <span class="rojo">V</span>olver</button></div>
+    </div>
+  </div>`;
+  document.querySelectorAll('[data-buypick]').forEach(b=>b.addEventListener('click', ()=>{
+    const it = items.find(x=>x.pid===b.getAttribute('data-buypick'));
+    if (!it || it.ownListed) return; // en gris: es tuyo, está en venta
+    buySel = it.pid; buyOffer = it.price;
     renderComprar(mode);
   }));
-  const up = document.getElementById('offerUp'), down = document.getElementById('offerDown');
+  const sc=document.getElementById('cpScroll');
+  const selRow=sc.querySelector('tr.sel'); if(selRow) selRow.scrollIntoView({block:'nearest'});
+  bindHold(document.getElementById('cpUp'), ()=>{ sc.scrollTop-=60; });
+  bindHold(document.getElementById('cpDown'), ()=>{ sc.scrollTop+=60; });
   const updOffer=()=>{ const e=document.getElementById('offerVal'); if(e&&document.activeElement!==e) e.value=buyOffer; };
   const offerIn=document.getElementById('offerVal');
   if(offerIn){ offerIn.addEventListener('focus',()=>offerIn.select());
     offerIn.addEventListener('input',()=>{ const v=parseInt(offerIn.value,10); if(!isNaN(v)) buyOffer=clamp(v,0,9999); });
     offerIn.addEventListener('change',()=>{ buyOffer=clamp(parseInt(offerIn.value,10)||0,0,9999); offerIn.value=buyOffer; }); }
-  if (up) bindHold(up, ()=>{ buyOffer = clamp(buyOffer+1,0,9999); updOffer(); });
-  if (down) bindHold(down, ()=>{ buyOffer = clamp(buyOffer-1,0,9999); updOffer(); });
+  bindHold(document.getElementById('offerUp'), ()=>{ buyOffer=clamp(buyOffer+1,0,9999); updOffer(); });
+  bindHold(document.getElementById('offerDown'), ()=>{ buyOffer=clamp(buyOffer-1,0,9999); updOffer(); });
   const doBuy = (amount, sure)=>{
     if (!sel) return;
     const cost = amount*1000000;
@@ -4010,8 +4070,10 @@ function renderComprar(mode){
   const go = document.getElementById('offerGo'), clause = document.getElementById('offerClause');
   if (go) go.addEventListener('click', ()=>doBuy(buyOffer,false));
   if (clause) clause.addEventListener('click', ()=>doBuy(Math.round(sel.price*1.5),true));
-  document.getElementById('buyRefresh').addEventListener('click', ()=>{ genMarket(s,c); buySel=null; touch(); renderComprar(mode); });
+  const refresh = document.getElementById('buyRefresh');
+  if (refresh) refresh.addEventListener('click', ()=>{ genMarket(s,c); buySel=null; touch(); renderComprar(mode); });
   document.getElementById('buyBack').addEventListener('click', ()=>{ buySel=null; renderHub(mode); });
+  window.scrollTo(0,0);
 }
 let sellSel = null, sellPrice = 0;
 function renderVender(mode){
