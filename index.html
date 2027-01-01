@@ -417,8 +417,10 @@
   .ta-table .t3-st,.ta-table .t3-num,.ta-table .t3-dem{overflow:visible}
   .ta-train{flex:1;min-height:0;display:flex;flex-direction:column;border:2px outset #eee;background:#c8c8c8}
   .ta-train h4{margin:0;background:#0000c8;color:#fff;text-align:center;font-size:2.3cqh;padding:.4cqh}
-  .ta-train .redbar{height:2.2cqh;background:#e30613;border-top:2px solid #888;border-bottom:2px solid #888;position:relative}
-  .ta-train .redbar:after{content:"⚽";position:absolute;right:.5cqw;top:50%;transform:translateY(-50%);font-size:1.8cqh}
+  .ta-train .redbar{height:2.2cqh;background:#7a7a7a;border-top:2px solid #888;border-bottom:2px solid #888;position:relative;touch-action:none;cursor:pointer}
+  .ta-train .redbar i{position:absolute;left:0;top:0;bottom:0;background:#e30613}
+  .ta-train .redbar b{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:1.8cqh;z-index:2;pointer-events:none}
+  .ta-train .redbar span{position:absolute;right:.5cqw;top:50%;transform:translateY(-50%);font-size:1.7cqh;font-weight:900;color:#fff;text-shadow:1px 1px #000;z-index:2;pointer-events:none}
   .ta-cols{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr 1fr}
   .ta-col{display:flex;flex-direction:column;align-items:center;gap:.5cqh;padding:.6cqh 0 0;min-height:0}
   .ta-col:nth-child(2){background:#b5b5b5}
@@ -721,35 +723,47 @@ function newComp(mode, teamId){
     train:{def:33,med:33,del:34}, posMode:'defensa', tacticSaved:null, news:[], caja:[], market:null,
     finished:false, titleCounted:false, started:Date.now(), pendingOffers:[], listed:{}, weekCompras:0, weekVentas:0 };
 }
-/* Entrenamiento específico (Rafa): barra roja = 100% repartido entre
-   DEFENSA/MEDIOCAMPO/DELANTERA; suma siempre 100, inicio 33/33/34.
-   Subir una línea baja las demás proporcionalmente y al revés. */
+/* Entrenamiento específico (Rafa): barra roja = intensidad total,
+   derecha 100%; moverla a la izquierda reduce todos los porcentajes
+   proporcionalmente (descanso: recupera energía, mejora menos).
+   El reparto DEFENSA/MEDIOCAMPO/DELANTERA suma la intensidad elegida;
+   inicio 33/33/34 al 100%. Subir una línea baja las demás y al revés. */
 const TRAIN_KEYS=['def','med','del'];
 function normalizeTrain(tr){
   if (!tr || TRAIN_KEYS.some(k=>typeof tr[k]!=='number') ||
       (tr.def===50&&tr.med===50&&tr.del===50)) return {def:33,med:33,del:34};
   const sum=TRAIN_KEYS.reduce((a,k)=>a+Math.max(0,tr[k]),0);
-  if (sum<=0) return {def:33,med:33,del:34};
-  const out={}; TRAIN_KEYS.forEach(k=>out[k]=Math.max(0,tr[k])/sum*100);
+  if (sum<=0) return {def:0,med:0,del:0};
+  const total=Math.min(100,sum);
+  const out={}; TRAIN_KEYS.forEach(k=>out[k]=Math.max(0,tr[k])/sum*total);
   return out;
+}
+function trainTotal(tr){ return TRAIN_KEYS.reduce((a,k)=>a+Math.max(0,tr[k]||0),0); }
+function setTrainTotal(tr,total){
+  total=clamp(Math.round(total),0,100);
+  const sum=trainTotal(tr);
+  if (sum>0) TRAIN_KEYS.forEach(k=>tr[k]=Math.max(0,tr[k])/sum*total);
+  else TRAIN_KEYS.forEach(k=>tr[k]=total/3);
+  return total;
 }
 function trainDisplay(tr){
   const raw=TRAIN_KEYS.map(k=>tr[k]), fl=raw.map(Math.floor);
-  let rest=100-fl.reduce((a,b)=>a+b,0);
+  let rest=Math.round(trainTotal(tr))-fl.reduce((a,b)=>a+b,0);
   raw.map((v,i)=>[v-fl[i],i]).sort((a,b)=>b[0]-a[0])
      .forEach(([,i])=>{ if(rest>0){fl[i]++;rest--;} });
   return {def:fl[0],med:fl[1],del:fl[2]};
 }
 function adjustTrain(tr,key,dir){
   const others=TRAIN_KEYS.filter(k=>k!==key);
-  const old=tr[key], neu=clamp(old+dir,0,100), diff=neu-old;
+  const total=trainTotal(tr);
+  const old=tr[key], neu=clamp(old+dir,0,total), diff=neu-old;
   if (!diff) return false;
   const osum=others.reduce((a,k)=>a+tr[k],0);
   tr[key]=neu;
   others.forEach(k=>{ tr[k]= osum>0 ? Math.max(0,tr[k]-diff*tr[k]/osum)
                                      : Math.max(0,tr[k]-diff/others.length); });
-  const sum=TRAIN_KEYS.reduce((a,k)=>a+tr[k],0);
-  if (sum!==100) tr[others[0]]=Math.max(0,tr[others[0]]+(100-sum));
+  const sum=trainTotal(tr);
+  if (Math.abs(sum-total)>0.001) tr[others[0]]=Math.max(0,tr[others[0]]+(total-sum));
   return true;
 }
 /* Efecto semanal: más % en una línea, más rápido mejora esa demarcación
@@ -766,9 +780,13 @@ function playerCap(p){
 function applyTraining(s,c){
   if (!c || c.mode==='seguimiento') return;
   c.train=normalizeTrain(c.train);
+  const total=trainTotal(c.train);
+  /* intensidad alta desgasta; descansar (barra a la izquierda) recupera */
+  const enDelta=Math.round((75-total)/6);
   const line={POR:'def',DEF:'def',MED:'med',DEL:'del'};
   const team=teamById(s,c.teamId); if(!team) return;
   for (const p of team.players){
+    p.en=clamp((typeof p.en==='number'?p.en:99)+enDelta,40,99);
     const pct=c.train[line[p.pos]];
     let delta = pct>=18 ? (pct-18)/82*0.28 : -(18-pct)/18*0.12;
     if (delta>0) delta*=clamp((playerCap(p)-p.level)/8,0.04,1);
@@ -1216,7 +1234,7 @@ function renderCover(){
       </div>
     </div>
     <div class="cover-foot">⚽ LIGA TEMPORADA 3&nbsp;&nbsp;<b>SHADOW</b> <i>CODES</i> ESTUDIO&nbsp;&nbsp;LIGA TEMPORADA 3 ⚽</div>
-    <div class="cover-ver">ver. 3.20</div>
+    <div class="cover-ver">ver. 3.21</div>
   </div>`;
   document.getElementById('mHistoria').addEventListener('click', ()=>renderHistoria());
   document.getElementById('mBase').addEventListener('click', ()=>renderBaseDatos());
@@ -3215,7 +3233,7 @@ function renderTacticas(mode){
           <tr><th>Nº</th><th>JUGADOR</th><th>VE</th><th>RE</th><th>AG</th><th>CA</th><th>EN</th><th>ME</th><th>DEM.</th></tr>
           ${xi.map(rowHTML).join('')}
         </table></div>
-        <div class="ta-train"><h4>Entrenamiento específico</h4><div class="redbar"></div>
+        <div class="ta-train"><h4>Entrenamiento específico</h4><div class="redbar" id="taRedbar" title="Intensidad total: derecha 100%, izquierda descanso"><i id="taRedFill" style="width:${trainTotal(w.train)}%"></i><b id="taRedBall" style="left:${trainTotal(w.train)}%">⚽</b><span id="taRedVal">${Math.round(trainTotal(w.train))}%</span></div>
           <div class="ta-cols">${trainCol('def','DEFENSA')}${trainCol('med','MEDIOCAMPO')}${trainCol('del','DELANTERA')}</div>
         </div>
       </section>
@@ -3271,6 +3289,30 @@ function renderTacticas(mode){
         const bar=document.getElementById('taBar-'+k); if(bar) bar.style.height=w.train[k]+'%'; });
       const fin=document.getElementById('taFinish'); if(fin) fin.disabled=false; });
   });
+  /* Barra roja: arrastrar = intensidad total (derecha 100%, izquierda
+     descanso); escala los tres porcentajes proporcionalmente. */
+  const redbar=document.getElementById('taRedbar');
+  let dragRed=false;
+  const setRed=(e)=>{
+    const r=redbar.getBoundingClientRect();
+    const pct=matchMedia('(orientation:portrait)').matches
+      ? (e.clientY-r.top)/r.height*100 : (e.clientX-r.left)/r.width*100;
+    const total=setTrainTotal(w.train,pct); w.dirty=true;
+    const fill=document.getElementById('taRedFill'); if(fill) fill.style.width=total+'%';
+    const ball=document.getElementById('taRedBall'); if(ball) ball.style.left=total+'%';
+    const val=document.getElementById('taRedVal'); if(val) val.textContent=total+'%';
+    const d=trainDisplay(w.train);
+    TRAIN_KEYS.forEach(k=>{
+      const v=document.getElementById('taVal-'+k); if(v) v.textContent=d[k];
+      const bar=document.getElementById('taBar-'+k); if(bar) bar.style.height=w.train[k]+'%'; });
+    const fin=document.getElementById('taFinish'); if(fin) fin.disabled=false;
+  };
+  redbar.addEventListener('pointerdown', e=>{ dragRed=true;
+    redbar.setPointerCapture(e.pointerId); setRed(e); e.preventDefault(); });
+  redbar.addEventListener('pointermove', e=>{ if(dragRed) setRed(e); });
+  const endRed=()=>{ dragRed=false; };
+  redbar.addEventListener('pointerup', endRed);
+  redbar.addEventListener('pointercancel', endRed);
   /* Campo: arrastrar dorsal/flecha, o tocar destino con jugador elegido
      (mueve su posición de defensa o ataque según el modo). */
   const pitch=document.getElementById('taPitch');
