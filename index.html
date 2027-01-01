@@ -474,23 +474,23 @@
 
   /* Ver rival temporada 3 (captura Rafa 2027-01-01) */
   .rv-screen{container-type:size}
-  .rv-main{flex:1;min-height:0;display:grid;grid-template-columns:46.5% 1fr;gap:1.2cqw;padding-top:.8cqh}
+  .rv-main{flex:1;min-height:0;display:grid;grid-template-columns:45.5% 1fr;gap:1cqw;padding-top:.8cqh}
   .rv-left{display:flex;flex-direction:column;gap:1.4cqh;min-height:0;min-width:0;justify-content:space-between}
   .rv-tablewrap{border:2px inset #888;flex:none}
-  .rv-table{font-size:1.82cqh;line-height:1.12}
+  .rv-table{font-size:1.72cqh;line-height:1.1}
   .rv-table th,.rv-table td{padding:1px 1px;text-overflow:clip}
   .rv-table .t3-st,.rv-table .t3-num,.rv-table .t3-dem{overflow:visible}
   .rv-table tr[data-rv-player]{cursor:pointer}
-  .rv-right{display:flex;flex-direction:column;gap:1cqh;min-height:0;min-width:0}
+  .rv-right{display:flex;flex-direction:column;gap:.7cqh;min-height:0;min-width:0;justify-content:space-between}
   .rv-team{flex:none}
   .rv-team .pos{font-size:2.6cqh}
   .rv-team .city{font-size:3.4cqh}
-  .rv-pitch{flex:1;min-height:0;position:relative;border:2px solid #888;overflow:hidden;
-    background:repeating-conic-gradient(#2e8b2e 0% 25%,#37a337 0% 50%) 0 0/44px 44px}
-  .rv-pitch:before{content:"";position:absolute;inset:5px;border:2px solid #ffffffcc;pointer-events:none;z-index:2}
-  .rv-pitch:after{content:"";position:absolute;left:50%;top:5px;bottom:5px;border-left:2px solid #ffffffcc;pointer-events:none;z-index:2}
+  .rv-pitch{flex:none;height:calc(100% - 29.6cqh);min-height:0;position:relative;border:2px solid #d8e6a0;overflow:hidden;
+    background:repeating-conic-gradient(#2e8b2e 0% 25%,#37a337 0% 50%) 0 0/56px 56px}
+  .rv-pitch:before{content:"";position:absolute;inset:6px;border:2px solid #ffffffcc;pointer-events:none;z-index:2}
+  .rv-pitch:after{content:"";position:absolute;left:50%;top:6px;bottom:6px;border-left:2px solid #ffffffcc;pointer-events:none;z-index:2}
   .rv-zone{position:absolute;background:rgba(230,235,0,.55);z-index:1}
-  .rv-mark{position:absolute;z-index:3;transform:translate(-50%,-50%);width:3.4cqh;height:3.4cqh}
+  .rv-mark{position:absolute;z-index:3;transform:translate(-50%,-50%);width:4.6cqh;height:4.6cqh}
   .rv-mark.def{background:#ff8c00;border:2px solid #7a4400;border-radius:50%}
   .rv-mark.atk{background:#ffe600;border:2px solid #7a4400;clip-path:polygon(100% 15%,38% 15%,0 50%,38% 85%,100% 85%)}
   .rv-mark.atk.own{clip-path:polygon(0 15%,62% 15%,100% 50%,62% 85%,0 85%)}
@@ -1271,7 +1271,7 @@ function renderCover(){
       </div>
     </div>
     <div class="cover-foot">⚽ LIGA TEMPORADA 3&nbsp;&nbsp;<b>SHADOW</b> <i>CODES</i> ESTUDIO&nbsp;&nbsp;LIGA TEMPORADA 3 ⚽</div>
-    <div class="cover-ver">ver. 3.40</div>
+    <div class="cover-ver">ver. 3.41</div>
   </div>`;
   document.getElementById('mHistoria').addEventListener('click', ()=>renderHistoria());
   document.getElementById('mBase').addEventListener('click', ()=>renderBaseDatos());
