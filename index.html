@@ -512,7 +512,7 @@
 <link rel="icon" href="icon-balon-v5.svg?v=5" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-balon-v5.svg?v=5">
 <script>
 (function(){
-  if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=13').catch(()=>{}));}
+  if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=14',{updateViaCache:'none'}).catch(()=>{}));}
   let done=false;
   async function full(){
     if(done||document.fullscreenElement)return;
@@ -1246,7 +1246,7 @@ function renderCover(){
       </div>
     </div>
     <div class="cover-foot">⚽ LIGA TEMPORADA 3&nbsp;&nbsp;<b>SHADOW</b> <i>CODES</i> ESTUDIO&nbsp;&nbsp;LIGA TEMPORADA 3 ⚽</div>
-    <div class="cover-ver">ver. 3.37</div>
+    <div class="cover-ver">ver. 3.38</div>
   </div>`;
   document.getElementById('mHistoria').addEventListener('click', ()=>renderHistoria());
   document.getElementById('mBase').addEventListener('click', ()=>renderBaseDatos());
@@ -3066,7 +3066,7 @@ function renderAlineacion(mode){
   const _defsA = tacticDefaults(s,c);
   const _candF = focusInXI ? ((c.tacticPos && c.tacticPos[focus.id]) || _defsA[focus.id]) : null;
   const _okF = _candF && _candF.def && _candF.atk && isFinite(_candF.def.x) && isFinite(_candF.def.y) && isFinite(_candF.atk.x) && isFinite(_candF.atk.y);
-  const _rawF = _okF ? (c.posMode==='ataque' ? _candF.atk : _candF.def) : null;
+  const _rawF = _okF ? _candF.def : null; /* Alineación: demarcación = posición de defensa de Tácticas, misma escala */
   const dorsalX = _rawF ? clamp(_rawF.x,4,96) : posX[focus.pos];
   const dorsalY = _rawF ? clamp(_rawF.y,7,93) : focusY;
   /* Rafa 2027-01-01: en Alineación solo el consultado en su posición
