@@ -932,12 +932,30 @@ function bindRafa1(s, c, after){
 }
 
 /* ---------- Portada / menú principal ---------- */
+async function updateCoverRound(){
+  try{
+    const res = await fetch(REAL_TABLE_URL, {cache:'no-store'});
+    if(!res.ok) return;
+    const json = await res.json();
+    const st = json && json.children && json.children[0] && json.children[0].standings;
+    if(!st || !Array.isArray(st.entries) || !st.entries.length) return;
+    const stat=(e,n)=>{const x=(e.stats||[]).find(v=>v.name===n);return x?Math.round(x.value||0):0;};
+    const rows=st.entries.map(e=>({pos:stat(e,'rank'),name:e.team.displayName||e.team.name,pts:stat(e,'points'),pj:stat(e,'gamesPlayed'),pg:stat(e,'wins'),pe:stat(e,'ties'),pp:stat(e,'losses'),gf:stat(e,'pointsFor'),gc:stat(e,'pointsAgainst')})).sort((a,b)=>a.pos-b.pos);
+    const round=Math.max(...rows.map(r=>r.pj),0);
+    if(!round) return;
+    try{localStorage.setItem(REAL_TABLE_KEY,JSON.stringify({season:st.seasonDisplayName||'Primera División',round,rows,fetchedAt:Date.now()}));}catch(e){}
+    const el=document.getElementById('segRoundNum');
+    if(el) el.textContent=String(round).padStart(2,'0');
+  }catch(e){/* sin conexión: queda la última guardada o 18 */}
+}
+
 function renderCover(){
   const s = slot();
   const item = (n,label,sub,id,yellow)=>`<button id="${id}"><span class="num ${yellow?'y':''}">${n}</span>
     <span class="lbl">${label}${sub?`<span class="sub">${sub}</span>`:''}</span></button>`;
   const prog = c=>c?`Jornada ${Math.min(c.round,38)} · ${esc(teamById(s,c.teamId).name)}`:'';
-  const segJ = Math.max(1, ...['arcade','entrenador','manager'].map(m=>s[m]?Math.min(s[m].round,38):1));
+  const segCache = (typeof realTableCached==='function') ? realTableCached() : null;
+  const segJ = (segCache && segCache.round) ? segCache.round : 18;
   $app.innerHTML = `<div class="cover">
     <div class="crestrow">${s.teams.map(t=>crestSVG(t,30)).join('')}</div>
     <div class="gametitle">SCE FUTBOL <small>3.0</small></div>
@@ -945,7 +963,6 @@ function renderCover(){
     <div class="cover-main">
       <div class="cover-left">
         <button class="sidebtn" id="mConfig">🖥 CONFIGURACION</button>
-        <button class="sidebtn" id="mFotos">🖼 FOTOS</button>
         <button class="sidebtn" id="mInfo">ⓘ INFORMACION</button>
         <button class="sidebtn" id="mSalir">⇤ SALIR</button>
       </div>
@@ -953,7 +970,7 @@ function renderCover(){
         ${item(1,'Historia','','mHistoria')}
         ${item(2,'Base de datos','','mBase')}
         ${item(3,'Seguimiento de la Liga','','mSeg')}
-        <div class="seg-strip">Actualizado hasta la jornada <b>${String(segJ).padStart(2,'0')}</b></div>
+        <div class="seg-strip">Actualizado hasta la jornada <b id="segRoundNum">${String(segJ).padStart(2,'0')}</b></div>
         ${item(4,'Partido amistoso','','mAmistoso',true)}
         ${item(5,'Liga Arcade',prog(s.arcade),'mArcade',true)}
         ${item(6,'Liga Entrenador',prog(s.entrenador),'mEntrenador',true)}
@@ -962,7 +979,7 @@ function renderCover(){
       </div>
     </div>
     <div class="cover-foot">⚽ LIGA TEMPORADA 3&nbsp;&nbsp;<b>SHADOW</b> <i>CODES</i> ESTUDIO&nbsp;&nbsp;LIGA TEMPORADA 3 ⚽</div>
-    <div class="cover-ver">ver. 3.1</div>
+    <div class="cover-ver">ver. 3.2</div>
   </div>`;
   document.getElementById('mHistoria').addEventListener('click', ()=>renderHistoria());
   document.getElementById('mBase').addEventListener('click', ()=>renderBaseDatos());
@@ -973,9 +990,9 @@ function renderCover(){
   document.getElementById('mManager').addEventListener('click', ()=>enterMode('manager'));
   document.getElementById('mTemp12').addEventListener('click', ()=>{ save(); window.location.href = 'https://caminoalamaestria.github.io/SCE-Futbol/'; });
   document.getElementById('mConfig').addEventListener('click', renderConfig);
-  document.getElementById('mFotos').addEventListener('click', ()=>renderBaseDatos());
   document.getElementById('mInfo').addEventListener('click', renderInfo);
   document.getElementById('mSalir').addEventListener('click', renderSalir);
+  updateCoverRound();
   window.scrollTo(0,0);
 }
 function renderSalir(){
