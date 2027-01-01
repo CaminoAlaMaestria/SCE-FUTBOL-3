@@ -583,6 +583,27 @@
   .rs-foot{flex:none;display:flex;justify-content:flex-end;padding:1.2cqh 3cqw .4cqh}
   .rs-foot button{width:16%;background:linear-gradient(#f4f4f4,#b8b8b8);border:2px outset #fff;font-weight:900;font-style:italic;font-size:2.3cqh;padding:.8cqh;cursor:pointer;font-family:inherit}
   .rs-foot .rojo{color:#d00}
+
+  .cl-top{flex:none;display:grid;grid-template-columns:1fr auto;align-items:start;padding:1.6cqh 4cqw 0}
+  .cl-title{background:#1b2370;color:#fff;font-weight:900;font-style:italic;letter-spacing:.06em;font-size:3.4cqh;text-align:center;padding:1cqh 2cqw;margin-right:4cqw;box-shadow:3px 3px 0 #777}
+  .cl-main{flex:1;min-height:0;display:grid;grid-template-columns:72% 1fr;gap:2cqw;padding:1cqh 4cqw 0}
+  .cl-table{width:100%;height:100%;border-collapse:collapse;table-layout:fixed}
+  .cl-table th,.cl-table td{border:2px solid #222;padding:.28cqh .5cqw;font-weight:900;font-size:2.35cqh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;line-height:1.05}
+  .cl-table th{background:#7ac70c;color:#fff}
+  .cl-table th.eq{text-align:center}
+  .cl-table td.pos{background:#1236c9;color:#fff;width:6%}
+  .cl-table td.arr{width:5%;background:#6f7fc9;color:#fff}
+  .cl-table td.team{text-align:left;background:linear-gradient(90deg,#5d6fc0,#7d8cd0);color:#fff}
+  .cl-table tr.me td.team{color:#ffe600}
+  .cl-table td.pts{background:#4a4a4a;color:#fff;width:11%}
+  .cl-table td.pts .mas{color:#9fd8ff}.cl-table td.pts .menos{color:#ff3b30}
+  .cl-table td.n{background:#c9c2a8;color:#222;width:8%}
+  .cl-table .up{color:#fff}.cl-table .down{color:#e30613}.cl-table .eq{color:#ddd}
+  .cl-side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4cqh}
+  .cl-lider{background:#000;color:#fff;font-weight:900;font-size:2.6cqh;padding:.7cqh 2.4cqw;letter-spacing:.08em}
+  .cl-side .crestbox{background:#fff;padding:1.2cqh 1.2cqw;border:2px solid #999}
+  .cl-side .crestbox svg{width:16cqh;height:16cqh}
+  .cl-side .lname{font-weight:900;font-size:2.6cqh;text-align:center}
 </style>
 
 <!-- PWA instalable: pantalla completa sin barra del navegador -->
@@ -1328,7 +1349,7 @@ function renderCover(){
       </div>
     </div>
     <div class="cover-foot">⚽ LIGA TEMPORADA 3&nbsp;&nbsp;<b>SHADOW</b> <i>CODES</i> ESTUDIO&nbsp;&nbsp;LIGA TEMPORADA 3 ⚽</div>
-    <div class="cover-ver">ver. 3.45</div>
+    <div class="cover-ver">ver. 3.46</div>
   </div>`;
   document.getElementById('mHistoria').addEventListener('click', ()=>renderHistoria());
   document.getElementById('mBase').addEventListener('click', ()=>renderBaseDatos());
@@ -2920,17 +2941,71 @@ function renderHub(mode){
 }
 function renderClasif(mode){
   const s = slot(); const c = s[mode];
-  const list = scorersTable(s,c).slice(0,10);
-  $app.innerHTML = `${topbar(modeLabel(mode),s,c)}
-    <div class="titlebar blue">CLASIFICACIÓN GENERAL</div>
-    <div class="panel">${tableHTML(s,c)}</div>
-    <div class="panel"><h3>⚽ PICHICHI</h3>
-      <table class="grid"><tr><th>GOL.</th><th style="text-align:left">JUGADOR</th><th style="text-align:left">EQUIPO</th></tr>
-      ${list.map(p=>`<tr class="${p.teamId===c.teamId?'me':''}"><td class="pts">${p.goals}</td>
-        <td class="teamcell">${esc(shortPlayerName(p.name))}</td><td class="teamcell">${esc(teamShortName(teamById(s,p.teamId).name))}</td></tr>`).join('') ||
-        '<tr><td colspan="3">Aún no hay goles.</td></tr>'}</table></div>
-    <div class="backrow"><button class="btn" id="clBack">↩ Volver</button></div>`;
+  const team = teamById(s,c.teamId);
+  const f = c.finished ? null : userFixture(c);
+  const rows = computeTable(s,c);
+  const played = Math.max(0, ...Object.keys(c.results).map(Number), 0);
+  const prev = played>1 ? computeTable(s,c,played-1) : null;
+  const prevPos = {}; if (prev) prev.forEach(r=>prevPos[r.id]=r.pos);
+  const leader = rows[0] ? teamById(s,rows[0].id) : team;
+  const body = rows.map(r=>{ const t = teamById(s,r.id);
+    let arrow = '<span class="eq">▬</span>';
+    if (prevPos[r.id] && r.pj>0){ if (r.pos<prevPos[r.id]) arrow='<span class="up">▲</span>';
+      else if (r.pos>prevPos[r.id]) arrow='<span class="down">▼</span>'; }
+    const diff = r.pj ? (r.pts - r.pj) : 0;
+    const ptsTxt = r.pj ? `${r.pts}${diff>0?`<span class="mas">+${diff}</span>`:diff<0?`<span class="menos">${diff}</span>`:''}` : '0';
+    return `<tr class="${r.id===c.teamId?'me':''}"><td class="pos">${r.pos}</td><td class="arr">${arrow}</td>
+      <td class="team">${esc(teamShortName(t.name))}</td><td class="pts">${ptsTxt}</td>
+      <td class="n">${r.pj}</td><td class="n">${r.pg}</td><td class="n">${r.pe}</td><td class="n">${r.pp}</td>
+      <td class="n">${r.gf}</td><td class="n">${r.gc}</td></tr>`; }).join('');
+  $app.innerHTML = `<div class="mgr-screen">
+    <div class="t3-head"><div class="t3-mode">⚽ ${modeLabel(mode).replace('Liga ','Liga<br>')}</div>
+      <div class="t3-vs"><div>${esc(f?teamById(s,f.h).city:team.city)}</div><div>${esc(f?teamById(s,f.a).city:'—')}</div></div>
+      <div class="t3-jor"><b>JORNADA</b><span>${Math.min(c.round,38)}</span></div></div>
+    <div class="cl-top">
+      <div class="cl-title">CLASIFICACION GENERAL</div>
+      <div class="rs-turno"><div class="box"><div class="t">Turno de:</div>
+        <div class="jn"><b>1</b><span>${esc(s.playerName||'Jugador 1')}</span></div>
+        <div class="who">${esc(team.city)}</div></div>
+        <div class="crest">${crestSVG(team,64)}</div></div>
+    </div>
+    <div class="cl-main">
+      <table class="cl-table"><tr><th>Nº</th><th></th><th class="eq">EQUIPO</th><th>PTS.</th><th>P.J.</th><th>P.G.</th><th>P.E.</th><th>P.P.</th><th>G.F.</th><th>G.C.</th></tr>${body}</table>
+      <div class="cl-side"><div class="cl-lider">LIDER</div>
+        <div class="crestbox">${crestSVG(leader,64)}</div>
+        <div class="lname">${esc(teamShortName(leader.name))}</div>
+        <button id="clPichichi" style="background:linear-gradient(#f4f4f4,#b8b8b8);border:2px outset #fff;font-weight:900;font-style:italic;font-size:2.4cqh;padding:.9cqh 2cqw;cursor:pointer;font-family:inherit">⚽ PICHICHI</button></div>
+    </div>
+    <div class="rs-foot"><button id="clBack">↩ <span class="rojo">V</span>olver</button></div>
+  </div>`;
   document.getElementById('clBack').addEventListener('click', ()=>renderHub(mode));
+  document.getElementById('clPichichi').addEventListener('click', ()=>renderPichichi(mode));
+  window.scrollTo(0,0);
+}
+function renderPichichi(mode){
+  const s = slot(); const c = s[mode];
+  const team = teamById(s,c.teamId);
+  const f = c.finished ? null : userFixture(c);
+  const list = scorersTable(s,c).slice(0,20);
+  const rows = list.map((p,i)=>`<tr class="${p.teamId===c.teamId?'me':''}"><td class="pos">${i+1}</td>
+    <td class="team">${esc(shortPlayerName(p.name))}</td><td class="team">${esc(teamShortName(teamById(s,p.teamId).name))}</td>
+    <td class="pts">${p.goals}</td></tr>`).join('') || '<tr><td class="team" colspan="4">Aún no hay goles.</td></tr>';
+  $app.innerHTML = `<div class="mgr-screen">
+    <div class="t3-head"><div class="t3-mode">⚽ ${modeLabel(mode).replace('Liga ','Liga<br>')}</div>
+      <div class="t3-vs"><div>${esc(f?teamById(s,f.h).city:team.city)}</div><div>${esc(f?teamById(s,f.a).city:'—')}</div></div>
+      <div class="t3-jor"><b>JORNADA</b><span>${Math.min(c.round,38)}</span></div></div>
+    <div class="cl-top"><div class="cl-title">⚽ PICHICHI</div>
+      <div class="rs-turno"><div class="box"><div class="t">Turno de:</div>
+        <div class="jn"><b>1</b><span>${esc(s.playerName||'Jugador 1')}</span></div>
+        <div class="who">${esc(team.city)}</div></div>
+        <div class="crest">${crestSVG(team,64)}</div></div></div>
+    <div class="cl-main" style="grid-template-columns:1fr">
+      <table class="cl-table"><tr><th>Nº</th><th class="eq">JUGADOR</th><th class="eq">EQUIPO</th><th>GOL.</th></tr>${rows}</table>
+    </div>
+    <div class="rs-foot"><button id="piBack">↩ <span class="rojo">V</span>olver</button></div>
+  </div>`;
+  document.getElementById('piBack').addEventListener('click', ()=>renderClasif(mode));
+  window.scrollTo(0,0);
 }
 function renderResultados(mode, round){
   const s = slot(); const c = s[mode];
