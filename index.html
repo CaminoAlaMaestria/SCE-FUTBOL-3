@@ -704,7 +704,9 @@
   .vn-arrows{display:flex;flex-direction:column;justify-content:space-between;background:#c9c9c9;border-left:2px solid #888}
   .vn-arrows button{height:7cqh;background:linear-gradient(#f4f4f4,#a8a8a8);border:2px outset #fff;font-weight:900;font-size:2.6cqh;cursor:pointer;font-family:inherit;touch-action:none;padding:0}
   .vn-table{width:100%;border-collapse:collapse;table-layout:fixed}
-  .vn-table th,.vn-table td{border:1px solid #333;padding:.28cqh .3cqw;font-weight:900;font-size:2cqh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;line-height:1.15}
+  .vn-table th,.vn-table td{border:1px solid #333;padding:.28cqh .12cqw;font-weight:900;font-size:1.95cqh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;line-height:1.15}
+  .vn-table td.nm{font-size:1.9cqh;letter-spacing:-.01em}
+  .vn-table th{font-size:1.85cqh}
   .vn-table th{background:#7ac70c;color:#fff;font-style:italic}
   .vn-table td.num{background:#7ac70c;color:#fff;width:6%}
   .vn-table td.nm{text-align:left;background:#c3d6ee}
@@ -1600,7 +1602,7 @@ function renderCover(){
       </div>
     </div>
     <div class="cover-foot">⚽ LIGA TEMPORADA 3&nbsp;&nbsp;<b>SHADOW</b> <i>CODES</i> ESTUDIO&nbsp;&nbsp;LIGA TEMPORADA 3 ⚽</div>
-    <div class="cover-ver">ver. 3.55</div>
+    <div class="cover-ver">ver. 3.56</div>
   </div>`;
   document.getElementById('mHistoria').addEventListener('click', ()=>renderHistoria());
   document.getElementById('mBase').addEventListener('click', ()=>renderBaseDatos());
@@ -4072,7 +4074,7 @@ function renderComprar(mode){
     <div class="vn-main">
       <div class="vn-left"><div class="cp-title">COMPRAR UN JUGADOR</div>
         <div class="vn-scrollwrap"><div class="vn-scroll" id="cpScroll">
-          <table class="vn-table cp-table"><tr><th>JUGADOR</th><th>VE</th><th>RE</th><th>AG</th><th>CA</th><th>EN</th><th>ME</th><th>DEM.</th><th>PRECIO</th></tr>${rows}</table>
+          <table class="vn-table cp-table"><colgroup><col style="width:35%"><col style="width:6.5%"><col style="width:6.5%"><col style="width:6.5%"><col style="width:6.5%"><col style="width:6.5%"><col style="width:6.5%"><col style="width:10%"><col style="width:16%"></colgroup><tr><th>JUGADOR</th><th>VE</th><th>RE</th><th>AG</th><th>CA</th><th>EN</th><th>ME</th><th>DEM.</th><th>PRECIO</th></tr>${rows}</table>
         </div><div class="vn-arrows"><button id="cpUp" aria-label="Subir">⬆</button><button id="cpDown" aria-label="Bajar">⬇</button></div></div>
       </div>
       <div class="vn-right">
@@ -4171,7 +4173,7 @@ function renderVender(mode){
     <div class="vn-main">
       <div class="vn-left"><div class="vn-title">VENDER UN JUGADOR</div>
         <div class="vn-scrollwrap"><div class="vn-scroll" id="vnScroll">
-          <table class="vn-table"><tr><th>Nº</th><th>JUGADOR</th><th>VE</th><th>RE</th><th>AG</th><th>CA</th><th>EN</th><th>ME</th><th>DEM.</th><th>PRECIO</th></tr>${rows}</table>
+          <table class="vn-table"><colgroup><col style="width:5%"><col style="width:30%"><col style="width:6.5%"><col style="width:6.5%"><col style="width:6.5%"><col style="width:6.5%"><col style="width:6.5%"><col style="width:6.5%"><col style="width:10%"><col style="width:16%"></colgroup><tr><th>Nº</th><th>JUGADOR</th><th>VE</th><th>RE</th><th>AG</th><th>CA</th><th>EN</th><th>ME</th><th>DEM.</th><th>PRECIO</th></tr>${rows}</table>
         </div><div class="vn-arrows"><button id="vnUp" aria-label="Subir">⬆</button><button id="vnDown" aria-label="Bajar">⬇</button></div></div>
       </div>
       <div class="vn-right">
