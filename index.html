@@ -51,36 +51,34 @@
   @media (orientation:portrait){ .cover{ top:0; left:100dvw; width:100dvh; height:100dvw;
     transform:rotate(90deg); transform-origin:top left; } }
   .crestrow { display:flex; justify-content:center; gap:.7cqw; flex-wrap:nowrap; }
-  .crestrow svg { width:3.4cqw; height:auto; }
-  .gametitle { font-size:10.5cqw; font-weight:900; font-style:italic; letter-spacing:.01em; line-height:.95;
+  .crestrow svg { width:min(3.4cqw,5.2cqh); height:auto; }
+  .gametitle { font-size:min(10.5cqw,13.5cqh); font-weight:900; font-style:italic; letter-spacing:.01em; line-height:.95;
     background:linear-gradient(#fff6b0,#ffd200 35%,#b8860b 70%,#ffe97a); -webkit-background-clip:text; background-clip:text;
     color:transparent; filter:drop-shadow(.45cqw .45cqw 0 rgba(0,0,0,.45)); margin:.4cqh 0; white-space:nowrap; }
-  .gametitle small { font-size:8cqw; }
+  .gametitle small { font-size:min(8cqw,10.5cqh); }
   .cover-main { flex:1; display:grid; grid-template-columns:24% 1fr; gap:3cqw; align-items:start;
-    margin-top:2.2cqh; min-height:0; }
-  .cover-left { display:flex; flex-direction:column; gap:1.1cqh; }
-  .upd-box { border:2px groove #d8d8d8; padding:1.6cqh 1cqw 1.2cqh; position:relative; display:flex; flex-direction:column; gap:1cqh; }
-  .upd-box legend,.upd-tit { position:absolute; top:-1.5cqh; left:50%; transform:translateX(-50%);
-    background:#a8a8a8; padding:0 .6cqw; font-size:1.5cqw; letter-spacing:.18em; color:#eee; text-shadow:1px 1px 0 #555; white-space:nowrap; }
+    margin-top:1.4cqh; min-height:0; align-items:stretch; }
+  .cover-left { display:flex; flex-direction:column; gap:1.2cqh; }
   .sidebtn { background:linear-gradient(#e8e8e8,#b5b5b5); border:3px outset #f2f2f2; color:#111; font-weight:800;
-    font-size:1.9cqw; letter-spacing:.06em; padding:1.1cqh .4cqw; white-space:nowrap; }
+    font-size:min(1.9cqw,2.9cqh); letter-spacing:.06em; padding:.9cqh .4cqw; white-space:nowrap; }
   .sidebtn:active { border-style:inset; }
-  .cover .menu { margin:0; display:flex; flex-direction:column; gap:1.15cqh; text-align:left; }
+  .cover-left .sidebtn:last-child { margin-top:auto; }
+  .cover .menu { margin:0; display:flex; flex-direction:column; gap:.7cqh; text-align:left; height:100%; justify-content:space-between; }
   .cover .menu button { display:flex; align-items:stretch; gap:.8cqw; background:none; border:none; padding:0; width:100%; }
   .cover .menu .num { width:4.2cqw; display:flex; align-items:center; justify-content:center; font-weight:900;
-    font-size:2.6cqw; background:#bcd7ea; border:2px outset #e6f2fb; }
+    font-size:min(2.6cqw,3.6cqh); background:#bcd7ea; border:2px outset #e6f2fb; }
   .cover .menu .num.y { background:#d7e89a; }
   .cover .menu .lbl { flex:1; background:linear-gradient(#e6e6e6,#c9c9c9); border:2px outset #f4f4f4; font-weight:800;
-    font-size:2.5cqw; padding:.7cqh 1.2cqw; text-align:left; white-space:nowrap; overflow:hidden; }
+    font-size:min(2.5cqw,3.5cqh); padding:.5cqh 1.2cqw; text-align:left; white-space:nowrap; overflow:hidden; }
   .cover .menu button:active .lbl { border-style:inset; }
-  .cover .menu .sub { font-size:1.6cqw; font-weight:700; color:#555; float:right; }
-  .seg-strip { margin-left:5cqw; background:#777; color:#ddd; font-size:1.7cqw; font-style:italic;
+  .cover .menu .sub { font-size:min(1.6cqw,2.3cqh); font-weight:700; color:#555; float:right; }
+  .seg-strip { margin-left:5cqw; background:#777; color:#ddd; font-size:min(1.7cqw,2.4cqh); font-style:italic;
     text-align:left; padding:.3cqh 1.2cqw; }
   .seg-strip b { background:#111; color:#ffe600; font-style:normal; padding:0 .8cqw; margin-left:1cqw; }
-  .cover-foot { margin-top:1.2cqh; background:#8a8a8a; border-top:3px outset #d8d8d8; padding:.8cqh .4cqw;
-    font-weight:900; letter-spacing:.14em; color:#ffe600; text-shadow:1px 1px 0 #333; font-size:2cqw; white-space:nowrap; }
+  .cover-foot { margin-top:.9cqh; background:#8a8a8a; border-top:3px outset #d8d8d8; padding:.55cqh .4cqw;
+    font-weight:900; letter-spacing:.14em; color:#ffe600; text-shadow:1px 1px 0 #333; font-size:min(2cqw,2.7cqh); white-space:nowrap; }
   .cover-foot b { color:#2743c7; } .cover-foot i { color:#c22; font-style:normal; }
-  .cover-ver { text-align:right; font-size:1.5cqw; color:#333; font-style:italic; }
+  .cover-ver { text-align:right; font-size:min(1.5cqw,2.1cqh); color:#333; font-style:italic; }
   /* Tablas */
   table.grid { width:100%; border-collapse:collapse; font-size:.82rem; background:#d9d9d9; }
   table.grid th { background:#7ac70c; color:#fff; padding:.32rem .25rem; border:1px solid #888; font-size:.75rem; }
@@ -946,10 +944,6 @@ function renderCover(){
     <div class="crestrow">${s.teams.slice().reverse().map(t=>crestSVG(t,30)).join('')}</div>
     <div class="cover-main">
       <div class="cover-left">
-        <div class="upd-box"><span class="upd-tit">ACTUALIZACIONES</span>
-          <button class="sidebtn" id="mModem">☎ MODEM</button>
-          <button class="sidebtn" id="mSlots">💾 DISQUETES</button>
-        </div>
         <button class="sidebtn" id="mConfig">🖥 CONFIGURACION</button>
         <button class="sidebtn" id="mFotos">🖼 FOTOS</button>
         <button class="sidebtn" id="mInfo">ⓘ INFORMACION</button>
@@ -973,14 +967,12 @@ function renderCover(){
   document.getElementById('mHistoria').addEventListener('click', ()=>renderHistoria());
   document.getElementById('mBase').addEventListener('click', ()=>renderBaseDatos());
   document.getElementById('mSeg').addEventListener('click', ()=>renderSeguimiento('clasificacion'));
-  document.getElementById('mModem').addEventListener('click', ()=>renderSeguimiento('clasificacion'));
   document.getElementById('mAmistoso').addEventListener('click', ()=>renderAmistoso());
   document.getElementById('mArcade').addEventListener('click', ()=>enterMode('arcade'));
   document.getElementById('mEntrenador').addEventListener('click', ()=>enterMode('entrenador'));
   document.getElementById('mManager').addEventListener('click', ()=>enterMode('manager'));
   document.getElementById('mTemp12').addEventListener('click', ()=>{ save(); window.location.href = 'https://caminoalamaestria.github.io/SCE-Futbol/'; });
   document.getElementById('mConfig').addEventListener('click', renderConfig);
-  document.getElementById('mSlots').addEventListener('click', ()=>renderSlots(renderCover));
   document.getElementById('mFotos').addEventListener('click', ()=>renderBaseDatos());
   document.getElementById('mInfo').addEventListener('click', renderInfo);
   document.getElementById('mSalir').addEventListener('click', renderSalir);
