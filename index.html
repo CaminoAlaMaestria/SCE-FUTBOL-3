@@ -357,17 +357,21 @@
   .t3-dem{width:11%;background:#d8dee6;font-weight:900;text-align:center}
   .t3-sec td{background:#0b4a7a;color:#fff;text-align:center;font-weight:900;font-style:italic;padding:3px;border:1px solid #555}
   .t3-bad .t3-name{background:#e8a9a9}
-  tr.t3-sel td{outline:2px solid #ffe600;outline-offset:-2px}
-  tr.t3-sel .t3-name{background:#ffe58a}
+  tr.t3-sel .t3-name{background:#fff}
+  tr.t3-sel .t3-st{background:#1a6aa8;color:#fff}
+  tr.t3-armed .t3-name{background:#fff3b0}
+  .t3-hint{font-size:clamp(9px,1.15vw,13px);font-weight:700;text-align:center;color:#222}
+  .t3-btn.armed{background:linear-gradient(#ffe58a,#e8c832)}
   .t3-ext{color:#d00;font-weight:900}
   .t3-mark{font-size:.85em}
   .t3-legend{font-size:clamp(9px,1.2vw,13px);padding:3px 2px;font-weight:700}
-  .t3-right{display:flex;flex-direction:column;gap:6px;min-height:0;min-width:0}
-  .t3-title{background:#000;color:#fff;text-align:center;font-weight:900;font-style:italic;letter-spacing:.12em;font-size:clamp(14px,2.2vw,26px);padding:4px}
-  .t3-media{display:flex;align-items:center;gap:8px;background:#222;border:2px inset #888;padding:3px 8px;color:#9fd0ff;font-weight:900;font-size:clamp(10px,1.4vw,16px)}
+  .t3-right{display:flex;flex-direction:column;gap:4px;min-height:0;min-width:0;align-items:center}
+  .t3-right>*{width:100%}
+  .t3-title{background:#000;color:#fff;text-align:center;font-weight:900;font-style:italic;letter-spacing:.12em;font-size:clamp(13px,2vw,23px);padding:3px}
+  .t3-media{display:flex;align-items:center;gap:8px;background:#222;border:2px inset #888;padding:2px 8px;color:#9fd0ff;font-weight:900;font-size:clamp(10px,1.3vw,15px);width:82%!important}
   .t3-media .t3-mbar{flex:1;height:10px;background:#444;border:1px solid #888}
   .t3-media .t3-mbar i{display:block;height:100%;background:#e8e8e8}
-  .t3-pitch{position:relative;flex:none;height:min(42dvh,300px);min-height:130px;border:2px solid #d8e6a0;overflow:hidden;
+  .t3-pitch{position:relative;flex:none;width:86%!important;aspect-ratio:1.62;max-height:38%;border:2px solid #d8e6a0;overflow:hidden;
     background:repeating-conic-gradient(#2e8b2e 0% 25%,#37a337 0% 50%) 0 0/56px 56px}
   .t3-pitch:before{content:"";position:absolute;inset:6px;border:2px solid #ffffffcc}
   .t3-pitch:after{content:"";position:absolute;left:50%;top:6px;bottom:6px;border-left:2px solid #ffffffcc}
@@ -377,15 +381,15 @@
   .t3-zone{position:absolute;background:rgba(255,230,0,.45);z-index:1}
   .t3-dorsal{position:absolute;z-index:3;transform:translate(-50%,-50%);background:#ff8c00;color:#000;font-weight:900;border:2px solid #7a4400;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-size:13px}
   .t3-dorsal small{position:absolute;top:100%;left:50%;transform:translateX(-50%);background:#000;color:#ffe600;font-size:9px;padding:0 4px;border-radius:3px;white-space:nowrap}
-  .t3-ficha{background:#0b2c50;border:2px inset #888;color:#cfe6ff}
-  .t3-ficha h4{margin:0;text-align:center;color:#fff;font-size:clamp(11px,1.5vw,17px);padding:3px}
-  .t3-frow{display:grid;grid-template-columns:34% 12% 1fr;align-items:center;gap:6px;padding:2px 8px;border-top:1px solid #1c4a7a;font-size:clamp(9px,1.25vw,14px);font-weight:700}
+  .t3-ficha{background:#0b2c50;border:2px inset #888;color:#cfe6ff;width:76%!important}
+  .t3-ficha h4{margin:0;text-align:center;color:#fff;font-size:clamp(10px,1.35vw,15px);padding:2px}
+  .t3-frow{display:grid;grid-template-columns:34% 12% 1fr;align-items:center;gap:6px;padding:1px 8px;border-top:1px solid #1c4a7a;font-size:clamp(9px,1.15vw,13px);font-weight:700}
   .t3-frow b{color:#fff;text-align:center}
   .t3-bar{height:9px;background:#7fae00;border:1px solid #000}
   .t3-bar i{display:block;height:100%;background:#e30613}
   .t3-bar.media i{background:#ffe600}
   .t3-foot{margin-top:auto;display:flex;justify-content:flex-end;gap:8px}
-  .t3-btn{background:linear-gradient(#f4f4f4,#b8b8b8);border:2px outset #fff;font-weight:900;font-style:italic;padding:6px 16px;font-size:clamp(11px,1.5vw,17px);cursor:pointer;font-family:inherit}
+  .t3-btn{background:linear-gradient(#f4f4f4,#b8b8b8);border:2px outset #fff;font-weight:900;font-style:italic;padding:4px 14px;font-size:clamp(10px,1.35vw,15px);cursor:pointer;font-family:inherit}
   .t3-btn:active{border-style:inset}
   .t3-btn .rojo{color:#d00}
 
@@ -1035,7 +1039,7 @@ function renderCover(){
       </div>
     </div>
     <div class="cover-foot">⚽ LIGA TEMPORADA 3&nbsp;&nbsp;<b>SHADOW</b> <i>CODES</i> ESTUDIO&nbsp;&nbsp;LIGA TEMPORADA 3 ⚽</div>
-    <div class="cover-ver">ver. 3.9</div>
+    <div class="cover-ver">ver. 3.10</div>
   </div>`;
   document.getElementById('mHistoria').addEventListener('click', ()=>renderHistoria());
   document.getElementById('mBase').addEventListener('click', ()=>renderBaseDatos());
@@ -2110,7 +2114,7 @@ function realPichichiHTML(data, aviso){
   return `<div class="panel pichichi-panel"><h3>PICHICHI · ${esc(seasonLabel(data.season))}<br>La Liga Española</h3>
     <div class="pichichi-head"><span>JUGADOR</span><span>EQUIPO</span><span class="c">P.J.</span><span class="c">TA</span><span class="c">TR</span><span class="c">P</span><span class="c">C</span><span class="c">GOL.</span></div>
     ${data.rows.map(r=>`<div class="pichichi-row"><span class="jug" title="${esc(r.name)}">${esc(realShortPlayer(r.name))}</span><span title="${esc(r.team)}">${esc(realShortName(r.team))}</span><span class="pj">${r.matches??'—'}</span><span class="mini">${r.yellow??'—'}</span><span class="mini">${r.red??'—'}</span><span class="mini">${r.penalty??'—'}</span><span class="mini">${r.headed??'—'}</span><span class="gol">${r.goals}</span></div>`).join('')}
-    <p class="note">TA tarjeta amarilla · TR tarjeta roja · P goles de penalti · C goles de cabeza<br>Actualizado al abrir el juego · Última actualización: ${realFecha(data.fetchedAt)} · Fuente: ESPN · v3.9
+    <p class="note">TA tarjeta amarilla · TR tarjeta roja · P goles de penalti · C goles de cabeza<br>Actualizado al abrir el juego · Última actualización: ${realFecha(data.fetchedAt)} · Fuente: ESPN · v3.10
     ${aviso?`<br>⚠️ ${esc(aviso)}`:''}</p></div>`;
 }
 async function loadRealPichichi(){
@@ -2765,6 +2769,9 @@ function swapPlayer(s, c, pid){
   const team = teamById(s,c.teamId);
   const out = team.players.find(p=>p.id===selPlayer);
   if (out && !c.lineup.includes(selPlayer) && !c.bench.includes(selPlayer) && c.bench.length<5) c.bench.push(selPlayer);
+  const byPos=(a,b)=>{const pa=team.players.find(p=>p.id===a),pb=team.players.find(p=>p.id===b);
+    return POS_ORDER[pa.pos]-POS_ORDER[pb.pos]||pb.level-pa.level;};
+  c.lineup.sort(byPos); c.bench.sort(byPos);
   selPlayer = null;
   touch();
 }
@@ -2774,9 +2781,10 @@ let t3Focus = null; /* jugador enfocado: dorsal y demarcación en el campo */
 function renderAlineacion(mode){
   const s = slot(); const c = s[mode]; ensureLineup(s,c);
   const team = teamById(s,c.teamId);
-  const xi = userXI(s,c);
+  const xi = userXI(s,c).slice().sort((a,b)=>POS_ORDER[a.pos]-POS_ORDER[b.pos]||b.level-a.level);
   const benchIds = (c.bench||[]).slice();
-  const bench = benchIds.map(id=>playerById(s,id)).filter(Boolean).map(x=>x.player);
+  const bench = benchIds.map(id=>playerById(s,id)).filter(Boolean).map(x=>x.player)
+    .sort((a,b)=>POS_ORDER[a.pos]-POS_ORDER[b.pos]||b.level-a.level);
   const rest = team.players.filter(p=>!c.lineup.includes(p.id) && !benchIds.includes(p.id))
     .sort((a,b)=>POS_ORDER[a.pos]-POS_ORDER[b.pos]||b.level-a.level);
   const all = [...xi, ...bench, ...rest];
@@ -2793,7 +2801,7 @@ function renderAlineacion(mode){
     const bad = e.inj>0 || e.sus>0;
     const mark = e.inj>0 ? ` <span class="t3-mark">🩹${e.inj}</span>`
       : e.sus>0 ? ` <span class="t3-mark">🟥</span>` : '';
-    return `<tr class="t3-${p.pos}${bad?' t3-bad':''}${focusId===p.id?' t3-sel':''}" data-t3-player="${p.id}">
+    return `<tr class="t3-${p.pos}${bad?' t3-bad':''}${focusId===p.id?' t3-sel':''}${selPlayer===p.id?' t3-armed':''}" data-t3-player="${p.id}">
       <td class="t3-num">${dorsal[p.id]}</td>
       <td class="t3-name">${p.ext?'<span class="t3-ext">•</span>':''}${esc(shortPlayerName(p.name))}${mark}</td>
       <td class="t3-st">${p.ve}</td><td class="t3-st">${p.re}</td>
@@ -2809,6 +2817,9 @@ function renderAlineacion(mode){
   const focusY = lineMates.length<=1 ? 50 : Math.round(20 + lineIdx*(60/(lineMates.length-1)));
   const [zx0,zx1] = zoneX[focus.pos];
   const zoneTop = focusY<50 ? 0 : 50;
+  const zoneStyle = focus.pos==='POR'
+    ? 'left:6px;width:11%;top:27%;height:46%'
+    : `left:${zx0}%;width:${zx1-zx0}%;top:${zoneTop}%;height:50%`;
   const fichaRow = (label,val,cls='')=>`<div class="t3-frow"><span>${label}</span><b>${val}</b>
     <span class="t3-bar ${cls}"><i style="width:${clamp(val,0,100)}%"></i></span></div>`;
   const prevLeft = document.querySelector('.t3-left');
@@ -2833,7 +2844,7 @@ function renderAlineacion(mode){
         <div class="t3-media"><span>MEDIA EQUIPO</span><b style="color:#fff">${media}</b>
           <span class="t3-mbar"><i style="width:${clamp(media,0,100)}%"></i></span></div>
         <div class="t3-pitch"><div class="t3-circle"></div><div class="t3-box l"></div><div class="t3-box r"></div>
-          <div class="t3-zone" style="left:${zx0}%;width:${zx1-zx0}%;top:${zoneTop}%;height:50%"></div>
+          <div class="t3-zone" style="${zoneStyle}"></div>
           <div class="t3-dorsal" style="left:${posX[focus.pos]}%;top:${focusY}%">${dorsal[focus.id]}<small>${focus.pos}</small></div>
         </div>
         <div class="t3-ficha"><h4>${esc(focus.name)}</h4>
@@ -2841,7 +2852,9 @@ function renderAlineacion(mode){
           ${fichaRow('AGRESIVIDAD',focus.ag)}${fichaRow('CALIDAD',focus.ca)}
           ${fichaRow('ENERGIA',focus.en)}${fichaRow('MEDIA',focus.level,'media')}
         </div>
+        <div class="t3-hint">${selPlayer?'Toca el jugador con el que quieres cambiarlo (o Cambiar para cancelar)':'Toca un jugador para consultarlo · Cambiar para sustituirlo'}</div>
         <div class="t3-foot">
+          <button class="t3-btn${selPlayer?' armed':''}" id="t3Change">${selPlayer?'Cancelar cambio':'Cambiar'}</button>
           <button class="t3-btn" id="t3Auto">Automática</button>
           <button class="t3-btn" id="t3Back">↩ <span class="rojo">V</span>olver</button>
         </div>
@@ -2855,13 +2868,14 @@ function renderAlineacion(mode){
     screen.addEventListener(ev, e=>e.preventDefault()));
   document.querySelectorAll('[data-t3-player]').forEach(tr=>{
     const pid = tr.getAttribute('data-t3-player');
-    tr.addEventListener('pointerenter', ()=>{ if (t3Focus!==pid){ t3Focus=pid; renderAlineacion(mode); } });
     tr.addEventListener('click', ()=>{
-      t3Focus = pid;
-      swapPlayer(s,c,pid);
-      if (selPlayer) t3Focus = selPlayer;
+      if (selPlayer && selPlayer!==pid){ swapPlayer(s,c,pid); t3Focus = pid; }
+      else t3Focus = pid; /* solo consultar, no cambia nada */
       renderAlineacion(mode);
     });
+  });
+  document.getElementById('t3Change').addEventListener('click', ()=>{
+    selPlayer = selPlayer ? null : focusId; t3Focus = focusId; renderAlineacion(mode);
   });
   document.getElementById('t3Auto').addEventListener('click', ()=>{
     autoLineup(s,c); selPlayer=null; t3Focus=null; touch(); renderAlineacion(mode);
