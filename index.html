@@ -471,6 +471,31 @@
   .ta-modal textarea{flex:1;min-height:0;font-size:1.7cqh;font-family:monospace}
   .ta-modal .row{display:flex;gap:1cqw}.ta-modal button{flex:1;font-weight:900;font-size:2.1cqh;padding:.7cqh;cursor:pointer;font-family:inherit}
 
+
+  /* Ver rival temporada 3 (captura Rafa 2027-01-01) */
+  .rv-screen{container-type:size}
+  .rv-main{flex:1;min-height:0;display:grid;grid-template-columns:46.5% 1fr;gap:1.2cqw;padding-top:.8cqh}
+  .rv-left{display:flex;flex-direction:column;gap:1.4cqh;min-height:0;min-width:0;justify-content:space-between}
+  .rv-tablewrap{border:2px inset #888;flex:none}
+  .rv-table{font-size:1.82cqh;line-height:1.12}
+  .rv-table th,.rv-table td{padding:1px 1px;text-overflow:clip}
+  .rv-table .t3-st,.rv-table .t3-num,.rv-table .t3-dem{overflow:visible}
+  .rv-table tr[data-rv-player]{cursor:pointer}
+  .rv-right{display:flex;flex-direction:column;gap:1cqh;min-height:0;min-width:0}
+  .rv-team{flex:none}
+  .rv-team .pos{font-size:2.6cqh}
+  .rv-team .city{font-size:3.4cqh}
+  .rv-pitch{flex:1;min-height:0;position:relative;border:2px solid #888;overflow:hidden;
+    background:repeating-conic-gradient(#2e8b2e 0% 25%,#37a337 0% 50%) 0 0/44px 44px}
+  .rv-pitch:before{content:"";position:absolute;inset:5px;border:2px solid #ffffffcc;pointer-events:none;z-index:2}
+  .rv-pitch:after{content:"";position:absolute;left:50%;top:5px;bottom:5px;border-left:2px solid #ffffffcc;pointer-events:none;z-index:2}
+  .rv-zone{position:absolute;background:rgba(230,235,0,.55);z-index:1}
+  .rv-mark{position:absolute;z-index:3;transform:translate(-50%,-50%);width:3.4cqh;height:3.4cqh}
+  .rv-mark.def{background:#ff8c00;border:2px solid #7a4400;border-radius:50%}
+  .rv-mark.atk{background:#ffe600;border:2px solid #7a4400;clip-path:polygon(100% 15%,38% 15%,0 50%,38% 85%,100% 85%)}
+  .rv-mark.atk.own{clip-path:polygon(0 15%,62% 15%,100% 50%,62% 85%,0 85%)}
+  .rv-back{align-self:flex-end;flex:none;width:24%}
+
   /* Menú interior Manager (captura Rafa 2027-01-01) */
   .mgr-screen{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:#a8a8a8;padding:4px 6px;font-family:Arial,Helvetica,sans-serif;color:#111;overflow:hidden;container-type:size;user-select:none;-webkit-user-select:none}
   @media(orientation:portrait){.mgr-screen{top:0;left:100dvw;width:100dvh;height:100dvw;transform:rotate(90deg);transform-origin:top left}}
@@ -512,7 +537,7 @@
 <link rel="icon" href="icon-balon-v5.svg?v=5" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-balon-v5.svg?v=5">
 <script>
 (function(){
-  if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=14',{updateViaCache:'none'}).catch(()=>{}));}
+  if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=16',{updateViaCache:'none'}).catch(()=>{}));}
   let done=false;
   async function full(){
     if(done||document.fullscreenElement)return;
@@ -1246,7 +1271,7 @@ function renderCover(){
       </div>
     </div>
     <div class="cover-foot">⚽ LIGA TEMPORADA 3&nbsp;&nbsp;<b>SHADOW</b> <i>CODES</i> ESTUDIO&nbsp;&nbsp;LIGA TEMPORADA 3 ⚽</div>
-    <div class="cover-ver">ver. 3.39</div>
+    <div class="cover-ver">ver. 3.40</div>
   </div>`;
   document.getElementById('mHistoria').addEventListener('click', ()=>renderHistoria());
   document.getElementById('mBase').addEventListener('click', ()=>renderBaseDatos());
@@ -3501,31 +3526,81 @@ function tacticsMod(c){
   c.train=normalizeTrain(c.train);
   return (c.train.def-33.33)*0.02 + (c.train.med-33.33)*0.02 + (c.train.del-33.33)*0.03 + (c.posMode==='ataque'?0.4:-0.1);
 }
+/* Ver rival temporada 3 (captura Rafa 2027-01-01), siempre horizontal:
+   dos tablas a la izquierda, campo con zona del consultado a la derecha. */
+let rvSel = null; /* {side:'own'|'rival', id} */
 function renderRival(mode){
-  const s = slot(); const c = s[mode];
+  const s = slot(); const c = s[mode]; ensureLineup(s,c);
   const f = c.finished ? null : userFixture(c);
   if (!f){ toast('Temporada terminada'); renderHub(mode); return; }
+  const team = teamById(s,c.teamId);
   const rival = teamById(s, f.h===c.teamId?f.a:f.h);
-  const xi = cpuXI(rival);
-  const rows = computeTable(s,c); const row = rows.find(r=>r.id===rival.id);
-  const myRow = rows.find(r=>r.id===c.teamId);
-  $app.innerHTML = `${topbar(modeLabel(mode),s,c)}
-    <div class="titlebar dark">🔭 VER RIVAL</div>
-    <div class="panel" style="text-align:center">
-      ${crestSVG(rival,84)}<h3>${esc(rival.name)}</h3>
-      <p>${f.h===c.teamId?'Te visita en tu estadio':'Juegas en '+esc(rival.stad)} ·
-      ${row.pos}º con ${row.pts} puntos (tú ${myRow.pos}º) · Entrenador: ${esc(rival.coach)}</p>
-      <p><b>MEDIA EQUIPO ${xiMedia(xi)}</b> · Tu media ${xiMedia(userXI(s,c))}</p>
-    </div>
-    <div class="panel"><h3>ONCE PROBABLE</h3>
-      ${playerViewTabHTML()}
-      ${posLegendHTML()}
-      ${xi.map((p,i)=>playerRowHTML(s,c,p,i+1)).join('')}
-      <p class="note">Ojo con su delantero más en forma: ${esc(xi.filter(p=>p.pos==='DEL').sort((a,b)=>b.level-a.level)[0].name)}.</p>
-    </div>
-    <div class="backrow"><button class="btn" id="rvBack">↩ Volver</button></div>`;
-  bindPlayerView(()=>renderRival(mode));
-  document.getElementById('rvBack').addEventListener('click', ()=>renderHub(mode));
+  const ownXI = userXI(s,c).slice().sort((a,b)=>POS_ORDER[a.pos]-POS_ORDER[b.pos]||b.level-a.level);
+  const rivalXI = cpuXI(rival);
+  const rows = computeTable(s,c);
+  const myPos = (rows.find(r=>r.id===c.teamId)||{}).pos || 1;
+  if (!rvSel || !(rvSel.side==='rival' ? rivalXI : ownXI).some(p=>p.id===rvSel.id))
+    rvSel = { side:'rival', id:rivalXI[0].id };
+  const selXI = rvSel.side==='rival' ? rivalXI : ownXI;
+  const selIdx = Math.max(0, selXI.findIndex(p=>p.id===rvSel.id));
+  const sel = selXI[selIdx];
+  /* posición/zona: rival con la predefinida 4-4-2 en espejo (defiende a
+     la derecha); el nuestro, su táctica sincronizada */
+  let tp = null;
+  if (rvSel.side==='rival'){
+    const preset = presetTactic('4-4-2');
+    const pp = preset && preset.positions[selIdx];
+    if (pp) tp = { def:{x:100-pp.def.x,y:pp.def.y}, atk:{x:100-pp.atk.x,y:pp.atk.y},
+      zone: pp.zone ? {x0:100-pp.zone.x1,x1:100-pp.zone.x0,y0:pp.zone.y0,y1:pp.zone.y1} : null };
+  } else {
+    tp = (c.tacticPos && c.tacticPos[sel.id]) || tacticDefaults(s,c)[sel.id] || null;
+  }
+  if (!tp || !tp.def || !tp.atk) tp = { def:{x:50,y:50}, atk:{x:62,y:50}, zone:{x0:40,x1:70,y0:25,y1:75} };
+  if (!tp.zone) tp.zone = { x0:Math.min(tp.def.x,tp.atk.x), x1:Math.max(tp.def.x,tp.atk.x),
+    y0:tp.def.y<50?0:50, y1:tp.def.y<50?50:100 };
+  const tableHTML = (xi,side)=>`<div class="rv-tablewrap"><table class="t3-table rv-table"><colgroup><col style="width:3.8ch"><col><col style="width:3.7ch"><col style="width:3.7ch"><col style="width:3.7ch"><col style="width:3.7ch"><col style="width:3.7ch"><col style="width:3.7ch"><col style="width:5.4ch"></colgroup>
+    <tr><th>Nº</th><th>JUGADOR</th><th>VE</th><th>RE</th><th>AG</th><th>CA</th><th>EN</th><th>ME</th><th>DEM.</th></tr>
+    ${xi.map((p,i)=>`<tr class="t3-${p.pos}${rvSel.side===side&&rvSel.id===p.id?' t3-sel':''}" data-rv-player="${side}:${p.id}">
+      <td class="t3-num">${i+1}</td>
+      <td class="t3-name">${p.ext?'<span class="t3-ext">•</span>':''}${esc(shortPlayerName(p.name))}</td>
+      <td class="t3-st">${p.ve}</td><td class="t3-st">${p.re}</td><td class="t3-st">${p.ag}</td>
+      <td class="t3-st">${p.ca}</td><td class="t3-st">${p.en}</td><td class="t3-st">${p.level}</td>
+      <td class="t3-dem">${p.pos}</td></tr>`).join('')}
+  </table></div>`;
+  const teamBox = (top,city,media,crestTeam)=>`<div class="ta-team rv-team"><div class="box">
+      <div class="pos">${top}</div><div class="city">${esc(city)}</div>
+      <div class="media"><span>MEDIA EQUIPO</span><b>${media}</b>
+        <span class="mbar"><i style="width:${clamp(media,0,100)}%"></i></span></div>
+    </div><div class="crestbox">${crestSVG(crestTeam,54)}</div></div>`;
+  $app.innerHTML = `<div class="t3-screen rv-screen" id="rvScreen">
+    <header class="t3-head">
+      <div class="t3-mode">⚽ Liga<br>Manager</div>
+      <div class="t3-vs"><div>${esc(team.city)}</div><div>${esc(rival.city)}</div></div>
+      <div class="t3-jor"><b>JORNADA</b><span>${Math.min(c.round,38)}</span></div>
+    </header>
+    <main class="rv-main">
+      <section class="rv-left">${tableHTML(ownXI,'own')}${tableHTML(rivalXI,'rival')}</section>
+      <section class="rv-right">
+        ${teamBox(myPos, team.city, xiMedia(ownXI), team)}
+        <div class="rv-pitch"><div class="t3-circle"></div><div class="t3-box l"></div><div class="t3-box r"></div>
+          <div class="rv-zone" style="left:${tp.zone.x0}%;width:${tp.zone.x1-tp.zone.x0}%;top:${tp.zone.y0}%;height:${tp.zone.y1-tp.zone.y0}%"></div>
+          <div class="rv-mark atk${rvSel.side==='own'?' own':''}" title="${esc(sel.name)}" style="left:${tp.atk.x}%;top:${tp.atk.y}%"></div>
+          <div class="rv-mark def" title="${esc(sel.name)}" style="left:${tp.def.x}%;top:${tp.def.y}%"></div>
+        </div>
+        ${teamBox('ORDENADOR', rival.city, xiMedia(rivalXI), rival)}
+        <button class="ta-btn rv-back" id="rvBack">↩ <span class="rojo">V</span>olver</button>
+      </section>
+    </main>
+  </div>`;
+  const screen = document.getElementById('rvScreen');
+  ['contextmenu','selectstart','dragstart'].forEach(ev=>
+    screen.addEventListener(ev, e=>e.preventDefault()));
+  document.querySelectorAll('[data-rv-player]').forEach(tr=>
+    tr.addEventListener('click', ()=>{
+      const [side,id] = tr.getAttribute('data-rv-player').split(':');
+      rvSel = { side, id }; renderRival(mode);
+    }));
+  document.getElementById('rvBack').addEventListener('click', ()=>{ rvSel=null; renderHub(mode); });
 }
 
 /* ---------- Fichajes y finanzas (Manager) ---------- */
