@@ -718,8 +718,74 @@ function userFixture(c){
 function newComp(mode, teamId){
   return { mode, teamId, round:1, results:{}, estado:{}, formation:'4-4-2', lineup:null, bench:null,
     money: 580000000, credit:0, creditWeeks:2, ticket:3000, board:150000, primaWin:14000000, primaDraw:7000000,
-    train:{def:50,med:50,del:50}, posMode:'defensa', tacticSaved:null, news:[], caja:[], market:null,
+    train:{def:33,med:33,del:34}, posMode:'defensa', tacticSaved:null, news:[], caja:[], market:null,
     finished:false, titleCounted:false, started:Date.now(), pendingOffers:[], listed:{}, weekCompras:0, weekVentas:0 };
+}
+/* Entrenamiento específico (Rafa): barra roja = 100% repartido entre
+   DEFENSA/MEDIOCAMPO/DELANTERA; suma siempre 100, inicio 33/33/34.
+   Subir una línea baja las demás proporcionalmente y al revés. */
+const TRAIN_KEYS=['def','med','del'];
+function normalizeTrain(tr){
+  if (!tr || TRAIN_KEYS.some(k=>typeof tr[k]!=='number') ||
+      (tr.def===50&&tr.med===50&&tr.del===50)) return {def:33,med:33,del:34};
+  const sum=TRAIN_KEYS.reduce((a,k)=>a+Math.max(0,tr[k]),0);
+  if (sum<=0) return {def:33,med:33,del:34};
+  const out={}; TRAIN_KEYS.forEach(k=>out[k]=Math.max(0,tr[k])/sum*100);
+  return out;
+}
+function trainDisplay(tr){
+  const raw=TRAIN_KEYS.map(k=>tr[k]), fl=raw.map(Math.floor);
+  let rest=100-fl.reduce((a,b)=>a+b,0);
+  raw.map((v,i)=>[v-fl[i],i]).sort((a,b)=>b[0]-a[0])
+     .forEach(([,i])=>{ if(rest>0){fl[i]++;rest--;} });
+  return {def:fl[0],med:fl[1],del:fl[2]};
+}
+function adjustTrain(tr,key,dir){
+  const others=TRAIN_KEYS.filter(k=>k!==key);
+  const old=tr[key], neu=clamp(old+dir,0,100), diff=neu-old;
+  if (!diff) return false;
+  const osum=others.reduce((a,k)=>a+tr[k],0);
+  tr[key]=neu;
+  others.forEach(k=>{ tr[k]= osum>0 ? Math.max(0,tr[k]-diff*tr[k]/osum)
+                                     : Math.max(0,tr[k]-diff/others.length); });
+  const sum=TRAIN_KEYS.reduce((a,k)=>a+tr[k],0);
+  if (sum!==100) tr[others[0]]=Math.max(0,tr[others[0]]+(100-sum));
+  return true;
+}
+/* Efecto semanal: más % en una línea, más rápido mejora esa demarcación
+   (POR entrena con DEFENSA). Cada jugador tiene su límite (cap, nunca 100);
+   cerca del límite mejora cada vez menos. Con poco % (menos del 18) el
+   nivel baja poco a poco. Progreso fraccionario guardado en el jugador. */
+function playerCap(p){
+  if (typeof p.cap!=='number'){
+    /* techo individual aleatorio, guardado en el jugador, nunca 100 */
+    p.cap=Math.min(97, Math.max(p.level, p.level+3+Math.floor(Math.random()*9)));
+  }
+  return p.cap;
+}
+function applyTraining(s,c){
+  if (!c || c.mode==='seguimiento') return;
+  c.train=normalizeTrain(c.train);
+  const line={POR:'def',DEF:'def',MED:'med',DEL:'del'};
+  const team=teamById(s,c.teamId); if(!team) return;
+  for (const p of team.players){
+    const pct=c.train[line[p.pos]];
+    let delta = pct>=18 ? (pct-18)/82*0.28 : -(18-pct)/18*0.12;
+    if (delta>0) delta*=clamp((playerCap(p)-p.level)/8,0.04,1);
+    if (!isAvailable(c,p.id)) delta*=0.5;
+    p.prog=(p.prog||0)+delta;
+    const attrs=['ve','re','ag','ca'];
+    while (p.prog>=1 && p.level<playerCap(p)){
+      p.prog-=1; p.level++;
+      const a=attrs[p.level%4]; p[a]=Math.min(98,p[a]+1);
+    }
+    if (p.level>=playerCap(p)) p.prog=Math.min(p.prog,0.99);
+    while (p.prog<=-1 && p.level>40){
+      p.prog+=1; p.level--;
+      const a=attrs[p.level%4]; p[a]=Math.max(40,p[a]-1);
+    }
+    if (p.level<=40) p.prog=Math.max(p.prog,-0.99);
+  }
 }
 function estadoOf(c, pid){ return c.estado[pid] || { inj:0, sus:0, yel:0 }; }
 function isAvailable(c, pid){ const e = estadoOf(c,pid); return e.inj<=0 && e.sus<=0; }
@@ -920,6 +986,7 @@ function finishRound(s, c, userResult){
     if (e.sus>0) e.sus--; if (e.inj>0) e.inj--;
     if (e.sus<=0 && e.inj<=0 && !(e.yel>0)) delete c.estado[pid];
   }
+  applyTraining(s,c);
   c.round++;
   if (c.round>38){
     c.finished = true;
@@ -1149,7 +1216,7 @@ function renderCover(){
       </div>
     </div>
     <div class="cover-foot">⚽ LIGA TEMPORADA 3&nbsp;&nbsp;<b>SHADOW</b> <i>CODES</i> ESTUDIO&nbsp;&nbsp;LIGA TEMPORADA 3 ⚽</div>
-    <div class="cover-ver">ver. 3.19</div>
+    <div class="cover-ver">ver. 3.20</div>
   </div>`;
   document.getElementById('mHistoria').addEventListener('click', ()=>renderHistoria());
   document.getElementById('mBase').addEventListener('click', ()=>renderBaseDatos());
@@ -3084,10 +3151,10 @@ function renderTacticas(mode){
   const team = teamById(s,c.teamId);
   if (!taWork || taWork.mode!==mode){
     taWork = { mode, formation:c.formation, posMode:c.posMode||'defensa',
-      train:{...(c.train||{def:50,med:50,del:50})},
+      train:normalizeTrain(c.train),
       pos: JSON.parse(JSON.stringify(c.tacticPos || tacticDefaults(s,c))),
       sel:null, dirty:false,
-      snap:{ formation:c.formation, posMode:c.posMode, train:{...(c.train||{})},
+      snap:{ formation:c.formation, posMode:c.posMode, train:normalizeTrain(c.train),
         lineup:c.lineup.slice(), bench:(c.bench||[]).slice(),
         tacticPos: c.tacticPos ? JSON.parse(JSON.stringify(c.tacticPos)) : null } };
   }
@@ -3126,10 +3193,11 @@ function renderTacticas(mode){
       <div class="ta-chip atk${sel&&sel.id===p.id?' sel':''}" data-ta-chip="${p.id}:atk"
         style="left:${tp.atk.x}%;top:${tp.atk.y}%">${dorsal[p.id]}</div>`;
   }).join('');
+  const tdisp=trainDisplay(w.train);
   const trainCol = (key,label)=>`<div class="ta-col">
       <div class="ta-colwrap"><div class="ta-vbar"><i id="taBar-${key}" style="height:${w.train[key]}%"></i><b>⚽</b></div>
       <div class="ta-pm"><button data-ta-train="${key}:1">▲</button><button data-ta-train="${key}:-1">▼</button></div></div>
-      <div class="val" id="taVal-${key}">${w.train[key]}</div><div class="lab">${label}</div></div>`;
+      <div class="val" id="taVal-${key}">${tdisp[key]}</div><div class="lab">${label}</div></div>`;
   $app.innerHTML = `<div class="t3-screen ta-screen" id="taScreen">
     <header class="t3-head">
       <div class="t3-mode">⚽ Liga<br>Manager</div>
@@ -3196,9 +3264,11 @@ function renderTacticas(mode){
   document.getElementById('taPosAtk').addEventListener('click', ()=>{ w.posMode='ataque'; renderTacticas(mode); });
   document.querySelectorAll('[data-ta-train]').forEach(b=>{
     const [key,dir]=b.getAttribute('data-ta-train').split(':');
-    bindHold(b, ()=>{ w.train[key]=clamp(w.train[key]+(+dir),0,100); w.dirty=true;
-      const v=document.getElementById('taVal-'+key); if(v) v.textContent=w.train[key];
-      const bar=document.getElementById('taBar-'+key); if(bar) bar.style.height=w.train[key]+'%';
+    bindHold(b, ()=>{ if(!adjustTrain(w.train,key,+dir)) return; w.dirty=true;
+      const d=trainDisplay(w.train);
+      TRAIN_KEYS.forEach(k=>{
+        const v=document.getElementById('taVal-'+k); if(v) v.textContent=d[k];
+        const bar=document.getElementById('taBar-'+k); if(bar) bar.style.height=w.train[k]+'%'; });
       const fin=document.getElementById('taFinish'); if(fin) fin.disabled=false; });
   });
   /* Campo: arrastrar dorsal/flecha, o tocar destino con jugador elegido
@@ -3273,7 +3343,7 @@ function renderTacticas(mode){
   const loadBtn=document.getElementById('taLoad');
   if (loadBtn) loadBtn.addEventListener('click', ()=>{
     const t=c.tacticSaved; if(!t) return;
-    c.formation=t.formation; c.posMode=t.posMode; c.train={...t.train};
+    c.formation=t.formation; c.posMode=t.posMode; c.train=normalizeTrain(t.train);
     c.lineup=t.lineup.filter(id=>playerById(s,id));
     c.bench=(t.bench||[]).filter(id=>playerById(s,id));
     if (t.tacticPos) c.tacticPos=JSON.parse(JSON.stringify(t.tacticPos));
@@ -3286,7 +3356,8 @@ function renderTacticas(mode){
   });
 }
 function tacticsMod(c){
-  return (c.train.def-50)*0.02 + (c.train.med-50)*0.02 + (c.train.del-50)*0.03 + (c.posMode==='ataque'?0.4:-0.1);
+  c.train=normalizeTrain(c.train);
+  return (c.train.def-33.33)*0.02 + (c.train.med-33.33)*0.02 + (c.train.del-33.33)*0.03 + (c.posMode==='ataque'?0.4:-0.1);
 }
 function renderRival(mode){
   const s = slot(); const c = s[mode];
