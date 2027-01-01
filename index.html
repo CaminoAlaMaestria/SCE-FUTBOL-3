@@ -385,6 +385,8 @@
   .t3-zone{position:absolute;background:rgba(255,230,0,.45);z-index:1}
   .t3-dorsal{position:absolute;z-index:3;transform:translate(-50%,-50%);background:#ff8c00;color:#000;font-weight:900;border:2px solid #7a4400;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-size:13px}
   .t3-dorsal small{position:absolute;top:100%;left:50%;transform:translateX(-50%);background:#000;color:#ffe600;font-size:9px;padding:0 4px;border-radius:3px;white-space:nowrap}
+  .t3-dorsal.mini{width:20px;height:20px;font-size:11px;border-width:1px;z-index:2;opacity:.92}
+  .t3-dorsal.focus{box-shadow:0 0 0 3px #fff,0 0 0 5px #000;z-index:4}
   .t3-ficha{grid-column:2;background:#0b2c50;border:2px inset #888;color:#cfe6ff}
   .t3-ficha h4{margin:0;text-align:center;color:#fff;font-size:clamp(10px,1.25vw,14px);padding:1px;line-height:1.15}
   .t3-frow{display:grid;grid-template-columns:34% 12% 1fr;align-items:center;gap:6px;padding:0 8px;border-top:1px solid #1c4a7a;font-size:clamp(9px,1.05vw,12px);line-height:1.35;font-weight:700}
@@ -865,6 +867,9 @@ function autoLineup(s, c){
   c.lineup = xi.map(p=>p.id);
   c.bench = team.players.filter(p=>!c.lineup.includes(p.id) && isAvailable(c,p.id))
     .sort((a,b)=>POS_ORDER[a.pos]-POS_ORDER[b.pos] || b.level-a.level).slice(0,5).map(p=>p.id);
+  /* La táctica en uso manda también en Alineación: once automático
+     colocado en las posiciones de la formación elegida en Tácticas. */
+  if (typeof tacticDefaults==='function') c.tacticPos = tacticDefaults(s,c);
 }
 
 /* ---------- Simulación ---------- */
@@ -1241,7 +1246,7 @@ function renderCover(){
       </div>
     </div>
     <div class="cover-foot">⚽ LIGA TEMPORADA 3&nbsp;&nbsp;<b>SHADOW</b> <i>CODES</i> ESTUDIO&nbsp;&nbsp;LIGA TEMPORADA 3 ⚽</div>
-    <div class="cover-ver">ver. 3.35</div>
+    <div class="cover-ver">ver. 3.36</div>
   </div>`;
   document.getElementById('mHistoria').addEventListener('click', ()=>renderHistoria());
   document.getElementById('mBase').addEventListener('click', ()=>renderBaseDatos());
@@ -2980,6 +2985,13 @@ function swapPlayer(s, c, pid){
     if (j>=0){ arr[j] = selPlayer; return true; }
     return false;
   };
+  /* Sincronizado con Tácticas: quien entra hereda la posición y zona
+     del que sale; entre titulares se intercambian sus posiciones. */
+  if (c.tacticPos){
+    const tpA=c.tacticPos[selPlayer], tpB=c.tacticPos[pid];
+    if (tpB) c.tacticPos[selPlayer]=tpB; else delete c.tacticPos[selPlayer];
+    if (tpA) c.tacticPos[pid]=tpA; else delete c.tacticPos[pid];
+  }
   if (!swapIn(c.lineup)) swapIn(c.bench||(c.bench=[]));
   else if (c.bench && c.bench.includes(pid) && !c.lineup.includes(pid)) { /* ya cambiado */ }
   // si el que entra estaba en el banquillo, el que sale va al banquillo
@@ -3053,6 +3065,18 @@ function renderAlineacion(mode){
     : `left:${zx0}%;width:${zx1-zx0}%;top:${zoneTop}%;height:50%`;
   const dorsalX = tp ? tp.def.x : posX[focus.pos];
   const dorsalY = tp ? tp.def.y : focusY;
+  /* Rafa 2027-01-01: la táctica de Tácticas es la de Alineación: los 11
+     titulares en el campo, cada uno en su demarcación/posición táctica
+     (defensa o ataque según el modo elegido), no solo el consultado. */
+  const _defsA = tacticDefaults(s,c);
+  const xiChips = xi.map(p=>{
+    const t = (c.tacticPos && c.tacticPos[p.id] && c.tacticPos[p.id].def && c.tacticPos[p.id].atk
+      && isFinite(c.tacticPos[p.id].def.x) && isFinite(c.tacticPos[p.id].def.y))
+      ? c.tacticPos[p.id] : _defsA[p.id];
+    const pt = c.posMode==='ataque' ? t.atk : t.def;
+    const isF = focusInXI && p.id===focus.id;
+    return `<div class="t3-dorsal ${isF?'focus':'mini'}" style="left:${pt.x}%;top:${pt.y}%">${dorsal[p.id]}${isF?`<small>${p.pos}</small>`:''}</div>`;
+  }).join('');
   const nameW = Math.max(8, ...all.map(p=>shortPlayerName(p.name).length + (p.ext?1:0))) + 1.5;
   const fichaRow = (label,val,cls='')=>`<div class="t3-frow"><span>${label}</span><b>${val}</b>
     <span class="t3-bar ${cls}"><i style="width:${clamp(val,0,100)}%"></i></span></div>`;
@@ -3078,8 +3102,7 @@ function renderAlineacion(mode){
         <div class="t3-media"><span>MEDIA EQUIPO</span><b style="color:#fff">${media}</b>
           <span class="t3-mbar"><i style="width:${clamp(media,0,100)}%"></i></span></div>
         <div class="t3-pitch"><div class="t3-circle"></div><div class="t3-box l"></div><div class="t3-box r"></div>
-          ${focusInXI?`<div class="t3-zone" style="${zoneStyle}"></div>
-          <div class="t3-dorsal" style="left:${dorsalX}%;top:${dorsalY}%">${dorsal[focus.id]}<small>${focus.pos}</small></div>`:''}
+          ${focusInXI?`<div class="t3-zone" style="${zoneStyle}"></div>`:''}${xiChips}
         </div>
         <div class="t3-ficha"><h4>${esc(focus.name)}</h4>
           ${fichaRow('VELOCIDAD',focus.ve)}${fichaRow('RESISTENCIA',focus.re)}
