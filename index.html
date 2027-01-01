@@ -360,18 +360,22 @@
   tr.t3-sel .t3-name{background:#fff}
   tr.t3-sel .t3-st{background:#1a6aa8;color:#fff}
   tr.t3-armed .t3-name{background:#fff3b0}
-  .t3-hint{font-size:clamp(9px,1.15vw,13px);font-weight:700;text-align:center;color:#222}
+  .t3-hint{grid-column:2;font-size:clamp(8px,1vw,12px);font-weight:700;text-align:center;color:#222;line-height:1.1}
   .t3-btn.armed{background:linear-gradient(#ffe58a,#e8c832)}
   .t3-ext{color:#d00;font-weight:900}
   .t3-mark{font-size:.85em}
   .t3-legend{font-size:clamp(9px,1.2vw,13px);padding:3px 2px;font-weight:700}
-  .t3-right{display:flex;flex-direction:column;gap:4px;min-height:0;min-width:0;align-items:center}
-  .t3-right>*{width:100%}
-  .t3-title{background:#000;color:#fff;text-align:center;font-weight:900;font-style:italic;letter-spacing:.12em;font-size:clamp(13px,2vw,23px);padding:3px}
-  .t3-media{display:flex;align-items:center;gap:8px;background:#222;border:2px inset #888;padding:2px 8px;color:#9fd0ff;font-weight:900;font-size:clamp(10px,1.3vw,15px);width:82%!important}
+  /* Bloque derecho (Rafa 2027-01-01): campo y ficha más cortos, alineados a la
+     derecha con el mismo largo; botones en el hueco del centro, ajustados al
+     alto que queda, para que todo se vea sin recorte. */
+  .t3-right{display:grid;grid-template-columns:23% minmax(0,1fr);
+    grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:3px 8px;
+    min-height:0;min-width:0}
+  .t3-title{grid-column:1/-1;background:#000;color:#fff;text-align:center;font-weight:900;font-style:italic;letter-spacing:.12em;font-size:clamp(13px,2vw,23px);padding:2px}
+  .t3-media{grid-column:2;display:flex;align-items:center;gap:8px;background:#222;border:2px inset #888;padding:1px 8px;color:#9fd0ff;font-weight:900;font-size:clamp(10px,1.3vw,15px)}
   .t3-media .t3-mbar{flex:1;height:10px;background:#444;border:1px solid #888}
   .t3-media .t3-mbar i{display:block;height:100%;background:#e8e8e8}
-  .t3-pitch{position:relative;flex:none;width:86%!important;aspect-ratio:1.62;max-height:38%;border:2px solid #d8e6a0;overflow:hidden;
+  .t3-pitch{grid-column:2;position:relative;min-height:0;height:100%;border:2px solid #d8e6a0;overflow:hidden;
     background:repeating-conic-gradient(#2e8b2e 0% 25%,#37a337 0% 50%) 0 0/56px 56px}
   .t3-pitch:before{content:"";position:absolute;inset:6px;border:2px solid #ffffffcc}
   .t3-pitch:after{content:"";position:absolute;left:50%;top:6px;bottom:6px;border-left:2px solid #ffffffcc}
@@ -381,15 +385,15 @@
   .t3-zone{position:absolute;background:rgba(255,230,0,.45);z-index:1}
   .t3-dorsal{position:absolute;z-index:3;transform:translate(-50%,-50%);background:#ff8c00;color:#000;font-weight:900;border:2px solid #7a4400;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-size:13px}
   .t3-dorsal small{position:absolute;top:100%;left:50%;transform:translateX(-50%);background:#000;color:#ffe600;font-size:9px;padding:0 4px;border-radius:3px;white-space:nowrap}
-  .t3-ficha{background:#0b2c50;border:2px inset #888;color:#cfe6ff;width:76%!important}
-  .t3-ficha h4{margin:0;text-align:center;color:#fff;font-size:clamp(10px,1.35vw,15px);padding:2px}
-  .t3-frow{display:grid;grid-template-columns:34% 12% 1fr;align-items:center;gap:6px;padding:1px 8px;border-top:1px solid #1c4a7a;font-size:clamp(9px,1.15vw,13px);font-weight:700}
+  .t3-ficha{grid-column:2;background:#0b2c50;border:2px inset #888;color:#cfe6ff}
+  .t3-ficha h4{margin:0;text-align:center;color:#fff;font-size:clamp(10px,1.25vw,14px);padding:1px;line-height:1.15}
+  .t3-frow{display:grid;grid-template-columns:34% 12% 1fr;align-items:center;gap:6px;padding:0 8px;border-top:1px solid #1c4a7a;font-size:clamp(9px,1.05vw,12px);line-height:1.35;font-weight:700}
   .t3-frow b{color:#fff;text-align:center}
-  .t3-bar{height:9px;background:#7fae00;border:1px solid #000}
+  .t3-bar{height:7px;background:#7fae00;border:1px solid #000}
   .t3-bar i{display:block;height:100%;background:#e30613}
   .t3-bar.media i{background:#ffe600}
-  .t3-foot{margin-top:auto;display:flex;justify-content:flex-end;gap:8px}
-  .t3-btn{background:linear-gradient(#f4f4f4,#b8b8b8);border:2px outset #fff;font-weight:900;font-style:italic;padding:4px 14px;font-size:clamp(10px,1.35vw,15px);cursor:pointer;font-family:inherit}
+  .t3-foot{grid-column:1;grid-row:3/6;display:flex;flex-direction:column;gap:6px;min-height:0}
+  .t3-btn{flex:1;width:100%;min-height:0;background:linear-gradient(#f4f4f4,#b8b8b8);border:2px outset #fff;font-weight:900;font-style:italic;padding:2px 4px;font-size:clamp(10px,1.25vw,15px);line-height:1.1;cursor:pointer;font-family:inherit;overflow-wrap:break-word}
   .t3-btn:active{border-style:inset}
   .t3-btn .rojo{color:#d00}
 
@@ -1039,7 +1043,7 @@ function renderCover(){
       </div>
     </div>
     <div class="cover-foot">⚽ LIGA TEMPORADA 3&nbsp;&nbsp;<b>SHADOW</b> <i>CODES</i> ESTUDIO&nbsp;&nbsp;LIGA TEMPORADA 3 ⚽</div>
-    <div class="cover-ver">ver. 3.10</div>
+    <div class="cover-ver">ver. 3.11</div>
   </div>`;
   document.getElementById('mHistoria').addEventListener('click', ()=>renderHistoria());
   document.getElementById('mBase').addEventListener('click', ()=>renderBaseDatos());
@@ -2114,7 +2118,7 @@ function realPichichiHTML(data, aviso){
   return `<div class="panel pichichi-panel"><h3>PICHICHI · ${esc(seasonLabel(data.season))}<br>La Liga Española</h3>
     <div class="pichichi-head"><span>JUGADOR</span><span>EQUIPO</span><span class="c">P.J.</span><span class="c">TA</span><span class="c">TR</span><span class="c">P</span><span class="c">C</span><span class="c">GOL.</span></div>
     ${data.rows.map(r=>`<div class="pichichi-row"><span class="jug" title="${esc(r.name)}">${esc(realShortPlayer(r.name))}</span><span title="${esc(r.team)}">${esc(realShortName(r.team))}</span><span class="pj">${r.matches??'—'}</span><span class="mini">${r.yellow??'—'}</span><span class="mini">${r.red??'—'}</span><span class="mini">${r.penalty??'—'}</span><span class="mini">${r.headed??'—'}</span><span class="gol">${r.goals}</span></div>`).join('')}
-    <p class="note">TA tarjeta amarilla · TR tarjeta roja · P goles de penalti · C goles de cabeza<br>Actualizado al abrir el juego · Última actualización: ${realFecha(data.fetchedAt)} · Fuente: ESPN · v3.10
+    <p class="note">TA tarjeta amarilla · TR tarjeta roja · P goles de penalti · C goles de cabeza<br>Actualizado al abrir el juego · Última actualización: ${realFecha(data.fetchedAt)} · Fuente: ESPN · v3.11
     ${aviso?`<br>⚠️ ${esc(aviso)}`:''}</p></div>`;
 }
 async function loadRealPichichi(){
