@@ -343,18 +343,18 @@
   .t3-jor{display:flex;align-items:stretch;gap:4px}
   .t3-jor b{background:#0b3d12;color:#fff;font-style:italic;letter-spacing:.08em;padding:4px 10px;font-size:clamp(12px,1.8vw,20px);border:2px inset #d8f07a}
   .t3-jor span{background:#0b2c50;color:#ffe600;font-weight:900;padding:4px 10px;font-size:clamp(12px,1.8vw,20px);border:2px inset #d8f07a}
-  .t3-main{flex:1;display:grid;grid-template-columns:46% minmax(0,1fr);gap:10px;min-height:0;padding-top:6px}
+  .t3-main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) calc(41.6% + 7.6em + 8px);gap:6px;min-height:0;padding-top:6px}
   .t3-left{overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;border:2px inset #888;background:#a8a8a8;min-height:0;width:100%;touch-action:none}
   .t3-table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:clamp(9px,1.45vw,14px);line-height:1.15}
   .t3-table th{background:#0b7a1e;color:#fff;font-style:italic;padding:2px 3px;white-space:nowrap;border:1px solid #555}
   .t3-table td{padding:2px 3px;border:1px solid #555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .t3-table tr[data-t3-player]{cursor:pointer}
-  .t3-num{width:3ch;background:#0b7a1e;color:#fff;font-weight:900;text-align:center}
+  .t3-num{width:2.6ch;background:#0b7a1e;color:#fff;font-weight:900;text-align:center}
   .t3-name{width:var(--t3-name-w,17ch);font-weight:700;background:#b9cfe8}
   .t3-POR .t3-name{background:#e8eef4}.t3-DEF .t3-name{background:#c3d6ee}
   .t3-MED .t3-name{background:#a9c2e2}.t3-DEL .t3-name{background:#8fb0da}
-  .t3-st{width:3.1ch;background:#0b4a7a;color:#cfe6ff;text-align:center;font-weight:700}
-  .t3-dem{width:4.6ch;background:#d8dee6;font-weight:900;text-align:center}
+  .t3-st{width:3ch;background:#0b4a7a;color:#cfe6ff;text-align:center;font-weight:700}
+  .t3-dem{width:4.2ch;background:#d8dee6;font-weight:900;text-align:center}
   .t3-sec td{background:#0b4a7a;color:#fff;text-align:center;font-weight:900;font-style:italic;padding:3px;border:1px solid #555}
   .t3-bad .t3-name{background:#e8a9a9}
   tr.t3-sel .t3-name{background:#fff}
@@ -368,7 +368,7 @@
   /* Bloque derecho (Rafa 2027-01-01): campo y ficha más cortos, alineados a la
      derecha con el mismo largo; botones en el hueco del centro, ajustados al
      alto que queda, para que todo se vea sin recorte. */
-  .t3-right{display:grid;grid-template-columns:23% minmax(0,1fr);
+  .t3-right{display:grid;grid-template-columns:7.6em minmax(0,1fr);
     grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:3px 8px;
     min-height:0;min-width:0}
   .t3-title{grid-column:1/-1;background:#000;color:#fff;text-align:center;font-weight:900;font-style:italic;letter-spacing:.12em;font-size:clamp(13px,2vw,23px);padding:2px}
@@ -392,8 +392,8 @@
   .t3-bar{height:7px;background:#7fae00;border:1px solid #000}
   .t3-bar i{display:block;height:100%;background:#e30613}
   .t3-bar.media i{background:#ffe600}
-  .t3-foot{grid-column:1;grid-row:3/6;display:flex;flex-direction:column;gap:6px;min-height:0;align-items:center;justify-content:center}
-  .t3-btn{flex:none;width:min(100%,13ch);height:2.9em;white-space:normal;background:linear-gradient(#f4f4f4,#b8b8b8);border:2px outset #fff;font-weight:900;font-style:italic;padding:2px 4px;font-size:clamp(10px,1.25vw,15px);line-height:1.1;cursor:pointer;font-family:inherit;overflow-wrap:break-word}
+  .t3-foot{grid-column:1;grid-row:3/6;display:flex;flex-direction:column;gap:6px;min-height:0;align-items:flex-end;justify-content:center}
+  .t3-btn{flex:none;width:7.2em;height:2.9em;white-space:normal;background:linear-gradient(#f4f4f4,#b8b8b8);border:2px outset #fff;font-weight:900;font-style:italic;padding:2px 4px;font-size:clamp(10px,1.25vw,15px);line-height:1.1;cursor:pointer;font-family:inherit;overflow-wrap:break-word}
   .t3-btn:active{border-style:inset}
   .t3-btn .rojo{color:#d00}
 
@@ -1043,7 +1043,7 @@ function renderCover(){
       </div>
     </div>
     <div class="cover-foot">⚽ LIGA TEMPORADA 3&nbsp;&nbsp;<b>SHADOW</b> <i>CODES</i> ESTUDIO&nbsp;&nbsp;LIGA TEMPORADA 3 ⚽</div>
-    <div class="cover-ver">ver. 3.13</div>
+    <div class="cover-ver">ver. 3.14</div>
   </div>`;
   document.getElementById('mHistoria').addEventListener('click', ()=>renderHistoria());
   document.getElementById('mBase').addEventListener('click', ()=>renderBaseDatos());
@@ -2118,7 +2118,7 @@ function realPichichiHTML(data, aviso){
   return `<div class="panel pichichi-panel"><h3>PICHICHI · ${esc(seasonLabel(data.season))}<br>La Liga Española</h3>
     <div class="pichichi-head"><span>JUGADOR</span><span>EQUIPO</span><span class="c">P.J.</span><span class="c">TA</span><span class="c">TR</span><span class="c">P</span><span class="c">C</span><span class="c">GOL.</span></div>
     ${data.rows.map(r=>`<div class="pichichi-row"><span class="jug" title="${esc(r.name)}">${esc(realShortPlayer(r.name))}</span><span title="${esc(r.team)}">${esc(realShortName(r.team))}</span><span class="pj">${r.matches??'—'}</span><span class="mini">${r.yellow??'—'}</span><span class="mini">${r.red??'—'}</span><span class="mini">${r.penalty??'—'}</span><span class="mini">${r.headed??'—'}</span><span class="gol">${r.goals}</span></div>`).join('')}
-    <p class="note">TA tarjeta amarilla · TR tarjeta roja · P goles de penalti · C goles de cabeza<br>Actualizado al abrir el juego · Última actualización: ${realFecha(data.fetchedAt)} · Fuente: ESPN · v3.13
+    <p class="note">TA tarjeta amarilla · TR tarjeta roja · P goles de penalti · C goles de cabeza<br>Actualizado al abrir el juego · Última actualización: ${realFecha(data.fetchedAt)} · Fuente: ESPN · v3.14
     ${aviso?`<br>⚠️ ${esc(aviso)}`:''}</p></div>`;
 }
 async function loadRealPichichi(){
@@ -2836,7 +2836,7 @@ function renderAlineacion(mode){
       <div class="t3-jor"><b>JORNADA</b><span>${jornada}</span></div>
     </header>
     <main class="t3-main" style="--t3-name-w:${nameW}ch">
-      <section class="t3-left" id="t3Left"><table class="t3-table">
+      <section class="t3-left" id="t3Left"><table class="t3-table"><colgroup><col style="width:2.6ch"><col><col style="width:3ch"><col style="width:3ch"><col style="width:3ch"><col style="width:3ch"><col style="width:3ch"><col style="width:3ch"><col style="width:4.2ch"></colgroup>
         <tr><th>Nº</th><th>JUGADOR</th><th>VE</th><th>RE</th><th>AG</th><th>CA</th><th>EN</th><th>ME</th><th>DEM.</th></tr>
         ${xi.map(rowHTML).join('')}
         <tr class="t3-sec"><td colspan="9">RESTO DE JUGADORES CONVOCADOS</td></tr>
