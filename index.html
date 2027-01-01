@@ -557,6 +557,32 @@
   .mgr-foot button:active{border-style:inset}
   .mgr-foot .rojo{color:#d00}
   .mgr-finished{grid-area:clas;text-align:center;font-weight:800;font-size:2.3cqh}
+
+  /* Resultados temporada 3 (captura Rafa 2027-01-01) */
+  .rs-top{flex:1;min-height:0;display:grid;grid-template-columns:1fr auto;align-items:start;padding:2cqh 4cqw 0}
+  .rs-logo{font-weight:900;font-style:italic;line-height:.9;color:#ffe600;text-shadow:2px 2px 0 #7a5b00;font-size:4.2cqh}
+  .rs-logo small{display:block;font-size:3.4cqh;color:#fff;text-shadow:2px 2px 0 #333}
+  .rs-turno{display:flex;background:#d9d9d9;border:3px outset #eee;min-width:34cqw}
+  .rs-turno .box{flex:1;display:flex;flex-direction:column;min-width:0}
+  .rs-turno .t{background:#000;color:#fff;font-weight:900;text-align:center;font-size:2.8cqh;padding:.4cqh}
+  .rs-turno .jn{display:flex;flex:1}.rs-turno .jn b{background:#e30613;color:#fff;display:grid;place-items:center;padding:0 1.2cqw;font-size:2.6cqh}
+  .rs-turno .jn span{flex:1;display:grid;place-items:center;font-weight:800;background:#e8e8e8;font-size:2.5cqh}
+  .rs-turno .who{background:#8a8a8a;color:#fff;text-align:center;font-weight:800;font-size:2.4cqh;padding:.4cqh;white-space:nowrap;overflow:hidden}
+  .rs-turno .crest{display:grid;place-items:center;background:#fff;padding:.4cqh 1cqw}.rs-turno .crest svg{width:10cqh;height:10cqh}
+  .rs-wrap{flex:none;width:72%;margin:0 auto}
+  .rs-head{background:#087a24;color:#fff;display:flex;align-items:center;justify-content:center;gap:1cqw;font-weight:900;letter-spacing:.08em;font-size:3cqh;padding:.7cqh;border:2px solid #054d16}
+  .rs-head button{width:5cqh;height:4cqh;font-size:2.4cqh;font-weight:900;background:linear-gradient(#f4f4f4,#a8a8a8);border:2px outset #fff;cursor:pointer;font-family:inherit;padding:0}
+  .rs-head .num{background:#123;color:#ffe600;padding:.1cqh 1.4cqw}
+  .rs-table{width:100%;border-collapse:collapse;table-layout:fixed}
+  .rs-table td{border:2px solid #222;padding:.65cqh 1.2cqw;font-weight:900;font-size:2.55cqh;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rs-table td.h,.rs-table td.a{text-align:right;background:linear-gradient(90deg,#0b5f9e,#1593c9)}
+  .rs-table tr:nth-child(even) td.h,.rs-table tr:nth-child(even) td.a{background:linear-gradient(90deg,#084f8f,#0f76b8)}
+  .rs-table td.g{width:7%;background:#8a8a8a;text-align:center;color:#fff}
+  .rs-table tr.me td.h,.rs-table tr.me td.a{color:#ffe600;background:linear-gradient(90deg,#1236e0,#2743e8)}
+  .rs-table tr[data-match]{cursor:pointer}
+  .rs-foot{flex:none;display:flex;justify-content:flex-end;padding:1.2cqh 3cqw .4cqh}
+  .rs-foot button{width:16%;background:linear-gradient(#f4f4f4,#b8b8b8);border:2px outset #fff;font-weight:900;font-style:italic;font-size:2.3cqh;padding:.8cqh;cursor:pointer;font-family:inherit}
+  .rs-foot .rojo{color:#d00}
 </style>
 
 <!-- PWA instalable: pantalla completa sin barra del navegador -->
@@ -1302,7 +1328,7 @@ function renderCover(){
       </div>
     </div>
     <div class="cover-foot">⚽ LIGA TEMPORADA 3&nbsp;&nbsp;<b>SHADOW</b> <i>CODES</i> ESTUDIO&nbsp;&nbsp;LIGA TEMPORADA 3 ⚽</div>
-    <div class="cover-ver">ver. 3.44</div>
+    <div class="cover-ver">ver. 3.45</div>
   </div>`;
   document.getElementById('mHistoria').addEventListener('click', ()=>renderHistoria());
   document.getElementById('mBase').addEventListener('click', ()=>renderBaseDatos());
@@ -2908,18 +2934,37 @@ function renderClasif(mode){
 }
 function renderResultados(mode, round){
   const s = slot(); const c = s[mode];
-  const played = Math.max(0, ...Object.keys(c.results).map(Number), 0);
-  round = clamp(round, 1, Math.max(1,played));
+  round = clamp(round, 1, 38);
+  const team = teamById(s,c.teamId);
+  const f = c.finished ? null : userFixture(c);
+  const res = c.results[round];
   const fixtures = FIXTURES[round-1];
-  const body = c.results[round] ? resultsHTML(s,c,round)
-    : `<table class="grid clasif">${fixtures.map(f=>`<tr class="${f.h===c.teamId||f.a===c.teamId?'me':''}">
-        <td class="teamcell">${esc(teamShortName(teamById(s,f.h).name))}</td><td class="pts">-</td><td class="teamcell">${esc(teamShortName(teamById(s,f.a).name))}</td><td class="pts">-</td></tr>`).join('')}</table>`;
-  $app.innerHTML = `${topbar(modeLabel(mode),s,c)}
-    <div class="panel"><h3>PARTIDOS DE LA JORNADA</h3>
-      <div class="chips" style="margin:0 0 .6rem"><button id="rPrev">◂</button>
-      <button class="selg">${round}</button><button id="rNext">▸</button></div>
-      ${body}</div>
-    <div class="backrow"><button class="btn" id="rBack">↩ Volver</button></div>`;
+  const rows = fixtures.map((fx,i)=>{
+    const m = res ? res[i] : null;
+    const H=teamById(s,fx.h), A=teamById(s,fx.a);
+    const me = fx.h===c.teamId||fx.a===c.teamId;
+    return `<tr class="${me?'me':''}" ${m?`data-match="${round}:${i}"`:''}>
+      <td class="h">${esc(H.city)}</td><td class="g">${m?m.hg:''}</td>
+      <td class="a">${esc(A.city)}</td><td class="g">${m?m.ag:''}</td></tr>`;
+  }).join('');
+  $app.innerHTML = `<div class="mgr-screen">
+    <div class="t3-head"><div class="t3-mode">⚽ ${modeLabel(mode).replace('Liga ','Liga<br>')}</div>
+      <div class="t3-vs"><div>${esc(f?teamById(s,f.h).city:team.city)}</div><div>${esc(f?teamById(s,f.a).city:'—')}</div></div>
+      <div class="t3-jor"><b>JORNADA</b><span>${Math.min(c.round,38)}</span></div></div>
+    <div class="rs-top">
+      <div class="rs-logo">SCE FUTBOL<small>⚽ 3.0</small></div>
+      <div class="rs-turno"><div class="box"><div class="t">Turno de:</div>
+        <div class="jn"><b>1</b><span>${esc(s.playerName||'Jugador 1')}</span></div>
+        <div class="who">${esc(team.city)}</div></div>
+        <div class="crest">${crestSVG(team,64)}</div></div>
+    </div>
+    <div class="rs-wrap">
+      <div class="rs-head"><span>PARTIDOS DE LA JORNADA</span>
+        <button id="rPrev">◂</button><span class="num">${round}</span><button id="rNext">▸</button></div>
+      <table class="rs-table">${rows}</table>
+    </div>
+    <div class="rs-foot"><button id="rBack">↩ <span class="rojo">V</span>olver</button></div>
+  </div>`;
   document.getElementById('rPrev').addEventListener('click', ()=>renderResultados(mode, round-1));
   document.getElementById('rNext').addEventListener('click', ()=>renderResultados(mode, round+1));
   bindMatchRows(s, c, ()=>renderResultados(mode, round));
