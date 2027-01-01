@@ -51,11 +51,11 @@
   @media (orientation:portrait){ .cover{ top:0; left:100dvw; width:100dvh; height:100dvw;
     transform:rotate(90deg); transform-origin:top left; } }
   .crestrow { display:flex; justify-content:center; gap:.7cqw; flex-wrap:nowrap; }
-  .crestrow svg { width:min(3.4cqw,5.2cqh); height:auto; }
-  .gametitle { font-size:min(10.5cqw,13.5cqh); font-weight:900; font-style:italic; letter-spacing:.01em; line-height:.95;
+  .crestrow svg { width:min(2.4cqw,3.6cqh); height:auto; }
+  .gametitle { font-size:min(7cqw,9cqh); font-weight:900; font-style:italic; letter-spacing:.01em; line-height:.95;
     background:linear-gradient(#fff6b0,#ffd200 35%,#b8860b 70%,#ffe97a); -webkit-background-clip:text; background-clip:text;
     color:transparent; filter:drop-shadow(.45cqw .45cqw 0 rgba(0,0,0,.45)); margin:.4cqh 0; white-space:nowrap; }
-  .gametitle small { font-size:min(8cqw,10.5cqh); }
+  .gametitle small { font-size:min(5.5cqw,7cqh); }
   .cover-main { flex:1; display:grid; grid-template-columns:24% 1fr; gap:3cqw; align-items:start;
     margin-top:1.4cqh; min-height:0; align-items:stretch; }
   .cover-left { display:flex; flex-direction:column; gap:1.2cqh; }
@@ -69,7 +69,7 @@
     font-size:min(2.6cqw,3.6cqh); background:#bcd7ea; border:2px outset #e6f2fb; }
   .cover .menu .num.y { background:#d7e89a; }
   .cover .menu .lbl { flex:1; background:linear-gradient(#e6e6e6,#c9c9c9); border:2px outset #f4f4f4; font-weight:800;
-    font-size:min(2.5cqw,3.5cqh); padding:.5cqh 1.2cqw; text-align:left; white-space:nowrap; overflow:hidden; }
+    font-size:min(2.2cqw,3cqh); padding:.5cqh 1.2cqw; text-align:left; white-space:nowrap; overflow:hidden; }
   .cover .menu button:active .lbl { border-style:inset; }
   .cover .menu .sub { font-size:min(1.6cqw,2.3cqh); font-weight:700; color:#555; float:right; }
   .seg-strip { margin-left:5cqw; background:#777; color:#ddd; font-size:min(1.7cqw,2.4cqh); font-style:italic;
@@ -962,7 +962,7 @@ function renderCover(){
       </div>
     </div>
     <div class="cover-foot">⚽ LIGA TEMPORADA 3&nbsp;&nbsp;<b>SHADOW</b> <i>CODES</i> ESTUDIO&nbsp;&nbsp;LIGA TEMPORADA 3 ⚽</div>
-    <div class="cover-ver">ver. 3.0</div>
+    <div class="cover-ver">ver. 3.1</div>
   </div>`;
   document.getElementById('mHistoria').addEventListener('click', ()=>renderHistoria());
   document.getElementById('mBase').addEventListener('click', ()=>renderBaseDatos());
