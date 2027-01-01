@@ -42,27 +42,45 @@
   .backrow .btn { flex:1 1 30%; }
   .note { margin:.5rem .8rem; font-size:.85rem; color:#222; }
   .crest { vertical-align:middle; object-fit:contain; }
-  /* Portada */
-  .cover { padding:.7rem .6rem 0; text-align:center; }
-  .crestrow { display:flex; justify-content:center; gap:.25rem; flex-wrap:wrap; }
-  .gametitle { font-size:3.1rem; font-weight:900; font-style:italic; letter-spacing:.01em; line-height:1;
+  /* Portada horizontal tipo menú clásico (Rafa, 2027-01-01): fondo gris,
+     título dorado, escudos propios y opciones numeradas. En vertical se
+     gira sola; gráficos propios SCE Fútbol, sin copiar los originales. */
+  .cover { position:fixed; inset:0; z-index:60; background:#a8a8a8; container-type:size;
+    display:flex; flex-direction:column; padding:1.2cqh 2.5cqw .8cqh; overflow:hidden;
+    box-shadow:inset 0 0 0 3px #666; text-align:center; }
+  @media (orientation:portrait){ .cover{ top:0; left:100dvw; width:100dvh; height:100dvw;
+    transform:rotate(90deg); transform-origin:top left; } }
+  .crestrow { display:flex; justify-content:center; gap:.7cqw; flex-wrap:nowrap; }
+  .crestrow svg { width:3.4cqw; height:auto; }
+  .gametitle { font-size:10.5cqw; font-weight:900; font-style:italic; letter-spacing:.01em; line-height:.95;
     background:linear-gradient(#fff6b0,#ffd200 35%,#b8860b 70%,#ffe97a); -webkit-background-clip:text; background-clip:text;
-    color:transparent; filter:drop-shadow(3px 3px 0 rgba(0,0,0,.45)); margin:.35rem 0; }
-  .gametitle small { font-size:1.5rem; }
-  .menu { margin:.7rem .2rem; display:flex; flex-direction:column; gap:.4rem; text-align:left; }
-  .menu button { display:flex; align-items:stretch; gap:.5rem; background:none; border:none; padding:0; width:100%; }
-  .menu .num { width:2.2rem; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:1.15rem;
-    background:#bcd7ea; border:2px outset #e6f2fb; }
-  .menu .num.y { background:#d7e89a; }
-  .menu .lbl { flex:1; background:linear-gradient(#e6e6e6,#c9c9c9); border:2px outset #f4f4f4; font-weight:800;
-    font-size:1.12rem; padding:.55rem .7rem; text-align:left; }
-  .menu button:active .lbl { border-style:inset; }
-  .menu .sub { font-size:.78rem; font-weight:400; color:#444; display:block; }
-  .cover-side { display:flex; gap:.5rem; margin:.4rem .2rem; }
-  .cover-side .btn { flex:1; font-size:.82rem; padding:.6rem .2rem; }
-  .cover-foot { margin:.8rem -.6rem 0; background:#8a8a8a; border-top:3px outset #d8d8d8; padding:.45rem;
-    font-weight:900; letter-spacing:.14em; color:#ffe600; text-shadow:1px 1px 0 #333; font-size:.85rem; }
+    color:transparent; filter:drop-shadow(.45cqw .45cqw 0 rgba(0,0,0,.45)); margin:.4cqh 0; white-space:nowrap; }
+  .gametitle small { font-size:8cqw; }
+  .cover-main { flex:1; display:grid; grid-template-columns:24% 1fr; gap:3cqw; align-items:start;
+    margin-top:2.2cqh; min-height:0; }
+  .cover-left { display:flex; flex-direction:column; gap:1.1cqh; }
+  .upd-box { border:2px groove #d8d8d8; padding:1.6cqh 1cqw 1.2cqh; position:relative; display:flex; flex-direction:column; gap:1cqh; }
+  .upd-box legend,.upd-tit { position:absolute; top:-1.5cqh; left:50%; transform:translateX(-50%);
+    background:#a8a8a8; padding:0 .6cqw; font-size:1.5cqw; letter-spacing:.18em; color:#eee; text-shadow:1px 1px 0 #555; white-space:nowrap; }
+  .sidebtn { background:linear-gradient(#e8e8e8,#b5b5b5); border:3px outset #f2f2f2; color:#111; font-weight:800;
+    font-size:1.9cqw; letter-spacing:.06em; padding:1.1cqh .4cqw; white-space:nowrap; }
+  .sidebtn:active { border-style:inset; }
+  .cover .menu { margin:0; display:flex; flex-direction:column; gap:1.15cqh; text-align:left; }
+  .cover .menu button { display:flex; align-items:stretch; gap:.8cqw; background:none; border:none; padding:0; width:100%; }
+  .cover .menu .num { width:4.2cqw; display:flex; align-items:center; justify-content:center; font-weight:900;
+    font-size:2.6cqw; background:#bcd7ea; border:2px outset #e6f2fb; }
+  .cover .menu .num.y { background:#d7e89a; }
+  .cover .menu .lbl { flex:1; background:linear-gradient(#e6e6e6,#c9c9c9); border:2px outset #f4f4f4; font-weight:800;
+    font-size:2.5cqw; padding:.7cqh 1.2cqw; text-align:left; white-space:nowrap; overflow:hidden; }
+  .cover .menu button:active .lbl { border-style:inset; }
+  .cover .menu .sub { font-size:1.6cqw; font-weight:700; color:#555; float:right; }
+  .seg-strip { margin-left:5cqw; background:#777; color:#ddd; font-size:1.7cqw; font-style:italic;
+    text-align:left; padding:.3cqh 1.2cqw; }
+  .seg-strip b { background:#111; color:#ffe600; font-style:normal; padding:0 .8cqw; margin-left:1cqw; }
+  .cover-foot { margin-top:1.2cqh; background:#8a8a8a; border-top:3px outset #d8d8d8; padding:.8cqh .4cqw;
+    font-weight:900; letter-spacing:.14em; color:#ffe600; text-shadow:1px 1px 0 #333; font-size:2cqw; white-space:nowrap; }
   .cover-foot b { color:#2743c7; } .cover-foot i { color:#c22; font-style:normal; }
+  .cover-ver { text-align:right; font-size:1.5cqw; color:#333; font-style:italic; }
   /* Tablas */
   table.grid { width:100%; border-collapse:collapse; font-size:.82rem; background:#d9d9d9; }
   table.grid th { background:#7ac70c; color:#fff; padding:.32rem .25rem; border:1px solid #888; font-size:.75rem; }
@@ -938,34 +956,44 @@ function bindRafa1(s, c, after){
 /* ---------- Portada / menú principal ---------- */
 function renderCover(){
   const s = slot();
-  const top = s.teams.slice(0,10), bottom = s.teams.slice(10);
   const item = (n,label,sub,id,yellow)=>`<button id="${id}"><span class="num ${yellow?'y':''}">${n}</span>
-    <span class="lbl">${label}<span class="sub">${sub}</span></span></button>`;
+    <span class="lbl">${label}${sub?`<span class="sub">${sub}</span>`:''}</span></button>`;
+  const prog = c=>c?`Jornada ${Math.min(c.round,38)} · ${esc(teamById(s,c.teamId).name)}`:'';
+  const segJ = Math.max(1, ...['arcade','entrenador','manager'].map(m=>s[m]?Math.min(s[m].round,38):1));
   $app.innerHTML = `<div class="cover">
-    <div class="crestrow">${top.map(t=>crestSVG(t,30)).join('')}</div>
+    <div class="crestrow">${s.teams.map(t=>crestSVG(t,30)).join('')}</div>
     <div class="gametitle">SCE FUTBOL <small>3.0</small></div>
-    <div class="crestrow">${bottom.map(t=>crestSVG(t,30)).join('')}</div>
-    <div class="menu">
-      ${item(1,'Historia','Campeonato Nacional de Liga 1928-2026','mHistoria')}
-      ${item(2,'Base de datos','Ficha, palmarés y plantilla de cada club','mBase')}
-      ${item(3,'Seguimiento de la Liga','Clasificación, Pichichi, partidos y análisis','mSeg')}
-      ${item(4,'Partido amistoso','Un partido arcade contra quien quieras','mAmistoso',true)}
-      ${item(5,'Liga Arcade', s.arcade?`Jornada ${Math.min(s.arcade.round,38)} de 38 · ${esc(teamById(s,s.arcade.teamId).name)}`:'Liga jugando tú los partidos','mArcade',true)}
-      ${item(6,'Liga Entrenador', s.entrenador?`Jornada ${Math.min(s.entrenador.round,38)} de 38 · ${esc(teamById(s,s.entrenador.teamId).name)}`:'Alineación y tácticas, sin finanzas','mEntrenador',true)}
-      ${item(7,'Liga Manager', s.manager?`Jornada ${Math.min(s.manager.round,38)} de 38 · ${esc(teamById(s,s.manager.teamId).name)}`:'Entrenador, fichajes y finanzas','mManager',true)}
-      ${item(8,'Temporadas 1 y 2','Capítulo 1 arcade y Capítulo 2 gestión','mTemp12')}
+    <div class="crestrow">${s.teams.slice().reverse().map(t=>crestSVG(t,30)).join('')}</div>
+    <div class="cover-main">
+      <div class="cover-left">
+        <div class="upd-box"><span class="upd-tit">ACTUALIZACIONES</span>
+          <button class="sidebtn" id="mModem">☎ MODEM</button>
+          <button class="sidebtn" id="mSlots">💾 DISQUETES</button>
+        </div>
+        <button class="sidebtn" id="mConfig">🖥 CONFIGURACION</button>
+        <button class="sidebtn" id="mFotos">🖼 FOTOS</button>
+        <button class="sidebtn" id="mInfo">ⓘ INFORMACION</button>
+        <button class="sidebtn" id="mSalir">⇤ SALIR</button>
+      </div>
+      <div class="menu">
+        ${item(1,'Historia','','mHistoria')}
+        ${item(2,'Base de datos','','mBase')}
+        ${item(3,'Seguimiento de la Liga','','mSeg')}
+        <div class="seg-strip">Actualizado hasta la jornada <b>${String(segJ).padStart(2,'0')}</b></div>
+        ${item(4,'Partido amistoso','','mAmistoso',true)}
+        ${item(5,'Liga Arcade',prog(s.arcade),'mArcade',true)}
+        ${item(6,'Liga Entrenador',prog(s.entrenador),'mEntrenador',true)}
+        ${item(7,'Liga Manager',prog(s.manager),'mManager',true)}
+        ${item(8,'Temporadas 1 y 2','','mTemp12')}
+      </div>
     </div>
-    <div class="cover-side">
-      <button class="btn" id="mConfig">🖥️ Configuración</button>
-      <button class="btn" id="mSlots">💾 Ficheros</button>
-      <button class="btn" id="mInfo">ℹ️ Información</button>
-      <button class="btn" id="mSalir">🚪 Salir</button>
-    </div>
-    <div class="cover-foot">TEMPORADA 3 · <b>SHADOW</b> <i>CODES</i> ESTUDIO · v3.9</div>
+    <div class="cover-foot">⚽ LIGA TEMPORADA 3&nbsp;&nbsp;<b>SHADOW</b> <i>CODES</i> ESTUDIO&nbsp;&nbsp;LIGA TEMPORADA 3 ⚽</div>
+    <div class="cover-ver">ver. 3.0</div>
   </div>`;
   document.getElementById('mHistoria').addEventListener('click', ()=>renderHistoria());
   document.getElementById('mBase').addEventListener('click', ()=>renderBaseDatos());
   document.getElementById('mSeg').addEventListener('click', ()=>renderSeguimiento('clasificacion'));
+  document.getElementById('mModem').addEventListener('click', ()=>renderSeguimiento('clasificacion'));
   document.getElementById('mAmistoso').addEventListener('click', ()=>renderAmistoso());
   document.getElementById('mArcade').addEventListener('click', ()=>enterMode('arcade'));
   document.getElementById('mEntrenador').addEventListener('click', ()=>enterMode('entrenador'));
@@ -973,6 +1001,7 @@ function renderCover(){
   document.getElementById('mTemp12').addEventListener('click', ()=>{ save(); window.location.href = 'https://caminoalamaestria.github.io/SCE-Futbol/'; });
   document.getElementById('mConfig').addEventListener('click', renderConfig);
   document.getElementById('mSlots').addEventListener('click', ()=>renderSlots(renderCover));
+  document.getElementById('mFotos').addEventListener('click', ()=>renderBaseDatos());
   document.getElementById('mInfo').addEventListener('click', renderInfo);
   document.getElementById('mSalir').addEventListener('click', renderSalir);
   window.scrollTo(0,0);
