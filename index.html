@@ -584,11 +584,11 @@
   .rs-foot button{width:16%;background:linear-gradient(#f4f4f4,#b8b8b8);border:2px outset #fff;font-weight:900;font-style:italic;font-size:2.3cqh;padding:.8cqh;cursor:pointer;font-family:inherit}
   .rs-foot .rojo{color:#d00}
 
-  .cl-top{flex:none;display:grid;grid-template-columns:1fr auto;align-items:start;padding:1.6cqh 4cqw 0}
-  .cl-title{background:#1b2370;color:#fff;font-weight:900;font-style:italic;letter-spacing:.06em;font-size:3.4cqh;text-align:center;padding:1cqh 2cqw;margin-right:4cqw;box-shadow:3px 3px 0 #777}
-  .cl-main{flex:1;min-height:0;display:grid;grid-template-columns:72% 1fr;gap:2cqw;padding:1cqh 4cqw 0}
+  .cl-top{flex:none;display:grid;grid-template-columns:1fr auto;align-items:center;padding:.8cqh 4cqw 0}
+  .cl-title{background:#1b2370;color:#fff;font-weight:900;font-style:italic;letter-spacing:.06em;font-size:3cqh;text-align:center;padding:.7cqh 2cqw;margin-right:4cqw;box-shadow:3px 3px 0 #777}
+  .cl-main{flex:1;min-height:0;display:grid;grid-template-columns:72% 1fr;gap:2cqw;padding:.7cqh 4cqw 0}
   .cl-table{width:100%;height:100%;border-collapse:collapse;table-layout:fixed}
-  .cl-table th,.cl-table td{border:2px solid #222;padding:.28cqh .5cqw;font-weight:900;font-size:2.35cqh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;line-height:1.05}
+  .cl-table th,.cl-table td{border:1px solid #222;padding:.1cqh .5cqw;font-weight:900;font-size:1.95cqh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;line-height:1.02}
   .cl-table th{background:#7ac70c;color:#fff}
   .cl-table th.eq{text-align:center}
   .cl-table td.pos{background:#1236c9;color:#fff;width:6%}
@@ -599,11 +599,14 @@
   .cl-table td.pts .mas{color:#9fd8ff}.cl-table td.pts .menos{color:#ff3b30}
   .cl-table td.n{background:#c9c2a8;color:#222;width:8%}
   .cl-table .up{color:#fff}.cl-table .down{color:#e30613}.cl-table .eq{color:#ddd}
-  .cl-side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4cqh}
+  .cl-side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1cqh;min-height:0}
   .cl-lider{background:#000;color:#fff;font-weight:900;font-size:2.6cqh;padding:.7cqh 2.4cqw;letter-spacing:.08em}
   .cl-side .crestbox{background:#fff;padding:1.2cqh 1.2cqw;border:2px solid #999}
-  .cl-side .crestbox svg{width:16cqh;height:16cqh}
-  .cl-side .lname{font-weight:900;font-size:2.6cqh;text-align:center}
+  .cl-side .crestbox svg{width:13cqh;height:13cqh}
+  .cl-side .lname{font-weight:900;font-size:2.4cqh;text-align:center}
+  .cl-top .rs-turno{min-width:30cqw}.cl-top .rs-turno .crest svg{width:7.5cqh;height:7.5cqh}
+  .cl-top .rs-turno .t{font-size:2.3cqh;padding:.25cqh}.cl-top .rs-turno .jn b,.cl-top .rs-turno .jn span{font-size:2.1cqh}
+  .cl-top .rs-turno .who{font-size:2cqh;padding:.25cqh}
 
   /* Decisiones económicas temporada 3 (captura Rafa 2027-01-01) */
   .de-title{flex:none;background:linear-gradient(90deg,#2e4a9e,#4668c8 50%,#2e4a9e);color:#fff;
@@ -678,7 +681,7 @@
 <link rel="icon" href="icon-balon-v5.svg?v=5" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-balon-v5.svg?v=5">
 <script>
 (function(){
-  if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=18',{updateViaCache:'none'}).catch(()=>{}));}
+  if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=19',{updateViaCache:'none'}).catch(()=>{}));}
   let done=false;
   async function full(){
     if(done||document.fullscreenElement)return;
