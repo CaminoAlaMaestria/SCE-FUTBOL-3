@@ -233,6 +233,53 @@
   .teamcard { background:#d9d9d9; border:3px outset #eee; padding:.6rem .3rem; text-align:center; font-weight:800; font-size:.88rem; }
   .teamcard small { display:block; font-weight:400; color:#444; }
   .section-note { margin:.5rem .8rem; font-size:.85rem; }
+
+  /* Jugar temporada 3 (captura Rafa 2027-01-01, horizontal) */
+  .jg-top{flex:none;height:55%;display:grid;grid-template-columns:1fr 1fr;border-bottom:3px solid #666}
+  .jg-side{position:relative;padding:1.2cqh 1.4cqw;min-width:0}
+  .jg-side+.jg-side{border-left:3px solid #ddd}
+  .jg-name{position:relative;background:linear-gradient(#7aa7c9,#5d8fb8);color:#fff;text-align:center;font-weight:900;letter-spacing:.06em;font-size:3.6cqh;padding:.7cqh 8cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
+  .jg-crest{position:absolute;top:-.4cqh;background:#fff;border:2px solid #999;padding:.4cqh .6cqw;z-index:2}
+  .jg-crest svg{width:9cqh;height:10.5cqh;display:block}
+  .jg-side.l .jg-crest{left:1cqw}.jg-side.r .jg-crest{right:1cqw}
+  .jg-mid{display:grid;grid-template-columns:1fr 42%;gap:1.4cqw;align-items:start;margin-top:4.2cqh}
+  .jg-side.r .jg-mid{grid-template-columns:42% 1fr}
+  .jg-who{border:3px outset #eee;background:#fff;text-align:center;font-weight:900}
+  .jg-who .t{background:#000;color:#9fd8ff;font-size:2.4cqh;padding:.55cqh;letter-spacing:.05em}
+  .jg-who .v{font-size:2.6cqh;padding:.8cqh;min-height:4.2cqh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .jg-who .v .rojo{color:#e30613}
+  .jg-ctrl{border:2px solid #222;background:#c9d9e8;display:flex;flex-direction:column}
+  .jg-ctrl .t{background:#000;color:#fff;text-align:center;font-weight:900;font-size:3.2cqh;padding:.45cqh;letter-spacing:.06em}
+  .jg-ctrl .art{height:24cqh;display:grid;place-items:center;background:linear-gradient(#c9d9e8,#aebfd2);overflow:hidden}
+  .jg-ctrl .art svg{height:100%;width:100%}
+  .jg-ctrl button,.jg-emp,.jg-play{background:linear-gradient(#f4f4f4,#b8b8b8);border:2px outset #fff;font-weight:900;font-style:italic;font-size:2.4cqh;padding:.8cqh;cursor:pointer;font-family:inherit}
+  .jg-emp{width:72%;margin-top:2.2cqh;justify-self:end}
+  .jg-side.r .jg-empwrap{display:flex;justify-content:flex-end}
+  .jg-bot{flex:1;min-height:0;display:grid;grid-template-columns:46% 18% 1fr;gap:2cqw;padding:1.4cqh 3cqw .8cqh}
+  .jg-col{display:flex;flex-direction:column;justify-content:space-between;gap:1.2cqh;min-height:0}
+  .jg-box{border:2px solid #567;background:#d9d9d9}
+  .jg-box .t{background:#5d8fb8;color:#fff;text-align:center;font-weight:900;font-size:2.4cqh;padding:.45cqh;letter-spacing:.05em}
+  .jg-opts{display:grid}
+  .jg-opts.c3{grid-template-columns:repeat(3,1fr)}.jg-opts.c2{grid-template-columns:repeat(2,1fr)}.jg-opts.c4{grid-template-columns:repeat(4,1fr)}
+  .jg-opts button{border:1px solid #777;background:#b8b8b8;color:#ddd;font-weight:900;font-size:2.15cqh;padding:.55cqh .2cqw;cursor:pointer;font-family:inherit;white-space:nowrap;overflow:hidden}
+  .jg-opts button.sel{background:#666;color:#fff}
+  .jg-arts{display:grid;grid-template-columns:repeat(3,1fr)}
+  .jg-arts.c2{grid-template-columns:repeat(2,1fr)}
+  .jg-art{height:13cqh;border:1px solid #777;overflow:hidden;filter:grayscale(1);opacity:.55}
+  .jg-art.sel{filter:none;opacity:1}
+  .jg-art svg{width:100%;height:100%;display:block}
+  .jg-dur{display:grid;grid-template-columns:18% 1fr}
+  .jg-dur .clock{display:grid;place-items:center;font-size:7cqh;background:#c9d9e8;border:1px solid #777}
+  .jg-opts.dur button{font-size:3.6cqh;line-height:1;padding:.7cqh 0;background:#8a8a8a;color:#555}
+  .jg-opts.dur button small{display:block;font-size:1.9cqh}
+  .jg-opts.dur button.sel{background:#e30613;color:#fff}
+  .jg-toggle{display:grid;grid-template-columns:1fr 1fr}
+  .jg-toggle .ic{display:grid;place-items:center;font-size:4.6cqh;background:#e8e0c8;border:1px solid #777;height:8.2cqh}
+  .jg-toggle button{border:1px solid #777;background:#e8e8e8;color:#c22;font-weight:900;font-size:3.2cqh;cursor:pointer;font-family:inherit}
+  .jg-toggle button.on{color:#087a24}
+  .jg-play{align-self:end;justify-self:end;width:62%;font-size:2.7cqh}
+  .jg-play .rojo{color:#d00}
+  .jg-back{position:absolute;left:1cqw;bottom:.6cqh;background:linear-gradient(#f4f4f4,#b8b8b8);border:2px outset #fff;font-weight:900;font-style:italic;font-size:2.1cqh;padding:.55cqh 1cqw;cursor:pointer;font-family:inherit;z-index:3}
 </style>
 <style>
   /* ---------- Arcade (estilo retro pixel-art) ---------- */
@@ -793,7 +840,7 @@
 <link rel="icon" href="icon-balon-v5.svg?v=5" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-balon-v5.svg?v=5">
 <script>
 (function(){
-  if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=19',{updateViaCache:'none'}).catch(()=>{}));}
+  if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=30',{updateViaCache:'none'}).catch(()=>{}));}
   let done=false;
   async function full(){
     if(done||document.fullscreenElement)return;
@@ -1531,7 +1578,7 @@ function renderCover(){
       </div>
     </div>
     <div class="cover-foot">⚽ LIGA TEMPORADA 3&nbsp;&nbsp;<b>SHADOW</b> <i>CODES</i> ESTUDIO&nbsp;&nbsp;LIGA TEMPORADA 3 ⚽</div>
-    <div class="cover-ver">ver. 3.52</div>
+    <div class="cover-ver">ver. 3.53</div>
   </div>`;
   document.getElementById('mHistoria').addEventListener('click', ()=>renderHistoria());
   document.getElementById('mBase').addEventListener('click', ()=>renderBaseDatos());
@@ -4326,7 +4373,7 @@ function renderDecisiones(mode){
 }
 
 /* ---------- Previa, partido y final ---------- */
-let previaCfg = { control:'joystick', tipo:'resultado', dur:4, efectos:true, ambiente:true, previo:true, campo:'normal' };
+let previaCfg = { control:'joystick', tipo:'resultado', dur:8, efectos:false, ambiente:false, previo:true, campo:'normal' };
 function bajasEnOnce(s, c){
   ensureLineup(s,c);
   return userXI(s,c).filter(p=>!isAvailable(c,p.id));
@@ -4357,59 +4404,92 @@ function renderPrevia(mode){
   const f = userFixture(c);
   const H = teamById(s,f.h), A = teamById(s,f.a);
   if (mode==='arcade' && previaCfg.tipo==='resultado') previaCfg.tipo='interactivo';
-  const opt = (key,val,label)=>`<button data-prev="${key}:${val}" class="${String(previaCfg[key])===String(val)?'selg':''}">${label}</button>`;
-  const onces = previaCfg.previo ? `
-    <div class="panel" style="background:#111;color:#fff;text-align:center">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem">
-        <div>${crestSVG(H,54)}<div style="background:#3a2415;padding:.3rem;font-weight:800">${esc(H.coach)}</div>
-          <ol style="text-align:left;margin:.5rem 0;padding-left:1.4rem">
-          ${(f.h===c.teamId?userXI(s,c):cpuXI(H)).map(p=>`<li>${esc(p.name)}</li>`).join('')}</ol></div>
-        <div>${crestSVG(A,54)}<div style="background:#3a2415;padding:.3rem;font-weight:800">${esc(A.coach)}</div>
-          <ol style="text-align:left;margin:.5rem 0;padding-left:1.4rem">
-          ${(f.a===c.teamId?userXI(s,c):cpuXI(A)).map(p=>`<li>${esc(p.name)}</li>`).join('')}</ol></div>
+  const userHome = f.h===c.teamId;
+  const chipSVG = `<svg viewBox="0 0 120 100"><rect width="120" height="100" fill="#c9d9e8"/><g transform="rotate(-18 60 50)"><rect x="34" y="22" width="52" height="56" fill="#111"/><g stroke="#dfe9f5" stroke-width="3">${[40,48,56,64,72,80].map(x=>`<line x1="${x}" y1="78" x2="${x}" y2="90"/>`).join('')}</g></g></svg>`;
+  const joySVG = `<svg viewBox="0 0 120 100"><rect width="120" height="100" fill="#c9d9e8"/><path d="M8 62 Q28 48 42 58" fill="none" stroke="#222" stroke-width="2.5"/><line x1="62" y1="58" x2="62" y2="30" stroke="#888" stroke-width="5"/><circle cx="62" cy="26" r="9" fill="#e30613"/><path d="M34 58 L90 58 L100 82 L24 82 Z" fill="#333" stroke="#111"/><circle cx="76" cy="70" r="6" fill="#e30613"/><circle cx="90" cy="66" r="5" fill="#e30613"/></svg>`;
+  const pitchArt = (zoom)=>`<svg viewBox="0 0 120 80" preserveAspectRatio="none"><rect width="120" height="80" fill="#57a83e"/><g fill="none" stroke="#fff" stroke-width="2"><rect x="${zoom?18:6}" y="${zoom?-8:6}" width="${zoom?84:108}" height="${zoom?96:68}"/><line x1="60" y1="0" x2="60" y2="80"/><circle cx="60" cy="40" r="${zoom?20:12}"/></g></svg>`;
+  const boardArt = `<svg viewBox="0 0 120 80" preserveAspectRatio="none"><rect width="120" height="80" fill="#7ec3e8"/><rect y="52" width="120" height="28" fill="#4da33a"/><rect x="24" y="10" width="72" height="36" fill="#10243a" stroke="#fff" stroke-width="2"/><text x="60" y="35" text-anchor="middle" font-size="18" font-weight="900" fill="#ffe600">0 - 0</text></svg>`;
+  const tvArt = `<svg viewBox="0 0 120 80" preserveAspectRatio="none"><rect width="120" height="80" fill="#b8b8b8"/><rect x="22" y="12" width="64" height="48" fill="#333"/><rect x="28" y="18" width="52" height="36" fill="#57a83e"/><path d="M86 12 L102 22 L102 66 L86 60 Z" fill="#999"/></svg>`;
+  const side = (team,isUser,cls)=>{
+    const ctrl = isUser ? previaCfg.control : 'ordenador';
+    const who = isUser
+      ? `<div class="jg-who"><div class="t">${esc(s.playerName||'Jugador 1')}</div><div class="v">JUGADOR <span class="rojo">1</span></div></div>`
+      : `<div class="jg-who"><div class="t">ORDENADOR</div><div class="v"></div></div>`;
+    const ctrlBox = `<div class="jg-ctrl"><div class="t">${ctrl==='joystick'?'JOYSTICK':'ORDENADOR'}</div>
+      <div class="art">${ctrl==='joystick'?joySVG:chipSVG}</div>
+      ${isUser?'<button id="jgControl">Cambiar control</button>':''}</div>`;
+    const emp = isUser ? `<div class="jg-empwrap"><button class="jg-emp" id="jgEmp">⚽ Emparejamientos</button></div>` : '';
+    return `<div class="jg-side ${cls}">
+      <div class="jg-crest">${crestSVG(team,64)}</div>
+      <div class="jg-name">${esc(team.city)}</div>
+      <div class="jg-mid">${cls==='l'?who+ctrlBox:ctrlBox+who}</div>${emp}</div>`;
+  };
+  const opt=(key,val,label)=>`<button data-prev="${key}:${val}" class="${String(previaCfg[key])===String(val)?'sel':''}">${label}</button>`;
+  const tog=(key,label,icon)=>`<div class="jg-box"><div class="t">${label}</div>
+    <div class="jg-toggle"><div class="ic">${icon}</div>
+    <button data-prev="${key}:${!previaCfg[key]}" class="${previaCfg[key]?'on':''}">${previaCfg[key]?'ON':'OFF'}</button></div></div>`;
+  $app.innerHTML = `<div class="mgr-screen">
+    <div class="t3-head"><div class="t3-mode">⚽ ${modeLabel(mode).replace('Liga ','Liga<br>')}</div>
+      <div class="t3-vs"><div>${esc(H.city)}</div><div>${esc(A.city)}</div></div>
+      <div class="t3-jor"><b>JORNADA</b><span>${Math.min(c.round,38)}</span></div></div>
+    <div class="jg-top">${side(H,userHome,'l')}${side(A,!userHome,'r')}</div>
+    <div class="jg-bot">
+      <div class="jg-col">
+        <div class="jg-box"><div class="t">TIPO DE PARTIDO</div>
+          <div class="jg-opts c3">${opt('tipo','interactivo','INTERACTIVO')}${opt('tipo','visionado','VISIONADO')}${opt('tipo','resultado','RESULTADO')}</div>
+          <div class="jg-arts">
+            <div class="jg-art ${previaCfg.tipo==='interactivo'?'sel':''}">${pitchArt(false)}</div>
+            <div class="jg-art ${previaCfg.tipo==='visionado'?'sel':''}">${tvArt}</div>
+            <div class="jg-art ${previaCfg.tipo==='resultado'?'sel':''}">${boardArt}</div>
+          </div></div>
+        <div class="jg-box"><div class="t">DURACION DEL PARTIDO</div>
+          <div class="jg-dur"><div class="clock">⏱️</div>
+          <div class="jg-opts c4 dur">${[4,8,12,20].map(d=>`<button data-prev="dur:${d}" class="${previaCfg.dur===d?'sel':''}">${d}<small>min.</small></button>`).join('')}</div></div></div>
       </div>
-      <p><b>${esc(H.stad)}</b> · Jornada ${Math.min(c.round,38)}</p>
-    </div>` : '';
-  $app.innerHTML = `${topbar(modeLabel(mode),s,c)}
-    <div class="titlebar dark">PREVIA DEL PARTIDO</div>
-    ${onces}
-    <div class="panel"><h3>⚙️ Tipo de partido</h3>
-      <div class="kv"><b>Controles</b><span><span class="chips" style="margin:0">
-        ${opt('control','joystick','🕹️ Joystick')}${opt('control','ordenador','⌨️ Ordenador')}</span></span></div>
-      <div class="kv"><b>Partido</b><span><span class="chips" style="margin:0">
-        ${opt('tipo','interactivo','Interactivo')}${opt('tipo','visionado','Visionado')}${opt('tipo','resultado','Resultado')}</span></span></div>
-      <div class="kv"><b>Duración</b><span><span class="chips" style="margin:0">
-        ${[4,8,12,20].map(d=>opt('dur',d,d+' min')).join('')}</span></span></div>
-      <div class="kv"><b>Efectos</b><span><span class="chips" style="margin:0">
-        ${opt('efectos','true','ON')}${opt('efectos','false','OFF')}</span></span></div>
-      <div class="kv"><b>Ambiente</b><span><span class="chips" style="margin:0">
-        ${opt('ambiente','true','ON')}${opt('ambiente','false','OFF')}</span></span></div>
-      <div class="kv"><b>Previo</b><span><span class="chips" style="margin:0">
-        ${opt('previo','true','ON')}${opt('previo','false','OFF')}</span></span></div>
-      <div class="kv"><b>Tamaño del campo</b><span><span class="chips" style="margin:0">
-        ${opt('campo','normal','Normal')}${opt('campo','zoom','Zoom')}</span></span></div>
-      <p class="note">Interactivo: juegas tú. Visionado: ves el partido. Resultado: directo al final.
-      Con ordenador: flechas/WASD + Z pase, X tiro, Shift corre.</p>
-      <button class="btn primary big block" id="prevPlay">⚽ Jugar</button>
+      <div class="jg-col">
+        ${tog('efectos','EFECTOS','✨')}
+        ${tog('ambiente','AMBIENTE','👥')}
+        ${tog('previo','PREVIO','⚽')}
+      </div>
+      <div class="jg-col">
+        <div class="jg-box"><div class="t">TAMAÑO DEL CAMPO</div>
+          <div class="jg-opts c2">${opt('campo','normal','NORMAL')}${opt('campo','zoom','ZOOM x2')}</div>
+          <div class="jg-arts c2">
+            <div class="jg-art ${previaCfg.campo==='normal'?'sel':''}">${pitchArt(false)}</div>
+            <div class="jg-art ${previaCfg.campo==='zoom'?'sel':''}">${pitchArt(true)}</div>
+          </div></div>
+        <button class="jg-play" id="prevPlay">⚽ <span class="rojo">J</span>ugar</button>
+      </div>
     </div>
-    <div class="backrow"><button class="btn" id="prevBack">↩ Volver</button></div>`;
+    <button class="jg-back" id="prevBack">↩ Volver</button>
+  </div>`;
   document.querySelectorAll('[data-prev]').forEach(b=>b.addEventListener('click', ()=>{
     const [key,val] = b.getAttribute('data-prev').split(':');
     previaCfg[key] = val==='true'?true : val==='false'?false : isNaN(+val)?val:+val;
     renderPrevia(mode);
   }));
+  const ctl=document.getElementById('jgControl');
+  if (ctl) ctl.addEventListener('click', ()=>{
+    previaCfg.control = previaCfg.control==='joystick' ? 'ordenador' : 'joystick';
+    renderPrevia(mode);
+  });
+  document.getElementById('jgEmp').addEventListener('click', ()=>{
+    const rows = FIXTURES[Math.min(c.round,38)-1].map(m=>{
+      const mh=teamById(s,m.h), ma=teamById(s,m.a);
+      const me=m.h===c.teamId||m.a===c.teamId;
+      return `<div style="display:grid;grid-template-columns:1fr auto 1fr;gap:.6rem;padding:.28rem .4rem;${me?'background:#1236c9;color:#ffe600;font-weight:900':''}">
+        <span style="text-align:right">${esc(mh.city)}</span><b>-</b><span>${esc(ma.city)}</span></div>`;
+    }).join('');
+    openModal(`<div class="mt">Emparejamientos · Jornada ${Math.min(c.round,38)}</div>
+      <div class="mb">${rows}
+      <div class="backrow" style="margin:.6rem 0 0"><button class="btn primary" id="jgEmpOk">Ok</button></div></div>`);
+    document.getElementById('jgEmpOk').addEventListener('click', closeModal);
+  });
   document.getElementById('prevBack').addEventListener('click', ()=>renderHub(mode));
   document.getElementById('prevPlay').addEventListener('click', ()=>{
     arcadeCfg.mins = previaCfg.dur;
     arcadeCfg.sound = previaCfg.efectos || previaCfg.ambiente;
-    if (previaCfg.tipo==='resultado'){
-      const userHome = f.h===c.teamId;
-      const mod = tacticsMod(c) + (c.mode==='manager' ? (c.primaWin/1000000-14)*0.02 : 0);
-      const m = simMatch(H, A, userHome?userXI(s,c):cpuXI(H), userHome?cpuXI(A):userXI(s,c),
-        userHome?mod:0, userHome?0:mod);
-      const out = finishRound(s,c,m);
-      showFinal(s,c,m,out.econ,()=>renderHub(mode));
-    } else {
+    const goArcade = ()=>{
       startArcade.confirmed = true;
       startArcade(s, c, previaCfg.tipo==='visionado' ? 'watch' : 'arcade');
       const cv = document.getElementById('arcadeCanvas');
@@ -4418,7 +4498,29 @@ function renderPrevia(mode){
         const joy = document.getElementById('joyBase');
         if (joy) joy.style.opacity='0.25';
       }
-    }
+    };
+    const goResult = ()=>{
+      const mod = tacticsMod(c) + (c.mode==='manager' ? (c.primaWin/1000000-14)*0.02 : 0);
+      const m = simMatch(H, A, userHome?userXI(s,c):cpuXI(H), userHome?cpuXI(A):userXI(s,c),
+        userHome?mod:0, userHome?0:mod);
+      const out = finishRound(s,c,m);
+      showFinal(s,c,m,out.econ,()=>renderHub(mode));
+    };
+    if (previaCfg.previo){
+      const xi = (team,isUser)=>`<div>${crestSVG(team,54)}
+        <div style="background:#3a2415;color:#fff;padding:.3rem;font-weight:800">${esc(team.coach)}</div>
+        <ol style="text-align:left;margin:.5rem 0;padding-left:1.4rem">
+        ${(isUser?userXI(s,c):cpuXI(team)).map(p=>`<li>${esc(p.name)}</li>`).join('')}</ol></div>`;
+      openModal(`<div class="mt">PREVIO · ${esc(H.city)} - ${esc(A.city)}</div><div class="mb">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem">${xi(H,userHome)}${xi(A,!userHome)}</div>
+        <p style="text-align:center"><b>${esc(H.stad)}</b> · Jornada ${Math.min(c.round,38)}</p>
+        <div class="backrow" style="margin:.4rem 0 0"><button class="btn primary big" id="jgPrevioGo">⚽ Jugar</button></div></div>`);
+      document.getElementById('jgPrevioGo').addEventListener('click', ()=>{
+        closeModal();
+        if (previaCfg.tipo==='resultado') goResult(); else goArcade();
+      });
+    } else if (previaCfg.tipo==='resultado') goResult();
+    else goArcade();
   });
   window.scrollTo(0,0);
 }
