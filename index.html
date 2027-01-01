@@ -366,6 +366,58 @@
     border:2px outset #fff;font-weight:900;font-style:italic;font-size:2.6cqh;padding:.9cqh;
     cursor:pointer;font-family:inherit}
   .fp-next .rojo{color:#d00}
+
+  /* Emparejamientos captura Rafa 2027-01-01, horizontal */
+  .em-main{flex:1;min-height:0;display:grid;grid-template-columns:47% 53%;gap:1.2cqw;padding:1.2cqh 2cqw 1cqh}
+  .em-left{display:flex;flex-direction:column;min-height:0;gap:1cqh}
+  .em-teambox{flex:none;display:grid;grid-template-columns:1fr 11cqh;margin-left:4cqw;border:2px solid #666;background:#fff}
+  .em-teambox .pos{background:#000;color:#fff;text-align:center;font-weight:900;font-size:2.6cqh;line-height:1.15}
+  .em-teambox .city{text-align:center;font-weight:900;font-size:3.4cqh;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .em-teambox .media{background:#14507e;color:#9fd8ff;font-weight:900;font-size:2.3cqh;display:flex;align-items:center;gap:.7cqw;padding:.35cqh .7cqw}
+  .em-teambox .media b{color:#fff}.em-teambox .bar{flex:1;height:1.5cqh;background:#333}.em-teambox .bar i{display:block;height:100%;background:#ff8c00}
+  .em-teambox .crest{background:#fff;display:grid;place-items:center;border-left:2px solid #999}
+  .em-teambox .crest svg{width:9cqh;height:10.5cqh}
+  .em-table{flex:none;border:2px solid #333;background:#888}
+  .em-row{display:grid;grid-template-columns:6% 38% 6% 42% 8%;font-weight:800;font-size:2.35cqh;line-height:1.28;cursor:pointer}
+  .em-row>span{padding:.22cqh .5cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:1px solid #777}
+  .em-row.head{cursor:default;text-align:center;font-size:2.2cqh}
+  .em-row.head .n{background:#087a24;color:#fff}.em-row.head .own{background:#7ac70c}.em-row.head .riv{background:#7aa7c9;color:#123}
+  .em-row .n{background:#087a24;color:#fff;text-align:center}
+  .em-row .own{background:#b9cfe2}.em-row .mid{background:#555}.em-row .riv{background:#777;color:#eee}
+  .em-row .rn{background:#5d8fb8;color:#fff;text-align:center}
+  .em-row.sel .own{background:#ffe600}.em-row.assigned .riv{background:#d7e4fb;color:#111}
+  .em-bottom{flex:1;min-height:0;display:grid;grid-template-columns:17% 12% 1fr;gap:.8cqw;align-items:start}
+  .em-del{background:linear-gradient(#f4f4f4,#b8b8b8);border:2px outset #fff;font-weight:900;font-style:italic;font-size:2.4cqh;padding:.8cqh .2cqw;cursor:pointer;font-family:inherit}
+  .em-del .rojo{color:#d00}
+  .em-rcrest{background:#fff;border:2px solid #999;display:grid;place-items:center;padding:.3cqh}
+  .em-rcrest svg{width:8.5cqh;height:10cqh}
+  .em-rivalbox{border:2px solid #333;background:#b9cfe2}
+  .em-rivalbox .rh{background:#14507e;color:#fff;text-align:center;font-weight:900;font-size:3cqh;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .em-rgrid{display:grid;grid-template-columns:1fr 1fr}
+  .em-rgrid button{border:0;border-top:1px solid #7a93ad;border-right:1px solid #7a93ad;background:#b9cfe2;text-align:left;
+    font-weight:800;font-size:2.3cqh;line-height:1.3;padding:.28cqh .6cqw;cursor:pointer;font-family:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .em-rgrid button.marked{background:#ffe600}.em-rgrid button.sel{background:#fff;outline:2px solid #d00;outline-offset:-2px}
+  .em-right{display:flex;flex-direction:column;min-height:0}
+  .em-title{flex:none;background:#000;color:#fff;text-align:center;font-weight:900;letter-spacing:.08em;font-size:3.8cqh;padding:.7cqh}
+  .em-grey{flex:none;height:3.2cqh;background:#8a8a8a}
+  .em-line-lab{flex:none;background:#14507e;color:#cfe0ff;text-align:center;font-weight:700;font-size:2.2cqh;padding:.45cqh}
+  .em-pitch{flex:1;min-height:0;position:relative;overflow:hidden;border:2px solid #d8e6a0;touch-action:none;
+    background:repeating-conic-gradient(#3f9e2c 0 25%,#359126 0 50%) 0 0/11cqh 11cqh}
+  .em-pitch:before{content:"";position:absolute;inset:5px;border:2px solid #ffffffcc;pointer-events:none}
+  .em-pitch:after{content:"";position:absolute;left:50%;top:5px;bottom:5px;border-left:2px solid #ffffffcc;pointer-events:none}
+  .em-circle{position:absolute;left:50%;top:50%;width:24cqh;height:24cqh;border:2px solid #ffffffcc;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+  .em-box{position:absolute;top:24%;height:52%;width:15%;border:2px solid #ffffffcc;pointer-events:none}
+  .em-box.l{left:5px;border-left:0}.em-box.r{right:5px;border-right:0}
+  .em-vline{position:absolute;top:0;bottom:0;width:4cqh;margin-left:-2cqh;cursor:ew-resize;z-index:3;touch-action:none}
+  .em-vline:before{content:"";position:absolute;left:50%;top:4.5cqh;bottom:4.5cqh;width:3px;margin-left:-1.5px;background:#d7e4fb;box-shadow:0 0 0 1px #567}
+  .em-vline .tag{position:absolute;left:50%;transform:translateX(-50%);background:#b9cfe2;border:2px solid #567;
+    font-weight:900;font-size:2.1cqh;line-height:1.2;padding:.1cqh .45cqw;z-index:2}
+  .em-vline.d .tag{top:0}.em-vline.m .tag{bottom:0}
+  .em-vline .arr{position:absolute;left:50%;transform:translateX(-50%);color:#d7e4fb;font-size:3.4cqh;line-height:1;text-shadow:0 1px 2px #234}
+  .em-vline.d .arr{bottom:1.2cqh}.em-vline.m .arr{top:1.2cqh}
+  .em-back{align-self:flex-end;margin-top:1cqh;width:16cqw;background:linear-gradient(#f4f4f4,#b8b8b8);
+    border:2px outset #fff;font-weight:900;font-style:italic;font-size:2.6cqh;padding:.8cqh;cursor:pointer;font-family:inherit}
+  .em-back .rojo{color:#d00}
 </style>
 <style>
   /* ---------- Arcade (estilo retro pixel-art) ---------- */
@@ -1146,7 +1198,8 @@ function newComp(mode, teamId){
   return { mode, teamId, round:1, results:{}, estado:{}, formation:'4-4-2', lineup:null, bench:null,
     money: 580000000, credit:0, creditWeeks:2, ticket:3000, board:150000, primaWin:14000000, primaDraw:7000000,
     train:{def:33,med:33,del:34}, posMode:'defensa', tacticSaved:null, news:[], caja:[], market:null,
-    finished:false, titleCounted:false, started:Date.now(), pendingOffers:[], listed:{}, weekCompras:0, weekVentas:0 };
+    finished:false, titleCounted:false, started:Date.now(), pendingOffers:[], listed:{}, weekCompras:0, weekVentas:0,
+    marking:{}, markLines:{d:38,m:62} };
 }
 /* Entrenamiento específico (Rafa): barra roja = intensidad total,
    derecha 100%; moverla a la izquierda reduce todos los porcentajes
@@ -1289,21 +1342,44 @@ function autoLineup(s, c){
 }
 
 /* ---------- Simulación ---------- */
-function pickScorer(xi){
-  const w = p => p.pos==='DEL'?10 : p.pos==='MED'?5 : p.pos==='DEF'?1.6 : 0.05;
+function markingAssignments(s,c,ownXI,rivalXI){
+  const ownIds=new Set(ownXI.map(p=>p.id)), rivIds=new Set(rivalXI.map(p=>p.id)), out=[];
+  for (const [mid,rid] of Object.entries(c.marking||{})){
+    if (ownIds.has(mid) && rivIds.has(rid)) out.push({marker:ownXI.find(p=>p.id===mid), rival:rivalXI.find(p=>p.id===rid)});
+  }
+  return out;
+}
+function markingSimOpts(s,c,homeTeam,awayTeam,homeXI,awayXI){
+  if (!c || (homeTeam.id!==c.teamId && awayTeam.id!==c.teamId)) return {};
+  const userHome=homeTeam.id===c.teamId;
+  const ownXI=userHome?homeXI:awayXI, rivalXI=userHome?awayXI:homeXI;
+  const pairs=markingAssignments(s,c,ownXI,rivalXI);
+  let cut=0;
+  for (const {marker,rival} of pairs){
+    const danger=rival.pos==='DEL'?1:rival.pos==='MED'?.75:.4;
+    cut += danger*clamp(.045+(marker.level-rival.level)*.0025,.015,.085);
+  }
+  const lines=c.markLines||{d:38,m:62};
+  let factor=clamp(1-Math.min(.34,cut),.66,1);
+  factor*=clamp(1-(lines.d-38)*.002-(lines.m-62)*.001,.92,1.08);
+  const marked=new Set(pairs.map(x=>x.rival.id));
+  return userHome?{awayFactor:factor,markedAway:marked}:{homeFactor:factor,markedHome:marked};
+}
+function pickScorer(xi, marked){
+  const w = p => (p.pos==='DEL'?10 : p.pos==='MED'?5 : p.pos==='DEF'?1.6 : 0.05) * (marked&&marked.has(p.id)?0.42:1);
   let tot = xi.reduce((a,p)=>a+w(p)*p.level,0), r = Math.random()*tot;
   for (const p of xi){ r -= w(p)*p.level; if (r<=0) return p; }
   return xi[xi.length-1];
 }
-function simMatch(homeTeam, awayTeam, homeXI, awayXI, homeMod, awayMod){
+function simMatch(homeTeam, awayTeam, homeXI, awayXI, homeMod, awayMod, opts){ opts=opts||{};
   homeXI = homeXI || cpuXI(homeTeam); awayXI = awayXI || cpuXI(awayTeam);
   const hm = xiMedia(homeXI) + (homeMod||0), am = xiMedia(awayXI) + (awayMod||0);
-  const hg = poisson(clamp(1.45 + (hm-am)*0.09, 0.15, 4.2));
-  const ag = poisson(clamp(1.1 + (am-hm)*0.09, 0.1, 3.8));
+  const hg = poisson(clamp((1.45 + (hm-am)*0.09)*(opts.homeFactor||1), 0.12, 4.2));
+  const ag = poisson(clamp((1.1 + (am-hm)*0.09)*(opts.awayFactor||1), 0.08, 3.8));
   const scorers = [], cards = [];
-  for (let i=0;i<hg;i++){ const p = pickScorer(homeXI);
+  for (let i=0;i<hg;i++){ const p = pickScorer(homeXI, opts.markedHome);
     scorers.push({ pid:p.id, name:p.name, teamId:homeTeam.id, min:1+Math.floor(Math.random()*90) }); }
-  for (let i=0;i<ag;i++){ const p = pickScorer(awayXI);
+  for (let i=0;i<ag;i++){ const p = pickScorer(awayXI, opts.markedAway);
     scorers.push({ pid:p.id, name:p.name, teamId:awayTeam.id, min:1+Math.floor(Math.random()*90) }); }
   const cardSide = (team, xi)=>{
     const n = poisson(1.6);
@@ -1666,7 +1742,7 @@ function renderCover(){
       </div>
     </div>
     <div class="cover-foot">⚽ LIGA TEMPORADA 3&nbsp;&nbsp;<b>SHADOW</b> <i>CODES</i> ESTUDIO&nbsp;&nbsp;LIGA TEMPORADA 3 ⚽</div>
-    <div class="cover-ver">ver. 3.57</div>
+    <div class="cover-ver">ver. 3.58</div>
   </div>`;
   document.getElementById('mHistoria').addEventListener('click', ()=>renderHistoria());
   document.getElementById('mBase').addEventListener('click', ()=>renderBaseDatos());
@@ -4487,6 +4563,100 @@ function playRound(mode){
   }
   renderPrevia(mode);
 }
+
+function renderEmparejamientos(mode){
+  const s=slot(), c=s[mode], f=userFixture(c);
+  const H=teamById(s,f.h), A=teamById(s,f.a), userHome=f.h===c.teamId;
+  const team=userHome?H:A, rival=userHome?A:H;
+  const ownXI=userXI(s,c).slice(0,11), rivalXI=cpuXI(rival).slice(0,11);
+  c.marking=c.marking||{}; c.markLines=c.markLines||{d:38,m:62};
+  // Limpia asignaciones que ya no están en los onces
+  const ownIds=new Set(ownXI.map(p=>p.id)), rivIds=new Set(rivalXI.map(p=>p.id));
+  for (const [mid,rid] of Object.entries(c.marking)) if(!ownIds.has(mid)||!rivIds.has(rid)) delete c.marking[mid];
+  let selMarker=null, selRival=null;
+  const table=computeTable(s,c), pos=(table.find(x=>x.id===team.id)||{}).pos||'—';
+  const media=xiMedia(ownXI);
+  const rivalById=id=>rivalXI.find(p=>p.id===id);
+  const markerOf=rid=>Object.keys(c.marking).find(mid=>c.marking[mid]===rid);
+  const draw=()=>{
+    const rows=ownXI.slice(1).map((p,i)=>{
+      const rid=c.marking[p.id], rp=rid?rivalById(rid):null;
+      const rn=rp?rivalXI.indexOf(rp)+1:'';
+      return `<div class="em-row ${selMarker===p.id?'sel':''} ${rp?'assigned':''}" data-marker="${p.id}">
+        <span class="n">${i+2}</span><span class="own">${esc(p.name)}</span><span class="mid"></span>
+        <span class="riv">${rp?esc(rp.name):''}</span><span class="rn">${rn}</span></div>`;
+    }).join('');
+    const rgrid=rivalXI.slice(1).map(p=>`<button data-rival="${p.id}" class="${markerOf(p.id)?'marked':''} ${selRival===p.id?'sel':''}">${esc(p.name)}</button>`).join('');
+    $app.innerHTML=`<div class="mgr-screen">
+      <div class="t3-head"><div class="t3-mode">⚽ ${modeLabel(mode).replace('Liga ','Liga<br>')}</div>
+        <div class="t3-vs"><div>${esc(H.city)}</div><div>${esc(A.city)}</div></div>
+        <div class="t3-jor"><b>JORNADA</b><span>${Math.min(c.round,38)}</span></div></div>
+      <div class="em-main">
+        <div class="em-left">
+          <div class="em-teambox"><div><div class="pos">${pos}</div><div class="city">${esc(team.city)}</div>
+            <div class="media"><span>MEDIA EQUIPO</span><b>${media}</b><span class="bar"><i style="width:${clamp(media,0,100)}%"></i></span></div></div>
+            <div class="crest">${crestSVG(team,64)}</div></div>
+          <div class="em-table">
+            <div class="em-row head"><span class="n">Nº</span><span class="own">JUGADOR</span><span class="mid"></span><span class="riv">JUGADOR</span><span class="rn">Nº</span></div>
+            ${rows}</div>
+          <div class="em-bottom">
+            <button class="em-del" id="emDel"><span class="rojo">B</span>orrar</button>
+            <div class="em-rcrest">${crestSVG(rival,64)}</div>
+            <div class="em-rivalbox"><div class="rh">${esc(rival.city)}</div><div class="em-rgrid">${rgrid}</div></div>
+          </div>
+        </div>
+        <div class="em-right">
+          <div class="em-title">EMPAREJAMIENTOS</div><div class="em-grey"></div>
+          <div class="em-line-lab">Línea de emparejamientos defensivos</div>
+          <div class="em-pitch" id="emPitch"><div class="em-circle"></div><div class="em-box l"></div><div class="em-box r"></div>
+            <div class="em-vline d" data-line="d" style="left:${c.markLines.d}%"><span class="tag">D</span><span class="arr">▼</span></div>
+            <div class="em-vline m" data-line="m" style="left:${c.markLines.m}%"><span class="arr">▲</span><span class="tag">M</span></div>
+          </div>
+          <div class="em-line-lab">Línea de emparejamientos del mediocampo</div>
+          <button class="em-back" id="emBack">↩ <span class="rojo">V</span>olver</button>
+        </div>
+      </div></div>`;
+    const assign=(mid,rid)=>{
+      for (const k of Object.keys(c.marking)) if(c.marking[k]===rid) delete c.marking[k];
+      c.marking[mid]=rid; selMarker=mid; selRival=null; touch(); draw();
+    };
+    document.querySelectorAll('[data-marker]').forEach(el=>el.addEventListener('click',()=>{
+      const mid=el.getAttribute('data-marker');
+      if (selRival) assign(mid,selRival);
+      else { selMarker=selMarker===mid?null:mid; draw(); }
+    }));
+    document.querySelectorAll('[data-rival]').forEach(el=>el.addEventListener('click',()=>{
+      const rid=el.getAttribute('data-rival');
+      if (selMarker) assign(selMarker,rid);
+      else { selRival=selRival===rid?null:rid; draw(); }
+    }));
+    document.getElementById('emDel').addEventListener('click',()=>{
+      if (selMarker) delete c.marking[selMarker];
+      else if (selRival){ const mid=markerOf(selRival); if(mid) delete c.marking[mid]; }
+      else c.marking={};
+      selMarker=null; selRival=null; touch(); draw();
+    });
+    document.getElementById('emBack').addEventListener('click',()=>renderPrevia(mode));
+    const pitch=document.getElementById('emPitch');
+    document.querySelectorAll('[data-line]').forEach(el=>{
+      const key=el.getAttribute('data-line');
+      const move=e=>{
+        const r=pitch.getBoundingClientRect();
+        const portrait=window.innerHeight>window.innerWidth;
+        let pct=portrait ? (e.clientY-r.top)/r.height*100 : (e.clientX-r.left)/r.width*100;
+        c.markLines[key]=Math.round(clamp(pct, key==='d'?15:35, key==='d'?65:88));
+        el.style.left=c.markLines[key]+'%';
+      };
+      el.addEventListener('pointerdown',e=>{ e.preventDefault(); el.setPointerCapture(e.pointerId); move(e);
+        const mv=ev=>move(ev);
+        el.addEventListener('pointermove',mv);
+        el.addEventListener('pointerup',()=>{ el.removeEventListener('pointermove',mv); touch(); },{once:true});
+      });
+    });
+    window.scrollTo(0,0);
+  };
+  draw();
+}
 function renderPrevia(mode){
   const s = slot(); const c = s[mode];
   const f = userFixture(c);
@@ -4561,18 +4731,7 @@ function renderPrevia(mode){
     previaCfg.control = previaCfg.control==='joystick' ? 'ordenador' : 'joystick';
     renderPrevia(mode);
   });
-  document.getElementById('jgEmp').addEventListener('click', ()=>{
-    const rows = FIXTURES[Math.min(c.round,38)-1].map(m=>{
-      const mh=teamById(s,m.h), ma=teamById(s,m.a);
-      const me=m.h===c.teamId||m.a===c.teamId;
-      return `<div style="display:grid;grid-template-columns:1fr auto 1fr;gap:.6rem;padding:.28rem .4rem;${me?'background:#1236c9;color:#ffe600;font-weight:900':''}">
-        <span style="text-align:right">${esc(mh.city)}</span><b>-</b><span>${esc(ma.city)}</span></div>`;
-    }).join('');
-    openModal(`<div class="mt">Emparejamientos · Jornada ${Math.min(c.round,38)}</div>
-      <div class="mb">${rows}
-      <div class="backrow" style="margin:.6rem 0 0"><button class="btn primary" id="jgEmpOk">Ok</button></div></div>`);
-    document.getElementById('jgEmpOk').addEventListener('click', closeModal);
-  });
+  document.getElementById('jgEmp').addEventListener('click', ()=>renderEmparejamientos(mode));
   document.getElementById('prevBack').addEventListener('click', ()=>renderHub(mode));
   document.getElementById('prevPlay').addEventListener('click', ()=>{
     arcadeCfg.mins = previaCfg.dur;
@@ -4589,8 +4748,9 @@ function renderPrevia(mode){
     };
     const goResult = ()=>{
       const mod = tacticsMod(c) + (c.mode==='manager' ? (c.primaWin/1000000-14)*0.02 : 0);
-      const m = simMatch(H, A, userHome?userXI(s,c):cpuXI(H), userHome?cpuXI(A):userXI(s,c),
-        userHome?mod:0, userHome?0:mod);
+      const hXI=userHome?userXI(s,c):cpuXI(H), aXI=userHome?cpuXI(A):userXI(s,c);
+      const m = simMatch(H, A, hXI, aXI, userHome?mod:0, userHome?0:mod,
+        markingSimOpts(s,c,H,A,hXI,aXI));
       const out = finishRound(s,c,m);
       showFinal(s,c,m,out.econ,()=>renderHub(mode));
     };
@@ -4829,8 +4989,8 @@ function startArcade(s, c, mode){
     </div>
     ${mode==='arcade' ? '<p class="section-note" style="color:#d7e4fb">Joystick para moverte (o flechas/WASD). Con balón: PASE pasa fuerte; TIRO mantenido carga la potencia y al soltar dispara. Sin balón: ENTRADA roba rápido pero puede ser falta, y PRESIÓN manda a tus compañeros a robar sin falta. CORRE mantenido para esprintar. Atacas hacia arriba.</p>' : ''}`;
 
-  const mkPlayers = (team, side) => { // side: 'user' defiende abajo; 'rival' defiende arriba
-    const xi = cpuXI(team);
+  const mkPlayers = (team, side, xiIn) => { // side: 'user' defiende abajo; 'rival' defiende arriba
+    const xi = xiIn || cpuXI(team);
     const byPos = { POR:[], DEF:[], MED:[], DEL:[] };
     xi.forEach(p=>byPos[p.pos].push(p));
     return FORM_442.map((slot,i)=>{
@@ -4841,7 +5001,7 @@ function startArcade(s, c, mode){
         x:hx, y:hy, hx, hy, vx:0, vy:0, face: side==='user'?-Math.PI/2:Math.PI/2, num:i+1, kickCd:0, anim:Math.random()*6 };
     });
   };
-  const userPlayers = mkPlayers(userTeam, 'user');
+  const userPlayers = mkPlayers(userTeam, 'user', userXI(s,c));
   const rivalPlayers = mkPlayers(rivalTeam, 'rival');
   // Si los colores se parecen demasiado, el rival usa su color secundario
   const similar = userTeam.c1.toLowerCase() === rivalTeam.c1.toLowerCase();
@@ -4854,6 +5014,7 @@ function startArcade(s, c, mode){
     bannerSub:'', cam:{x:PW/2,y:PH/2}, power:1, sprint:false, pressureT:0, btnMode:'', mins: mode==='arcade'?arcadeCfg.mins:2.5, round:Math.min(c.round,38),
     rivalMain: similar ? rivalTeam.c2 : rivalTeam.c1, rivalAlt: similar ? rivalTeam.c1 : rivalTeam.c2,
     passTarget:null, shotCharge:null, tackleCd:0, fxText:'', fxT:0, pressers:[],
+    marking:{...(c.marking||{})}, markLines:{...(c.markLines||{d:38,m:62})},
   };
   kickoff('user');
   arcade.banner = '¡A JUGAR!'; arcade.bannerSub = ''; arcade.bannerT = 1.4; arcade.freeze = 1.0;
@@ -5104,7 +5265,8 @@ function doShoot(owner, aimX, charge){
   const goalY = owner.side==='user' ? 0 : PH;
   const post = 3.66;
   const corner = (aimX && Math.abs(aimX)>0.25) ? Math.sign(aimX) : (Math.random()<0.5?-1:1);
-  const spread = Math.max(0.3, 0.7 + charge*1.7 - owner.level/80); // a más carga, menos precisión
+  const markedShot = owner.side==='rival' && Object.values(A.marking||{}).includes(owner.id);
+  const spread = Math.max(0.3, 0.7 + charge*1.7 - owner.level/80) * (markedShot?1.55:1); // marcado al hombre: menos precisión
   const tx = PW/2 + corner*(post-0.5) + (Math.random()*2-1)*spread;
   const d = Math.hypot(tx-owner.x, goalY-owner.y);
   const sp = clamp(16 + charge*21 + owner.level/14, 17, 40); // toque flojo, mantenido fuerte
@@ -5168,9 +5330,10 @@ function stepArcade(dt){
       const goalY = p.side==='user' ? 0 : PH;
       const nearestOpp = A.players.filter(q=>q.side!==p.side).sort((a,b)=>dist(a,p)-dist(b,p))[0];
       tx = PW/2 + (p.x-PW/2)*0.55; ty = goalY;
-      if (nearestOpp && dist(nearestOpp,p) < 6){
+      const isMarked = p.side==='rival' && Object.values(A.marking||{}).includes(p.id);
+      if (nearestOpp && dist(nearestOpp,p) < (isMarked?8:6)){
         tx += (p.x < nearestOpp.x ? -7 : 7);
-        if (dist(nearestOpp,p) < 3.4 && p.kickCd<=0 && Math.random() < dt*1.6){
+        if (dist(nearestOpp,p) < (isMarked?4.6:3.4) && p.kickCd<=0 && Math.random() < dt*(isMarked?2.6:1.6)){
           doPass(p, null); continue;
         }
       }
@@ -5178,9 +5341,19 @@ function stepArcade(dt){
       if (dGoal < 23 && p.kickCd<=0 && Math.random() < dt*(dGoal<13?2.2:0.9)){
         doShoot(p, 0); continue;
       }
-      speed = 5.2 + p.level/26;
+      speed = (5.2 + p.level/26) * (isMarked?0.88:1);
     } else if (A.passTarget === p){
       tx = ball.x + ball.vx*0.25; ty = ball.y + ball.vy*0.25; speed = 7.4;
+    } else if (theirBall && p.side==='user' && A.marking && A.marking[p.id] &&
+               A.players.some(q=>q.id===A.marking[p.id] && q.side==='rival')){
+      const marked = A.players.find(q=>q.id===A.marking[p.id]);
+      // Marcaje al hombre: pegado al rival peligroso, entre él y nuestra portería
+      tx = marked.x; ty = marked.y + 1.6;
+      speed = 7.4 + p.level/28 + Math.max(0,(A.markLines.d-38))*0.02;
+      if (owner===marked && dist(p,owner) < 2.1 && p.kickCd<=0 && Math.random() < dt*2.6){
+        ball.owner = p; ball.lastTouch = p; ball.shotBy = null; A.passTarget = null;
+        owner.kickCd = 0.9; fx('¡MARCADO!');
+      }
     } else if (theirBall){
       const mates = A.players.filter(q=>q.side===p.side && q.pos!=='POR')
         .sort((a,b)=>dist(a,owner)-dist(b,owner));
@@ -5342,7 +5515,9 @@ function endArcade(skip){
   if (skip){
     // Visionado saltado: se simula lo que falta con el marcador actual como base
     const remaining = clamp((90 - A.clock)/90, 0, 1);
-    const extra = simMatch(A.homeTeam, A.awayTeam, cpuXI(A.homeTeam), cpuXI(A.awayTeam));
+    const exH=A.userIsHome?userXI(s,c):cpuXI(A.homeTeam), exA=A.userIsHome?cpuXI(A.awayTeam):userXI(s,c);
+    const extra = simMatch(A.homeTeam, A.awayTeam, exH, exA, 0, 0,
+      markingSimOpts(s,c,A.homeTeam,A.awayTeam,exH,exA));
     const hg0 = A.userIsHome ? A.scoreUser : A.scoreRival;
     const ag0 = A.userIsHome ? A.scoreRival : A.scoreUser;
     const addH = Math.round(extra.hg * remaining), addA = Math.round(extra.ag * remaining);
