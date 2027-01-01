@@ -282,7 +282,7 @@
   .jg-back{position:absolute;left:1cqw;bottom:.6cqh;background:linear-gradient(#f4f4f4,#b8b8b8);border:2px outset #fff;font-weight:900;font-style:italic;font-size:2.1cqh;padding:.55cqh 1cqw;cursor:pointer;font-family:inherit;z-index:3}
 
   /* Previa partido captura Rafa: negro/dorado horizontal */
-  .pv-screen{background:#000!important;color:#fff;padding:1cqh 4cqw 1.4cqh;align-items:stretch}
+  .mgr-screen.pv-screen{background:#000!important;color:#fff!important;padding:1cqh 4cqw 1.4cqh;align-items:stretch}
   .pv-title{text-align:center;font-size:7.2cqh;line-height:1;font-weight:900;font-style:italic;letter-spacing:.04em;color:#f5c542;text-shadow:2px 2px #8a5a00,-1px -1px #fff2b0;flex:none}
   .pv-coaches{display:grid;grid-template-columns:1fr 1fr;gap:16cqw;margin-top:1.6cqh;flex:none}
   .pv-coach{display:flex;align-items:stretch;gap:.6cqw}
@@ -291,14 +291,14 @@
   .pv-coach .cbox{flex:1;border:1px solid #777;display:flex;flex-direction:column;min-width:0}
   .pv-coach .face{flex:1;background:#111;display:grid;place-items:center;min-height:6cqh}
   .pv-coach .face svg{height:6.4cqh;width:6.4cqh}
-  .pv-coach .cname{background:#4a2c1a;text-align:center;font-weight:900;font-size:2.7cqh;padding:.55cqh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .pv-stad{text-align:center;font-weight:900;font-size:2.8cqh;margin:1.1cqh 0 .6cqh;flex:none}
+  .pv-coach .cname{color:#fff;background:#4a2c1a;text-align:center;font-weight:900;font-size:2.7cqh;padding:.55cqh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pv-stad{color:#fff;text-align:center;font-weight:900;font-size:2.8cqh;margin:1.1cqh 0 .6cqh;flex:none}
   .pv-lists{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:16cqw}
   .pv-list{display:flex;flex-direction:column;justify-content:space-between;min-height:0}
-  .pv-row{display:flex;align-items:center;gap:.8cqw;font-weight:900;font-size:2.55cqh;line-height:1;white-space:nowrap;overflow:hidden}
+  .pv-row{color:#fff;display:flex;align-items:center;gap:.8cqw;font-weight:900;font-size:2.55cqh;line-height:1;white-space:nowrap;overflow:hidden}
   .pv-row .n{width:2.2ch;text-align:right;flex:none}
   .pv-row img,.pv-row svg{width:4.6cqh;height:4.6cqh;object-fit:cover;flex:none;background:#222}
-  .pv-row .pn{overflow:hidden;text-overflow:ellipsis}
+  .pv-row .pn{color:#fff;overflow:hidden;text-overflow:ellipsis}
   .pv-actions{flex:none;display:flex;justify-content:center;gap:2cqw;margin-top:1cqh}
   .pv-actions button{background:linear-gradient(#f4f4f4,#b8b8b8);border:2px outset #fff;font-weight:900;font-style:italic;font-size:2.5cqh;padding:.65cqh 2.4cqw;cursor:pointer;font-family:inherit}
   .pv-actions .rojo{color:#d00}
@@ -1600,7 +1600,7 @@ function renderCover(){
       </div>
     </div>
     <div class="cover-foot">⚽ LIGA TEMPORADA 3&nbsp;&nbsp;<b>SHADOW</b> <i>CODES</i> ESTUDIO&nbsp;&nbsp;LIGA TEMPORADA 3 ⚽</div>
-    <div class="cover-ver">ver. 3.54</div>
+    <div class="cover-ver">ver. 3.55</div>
   </div>`;
   document.getElementById('mHistoria').addEventListener('click', ()=>renderHistoria());
   document.getElementById('mBase').addEventListener('click', ()=>renderBaseDatos());
