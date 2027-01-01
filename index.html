@@ -333,83 +333,63 @@
 
 </style>
 <style>
-  /* ---------- Alineación horizontal (prueba aprobada por Rafa) ---------- */
-  .lh-screen{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:radial-gradient(circle at 50% 0,#245b96,#071c36 65%);padding:2px 6px 3px;font-family:Arial,Helvetica,sans-serif;color:#111;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden}
-  @media(orientation:portrait){.lh-screen{top:0;left:100dvw;width:100dvh;height:100dvw;transform:rotate(90deg);transform-origin:top left}}
-  .lh-head{height:42px;flex:none;position:relative;color:#fff;text-align:center}
-  .lh-head h1{margin:2px 0 0;font-size:clamp(16px,2.5vw,25px);letter-spacing:.06em;font-style:italic;text-shadow:2px 2px #000}
-  .lh-date{font-weight:900;font-size:clamp(10px,1.35vw,15px);text-shadow:1px 1px #000}
-  .lh-date b{color:#ff2a2a}
-  .lh-crest{position:absolute;left:2px;top:0;z-index:2;line-height:0}
-  .lh-team{position:absolute;left:34px;top:0;max-width:40%;text-align:left;background:linear-gradient(90deg,#5b0d16,#8d1622 70%,transparent);padding:1px 36px 1px 14px;clip-path:polygon(0 0,100% 0,88% 100%,0 100%);white-space:nowrap;overflow:hidden}
-  .lh-team b{color:#ffb36b;font-size:clamp(10px,1.35vw,15px)}
-  .lh-team span{display:inline;color:#9fd0ff;font-weight:900;font-size:clamp(9px,1.1vw,12px);margin-left:6px}
-  .lh-div{z-index:3;position:absolute;right:0;top:0;text-align:right;background:linear-gradient(90deg,transparent,#c60b1e 25%,#ffc400 60%,#c60b1e);padding:1px 6px 1px 64px;clip-path:polygon(12% 0,100% 0,100% 100%,0 100%);font-weight:900;text-shadow:1px 1px #000;white-space:nowrap}
-  .lh-div small{display:inline;margin-right:6px;color:#123d6e;text-shadow:none;font-size:clamp(9px,1.1vw,12px)}
-  .lh-div span{font-size:clamp(10px,1.35vw,15px)}
-  .lh-main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 22.5%;gap:8px;min-height:0;overflow-y:auto;overflow-x:hidden;align-items:start;scrollbar-width:thin}
-  .lh-sheet{background:#fff;border:2px solid #9db8d2;padding:3px 6px;min-width:0}
-  .lh-table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:clamp(9px,1.28vw,14px);line-height:1.02}
-  .lh-table th{text-align:left;font-style:italic;padding:2px 3px;white-space:nowrap}
-  .lh-table td{padding:1px 3px;border:1px solid #b8c4c9;white-space:nowrap}
-  .lh-table tr[data-lh-player]{cursor:pointer}
-  .lh-table tr.lh-sel td{background:#ffe58a!important;font-weight:900}
-  .lh-num{width:4%;text-align:center;font-weight:900}
-  .lh-name{width:25%;font-weight:700;overflow:hidden;text-overflow:ellipsis}
-  .lh-st{width:5.2%;text-align:center}
-  .lh-rol{width:7%;background:#7da23a!important;color:#fff;text-align:center}
-  .lh-dem{width:7%;font-weight:900;text-align:center}
-  .lh-en{color:#c00;font-weight:900}.lh-me{color:#d33;font-weight:900}
-  .lh-ef{color:#1769c9;font-weight:900}.lh-mo{color:#278a43;font-weight:900}
-  .lh-POR td{background:#fff7bd}.lh-DEF td{background:#dff2d8}
-  .lh-MED td{background:#e2e6ff}.lh-DEL td{background:#ffe0d2}
-  .lh-bench td{filter:saturate(.55)}
-  .lh-out td{filter:saturate(.35) brightness(1.03)}
-  .lh-bad td{background:#f3b8b8!important;filter:none}
-  .lh-mark{color:#b01e1e;font-weight:900;font-size:.85em}
-  .lh-sec td{border:0;text-align:center;font-weight:900;font-style:italic;font-size:1.08em;padding:3px;background:#fff!important;filter:none}
-  .lh-mini{position:relative;width:36px;height:16px;margin:0 auto;background:repeating-linear-gradient(90deg,#6f9f2f 0 6px,#7fae35 6px 12px);border:1px solid #d8e6a0;overflow:hidden}
-  .lh-mini:before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px solid #ffffffcc}
-  .lh-mini i{position:absolute;width:6px;height:6px;border-radius:50%;background:#ffe600;border:1px solid #7a5c00;transform:translate(-50%,-50%)}
-  .lh-aside{display:flex;flex-direction:column;gap:6px;min-height:0;padding-top:0;margin-top:2px;min-width:0}
-  .lh-btn{border:2px outset #9fc2e5;background:linear-gradient(#315f8d,#173f67);color:#fff;font-weight:900;text-align:center;padding:7px 4px;font-size:clamp(11px,1.5vw,17px);cursor:pointer;font-family:inherit;width:100%}
-  .lh-btn.lh-on{background:linear-gradient(#ffe600,#e6b800);color:#222;border-color:#fff3b0;border-style:inset}
-  .lh-media{color:#bcd2ee;font-weight:900}
-  .lh-media .lh-bar{background:#0b2c50;padding:2px 8px;display:flex;justify-content:space-between;gap:6px;font-size:clamp(10px,1.35vw,15px)}
-  .lh-stars{color:#ffd83d;letter-spacing:2px}
-  .lh-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#000;padding:3px}
-  .lh-grid div{background:#0000a8;color:#a9c8ff;text-align:center;font-weight:900;padding:7px 2px;font-size:clamp(10px,1.35vw,16px)}
-  .lh-pitch{position:relative;flex:none;height:148px;min-height:100px;background:repeating-linear-gradient(90deg,#6f9f2f 0 10%,#7fae35 10% 20%);border:2px solid #d8e6a0;overflow:hidden}
-  .lh-pitch:before{content:"";position:absolute;inset:7px;border:2px solid #ffffffcc}
-  .lh-pitch:after{content:"";position:absolute;left:50%;top:7px;bottom:7px;border-left:2px solid #ffffffcc}
-  .lh-circle{position:absolute;left:50%;top:50%;width:22%;aspect-ratio:1;border:2px solid #ffffffcc;border-radius:50%;transform:translate(-50%,-50%)}
-  .lh-box{position:absolute;top:50%;width:12%;height:44%;border:2px solid #ffffffcc;transform:translateY(-50%)}
-  .lh-box.lh-l{left:7px;border-left:0}.lh-box.lh-r{right:7px;border-right:0}
-  .lh-dot{position:absolute;width:11px;height:11px;border-radius:50%;background:#39e75f;border:1px solid #176b2c;transform:translate(-50%,-50%);z-index:2}
-  .lh-dot.lh-att{border-radius:0;clip-path:polygon(0 0,100% 50%,0 100%)}
-  .lh-dot.lh-baddot{background:#ff2222;border-color:#7a0000}
-  .lh-oval{background:radial-gradient(ellipse at 50% 35%,#444,#000 70%);color:#6fc3ff;border:2px outset #888;border-radius:999px;text-align:center;font-weight:900;padding:8px 4px;font-size:clamp(11px,1.45vw,17px);cursor:pointer;font-family:inherit;width:100%}
-  .lh-oval.lh-last{color:#fff}
-  .lh-oval:active,.lh-btn:active{border-style:inset}
-
-  .lh-table:not(.lh-cal) th:nth-child(1),.lh-table:not(.lh-cal) td:nth-child(1){width:5%}
-  .lh-table:not(.lh-cal) th:nth-child(2),.lh-table:not(.lh-cal) td:nth-child(2){width:30%}
-  .lh-table:not(.lh-cal) th:nth-child(n+3):nth-child(-n+10),.lh-table:not(.lh-cal) td:nth-child(n+3):nth-child(-n+10){width:5.6%}
-  .lh-table:not(.lh-cal) th:nth-child(11),.lh-table:not(.lh-cal) td:nth-child(11){width:32px;padding:1px}
-  .lh-table:not(.lh-cal) th:nth-child(12),.lh-table:not(.lh-cal) td:nth-child(12){width:7.2%}
-  .lh-dot.lh-dot-sel{background:#fff;width:15px;height:15px;border:2px solid #000;z-index:3}
-
-  /* Corrección Rafa 2026-12-31: ROL ajustado al minicampo, panel derecho visible */
-  .lh-table:not(.lh-cal) th:nth-child(1),.lh-table:not(.lh-cal) td:nth-child(1){width:4.5%!important}
-  .lh-table:not(.lh-cal) th:nth-child(2),.lh-table:not(.lh-cal) td:nth-child(2){width:34%!important}
-  .lh-table:not(.lh-cal) th:nth-child(n+3):nth-child(-n+10),.lh-table:not(.lh-cal) td:nth-child(n+3):nth-child(-n+10){width:5.5%!important}
-  .lh-table:not(.lh-cal) th:nth-child(11),.lh-table:not(.lh-cal) td:nth-child(11){width:32px!important;padding:1px!important}
-  .lh-table:not(.lh-cal) th:nth-child(12),.lh-table:not(.lh-cal) td:nth-child(12){width:7%!important}
-  .lh-rol{background:transparent!important;text-align:center}
-  .lh-main{align-items:start!important}
-  .lh-aside{position:static!important;height:auto!important;gap:6px!important;margin-top:2px}
-  .lh-pitch{flex:none!important;height:148px!important;min-height:100px!important}
-  .lh-aside button{padding:4px 2px!important;font-size:clamp(10px,1.3vw,15px)!important}
+  /* ---------- Alineación temporada 3 (captura Rafa 2027-01-01) ----------
+     La pantalla estilo PC Fútbol 7 (Parámetros/Calificación, ROL minicampo)
+     queda guardada para la temporada 7: ver NOTAS-TEMPORADA-7 en SCE-Futbol. */
+  .t3-screen{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:#a8a8a8;padding:4px 6px;font-family:Arial,Helvetica,sans-serif;color:#111;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden}
+  @media(orientation:portrait){.t3-screen{top:0;left:100dvw;width:100dvh;height:100dvw;transform:rotate(90deg);transform-origin:top left}}
+  .t3-head{flex:none;display:flex;align-items:stretch;gap:8px;background:linear-gradient(#b7d92e,#7fae00);border:2px outset #d8f07a;padding:3px 6px}
+  .t3-mode{font-weight:900;font-style:italic;color:#123d00;font-size:clamp(11px,1.5vw,17px);line-height:1.05;align-self:center;white-space:nowrap}
+  .t3-vs{flex:1;display:flex;gap:8px}
+  .t3-vs div{flex:1;background:linear-gradient(#a9c92a,#86b400);border:1px inset #d8f07a;text-align:center;font-weight:900;color:#fff;text-shadow:1px 1px #3a5a00;font-size:clamp(11px,1.6vw,18px);padding:4px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .t3-jor{display:flex;align-items:stretch;gap:4px}
+  .t3-jor b{background:#0b3d12;color:#fff;font-style:italic;letter-spacing:.08em;padding:4px 10px;font-size:clamp(12px,1.8vw,20px);border:2px inset #d8f07a}
+  .t3-jor span{background:#0b2c50;color:#ffe600;font-weight:900;padding:4px 10px;font-size:clamp(12px,1.8vw,20px);border:2px inset #d8f07a}
+  .t3-main{flex:1;display:grid;grid-template-columns:minmax(0,47%) minmax(0,1fr);gap:10px;min-height:0;padding-top:6px}
+  .t3-left{overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;border:2px inset #888;background:#a8a8a8;min-height:0}
+  .t3-table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:clamp(9px,1.3vw,15px);line-height:1.15}
+  .t3-table th{background:#0b7a1e;color:#fff;font-style:italic;padding:2px 3px;white-space:nowrap;border:1px solid #555}
+  .t3-table td{padding:2px 3px;border:1px solid #555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .t3-table tr[data-t3-player]{cursor:pointer}
+  .t3-num{width:7%;background:#0b7a1e;color:#fff;font-weight:900;text-align:center}
+  .t3-name{width:37%;font-weight:700;background:#b9cfe8}
+  .t3-POR .t3-name{background:#e8eef4}.t3-DEF .t3-name{background:#c3d6ee}
+  .t3-MED .t3-name{background:#a9c2e2}.t3-DEL .t3-name{background:#8fb0da}
+  .t3-st{width:7.5%;background:#0b4a7a;color:#cfe6ff;text-align:center;font-weight:700}
+  .t3-dem{width:11%;background:#d8dee6;font-weight:900;text-align:center}
+  .t3-sec td{background:#0b4a7a;color:#fff;text-align:center;font-weight:900;font-style:italic;padding:3px;border:1px solid #555}
+  .t3-bad .t3-name{background:#e8a9a9}
+  tr.t3-sel td{outline:2px solid #ffe600;outline-offset:-2px}
+  tr.t3-sel .t3-name{background:#ffe58a}
+  .t3-ext{color:#d00;font-weight:900}
+  .t3-mark{font-size:.85em}
+  .t3-legend{font-size:clamp(9px,1.2vw,13px);padding:3px 2px;font-weight:700}
+  .t3-right{display:flex;flex-direction:column;gap:6px;min-height:0;min-width:0}
+  .t3-title{background:#000;color:#fff;text-align:center;font-weight:900;font-style:italic;letter-spacing:.12em;font-size:clamp(14px,2.2vw,26px);padding:4px}
+  .t3-media{display:flex;align-items:center;gap:8px;background:#222;border:2px inset #888;padding:3px 8px;color:#9fd0ff;font-weight:900;font-size:clamp(10px,1.4vw,16px)}
+  .t3-media .t3-mbar{flex:1;height:10px;background:#444;border:1px solid #888}
+  .t3-media .t3-mbar i{display:block;height:100%;background:#e8e8e8}
+  .t3-pitch{position:relative;flex:none;height:min(42dvh,300px);min-height:130px;border:2px solid #d8e6a0;overflow:hidden;
+    background:repeating-conic-gradient(#2e8b2e 0% 25%,#37a337 0% 50%) 0 0/56px 56px}
+  .t3-pitch:before{content:"";position:absolute;inset:6px;border:2px solid #ffffffcc}
+  .t3-pitch:after{content:"";position:absolute;left:50%;top:6px;bottom:6px;border-left:2px solid #ffffffcc}
+  .t3-circle{position:absolute;left:50%;top:50%;width:20%;aspect-ratio:1;border:2px solid #ffffffcc;border-radius:50%;transform:translate(-50%,-50%)}
+  .t3-box{position:absolute;top:50%;width:11%;height:46%;border:2px solid #ffffffcc;transform:translateY(-50%)}
+  .t3-box.l{left:6px;border-left:0}.t3-box.r{right:6px;border-right:0}
+  .t3-zone{position:absolute;background:rgba(255,230,0,.45);z-index:1}
+  .t3-dorsal{position:absolute;z-index:3;transform:translate(-50%,-50%);background:#ff8c00;color:#000;font-weight:900;border:2px solid #7a4400;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-size:13px}
+  .t3-dorsal small{position:absolute;top:100%;left:50%;transform:translateX(-50%);background:#000;color:#ffe600;font-size:9px;padding:0 4px;border-radius:3px;white-space:nowrap}
+  .t3-ficha{background:#0b2c50;border:2px inset #888;color:#cfe6ff}
+  .t3-ficha h4{margin:0;text-align:center;color:#fff;font-size:clamp(11px,1.5vw,17px);padding:3px}
+  .t3-frow{display:grid;grid-template-columns:34% 12% 1fr;align-items:center;gap:6px;padding:2px 8px;border-top:1px solid #1c4a7a;font-size:clamp(9px,1.25vw,14px);font-weight:700}
+  .t3-frow b{color:#fff;text-align:center}
+  .t3-bar{height:9px;background:#7fae00;border:1px solid #000}
+  .t3-bar i{display:block;height:100%;background:#e30613}
+  .t3-bar.media i{background:#ffe600}
+  .t3-foot{margin-top:auto;display:flex;justify-content:flex-end;gap:8px}
+  .t3-btn{background:linear-gradient(#f4f4f4,#b8b8b8);border:2px outset #fff;font-weight:900;font-style:italic;padding:6px 16px;font-size:clamp(11px,1.5vw,17px);cursor:pointer;font-family:inherit}
+  .t3-btn:active{border-style:inset}
+  .t3-btn .rojo{color:#d00}
 </style>
 </head>
 <body>
@@ -2665,21 +2645,9 @@ function swapPlayer(s, c, pid){
   selPlayer = null;
   touch();
 }
-/* Alineación horizontal aprobada por Rafa (prueba-alineacion-horizontal):
-   pantalla fija a pantalla completa, rotada 90º en portrait porque el
-   anfitrión puede mantener vertical. La lengüeta Vista 1/2 sale de esta
-   pantalla (Parámetros/Calificación la sustituye); playerView sigue vivo
-   porque plantilla, rival y mercado lo usan. */
-let alineacionMode = 'parametros';
-function lhMoral(p, c){
-  let h = 0; const id = String(p.id);
-  for (let i=0;i<id.length;i++) h = (h*31 + id.charCodeAt(i)) >>> 0;
-  let mo = 85 + (h % 15);
-  const e = estadoOf(c, p.id);
-  if (e.inj>0 || e.sus>0) mo -= 12;
-  return Math.max(50, mo);
-}
-function lhStars(level){ return '★'.repeat(clamp(Math.round((level-40)/10), 1, 5)); }
+/* Alineación temporada 3 (captura Rafa 2027-01-01), siempre horizontal.
+   La pantalla estilo PC Fútbol 7 queda guardada para la temporada 7. */
+let t3Focus = null; /* jugador enfocado: dorsal y demarcación en el campo */
 function renderAlineacion(mode){
   const s = slot(); const c = s[mode]; ensureLineup(s,c);
   const team = teamById(s,c.teamId);
@@ -2688,163 +2656,112 @@ function renderAlineacion(mode){
   const bench = benchIds.map(id=>playerById(s,id)).filter(Boolean).map(x=>x.player);
   const rest = team.players.filter(p=>!c.lineup.includes(p.id) && !benchIds.includes(p.id))
     .sort((a,b)=>POS_ORDER[a.pos]-POS_ORDER[b.pos]||b.level-a.level);
+  const all = [...xi, ...bench, ...rest];
+  const dorsal = {}; all.forEach((p,i)=>{ dorsal[p.id] = i+1; });
   const f = c.finished ? null : userFixture(c);
   const rival = f ? teamById(s, f.h===c.teamId?f.a:f.h) : null;
   const jornada = Math.min(c.round, 38);
   const media = xiMedia(xi);
-  const cal = alineacionMode==='calificacion';
-  const cols = cal ? 6 : 12;
-  /* índice dentro de su línea (para el punto amarillo del mini campo ROL) */
-  const lineTotal = {}, lineSeen = {}, lineIdx = {};
-  team.players.forEach(p=>{ lineTotal[p.pos] = (lineTotal[p.pos]||0)+1; });
-  [...xi, ...bench, ...rest].forEach(p=>{
-    lineIdx[p.id] = lineSeen[p.pos]||0; lineSeen[p.pos] = lineIdx[p.id]+1;
-  });
-  const rolX = { POR:12, DEF:32, MED:55, DEL:82 };
-  const rowHTML = (p, num, cls)=>{
+  const focusId = (t3Focus && all.some(p=>p.id===t3Focus)) ? t3Focus
+    : (selPlayer && all.some(p=>p.id===selPlayer)) ? selPlayer : xi[0].id;
+  const focus = all.find(p=>p.id===focusId);
+  const rowHTML = (p)=>{
     const e = estadoOf(c,p.id);
     const bad = e.inj>0 || e.sus>0;
-    const mark = e.inj>0 ? ` <span class="lh-mark">🩹${e.inj}</span>`
-      : e.sus>0 ? ` <span class="lh-mark">🟥${e.sus}</span>` : '';
-    const name = `${p.ext?'• ':''}${esc(shortPlayerName(p.name))}${mark}`;
-    const trCls = `lh-${p.pos} ${cls}${bad?' lh-bad':''}${selPlayer===p.id?' lh-sel':''}`;
-    if (cal) return `<tr class="${trCls}" data-lh-player="${p.id}">
-      <td class="lh-num">${num}</td><td class="lh-name">${name}</td>
-      <td class="lh-dem">${p.pos}</td><td class="lh-st lh-ef">${p.level}</td>
-      <td class="lh-st lh-mo">${lhMoral(p,c)}%</td>
-      <td class="lh-st" style="color:#d99a00">${lhStars(p.level)}</td></tr>`;
-    const tot = lineTotal[p.pos]||1;
-    const y = tot<=1 ? 50 : Math.round(18 + lineIdx[p.id]*(64/(tot-1)));
-    return `<tr class="${trCls}" data-lh-player="${p.id}">
-      <td class="lh-num">${num}</td><td class="lh-name">${name}</td>
-      <td class="lh-st lh-en">${p.en}</td><td class="lh-st">${p.ve}</td>
-      <td class="lh-st">${p.re}</td><td class="lh-st">${p.ag}</td>
-      <td class="lh-st">${p.ca}</td><td class="lh-st lh-me">${p.level}</td>
-      <td class="lh-st lh-ef">${p.level}</td><td class="lh-st lh-mo">${lhMoral(p,c)}</td>
-      <td class="lh-rol"><svg width="28" height="18" viewBox="0 0 28 18" style="display:block;margin:auto;background:#2f9e44;border:1px solid #fff;outline:1px solid #777"><rect x="1" y="1" width="26" height="16" fill="none" stroke="#fff" stroke-width=".7"/><line x1="14" y1="1" x2="14" y2="17" stroke="#fff" stroke-width=".7"/><circle cx="14" cy="9" r="3" fill="none" stroke="#fff" stroke-width=".7"/><rect x="1" y="5" width="4" height="8" fill="none" stroke="#fff" stroke-width=".7"/><rect x="23" y="5" width="4" height="8" fill="none" stroke="#fff" stroke-width=".7"/><circle cx="${(rolX[p.pos]*28/100).toFixed(1)}" cy="${(y*18/100).toFixed(1)}" r="2" fill="#ff2d2d" stroke="#333" stroke-width=".5"/></svg></td>
-      <td class="lh-dem">${p.pos}</td></tr>`;
+    const mark = e.inj>0 ? ` <span class="t3-mark">🩹${e.inj}</span>`
+      : e.sus>0 ? ` <span class="t3-mark">🟥</span>` : '';
+    return `<tr class="t3-${p.pos}${bad?' t3-bad':''}${focusId===p.id?' t3-sel':''}" data-t3-player="${p.id}">
+      <td class="t3-num">${dorsal[p.id]}</td>
+      <td class="t3-name">${p.ext?'<span class="t3-ext">•</span>':''}${esc(shortPlayerName(p.name))}${mark}</td>
+      <td class="t3-st">${p.ve}</td><td class="t3-st">${p.re}</td>
+      <td class="t3-st">${p.ag}</td><td class="t3-st">${p.ca}</td>
+      <td class="t3-st">${p.en}</td><td class="t3-st">${p.level}</td>
+      <td class="t3-dem">${p.pos}</td></tr>`;
   };
-  const headRow = cal
-    ? '<tr><th>Nº</th><th>JUGADOR</th><th>DEM</th><th>MEDIA</th><th>MORAL</th><th>CALIFICACIÓN</th></tr>'
-    : `<tr><th>Nº</th><th>JUGADOR</th><th style="color:#c00">EN</th><th>VE</th><th>RE</th><th>AG</th><th>CA</th><th style="color:#e67e22">ME</th><th style="color:#1769c9">EF</th><th style="color:#278a43">MO</th><th>ROL</th><th>DEM</th></tr>`;
-  /* mini campo horizontal: grupos POR/DEF/MED/DEL como pitchHTML, transpuesto */
-  const need = FORMATIONS[c.formation] || FORMATIONS['4-4-2'];
-  const ordered = xi.slice().sort((a,b)=>POS_ORDER[a.pos]-POS_ORDER[b.pos]);
-  const groups = [ordered.slice(0,1), ordered.slice(1,1+need.DEF),
-    ordered.slice(1+need.DEF,1+need.DEF+need.MED), ordered.slice(1+need.DEF+need.MED)];
-  const lineX = [8,24,46,72];
-  let dots = '';
-  groups.forEach((g,gi)=>{ g.forEach((p,i)=>{
-    const e = estadoOf(c,p.id);
-    dots += `<div class="lh-dot${p.pos==='DEL'?' lh-att':''}${selPlayer===p.id?' lh-dot-sel':(e.inj>0||e.sus>0)?' lh-baddot':''}"
-      title="${esc(p.name)}" style="left:${lineX[gi]}%;top:${g.length<=1?50:Math.round(18+i*(64/(g.length-1)))}%"></div>`;
-  }); });
-  const prevMain = document.querySelector('.lh-main');
-  const prevScroll = prevMain ? prevMain.scrollTop : 0;
-  $app.innerHTML = `<div class="lh-screen" id="lhScreen">
-    <header class="lh-head">
-      <div class="lh-crest">${crestSVG(team,30)}</div>
-      <div class="lh-team"><b>${esc(team.name.toUpperCase())}</b><span>contra ${rival?esc(rival.name):'—'}</span></div>
-      <h1>ALINEACIÓN</h1>
-      <div class="lh-date">Jornada <b>${jornada}</b></div>
-      <div class="lh-div"><small>Primera división</small><span>Semana ${jornada}</span></div>
+  /* zona y dorsal del enfocado según su demarcación (solo POR/DEF/MED/DEL) */
+  const zoneX = { POR:[0,18], DEF:[14,40], MED:[38,66], DEL:[64,100] };
+  const posX = { POR:8, DEF:27, MED:52, DEL:80 };
+  const lineMates = xi.filter(p=>p.pos===focus.pos);
+  const lineIdx = Math.max(0, lineMates.findIndex(p=>p.id===focus.id));
+  const focusY = lineMates.length<=1 ? 50 : Math.round(20 + lineIdx*(60/(lineMates.length-1)));
+  const [zx0,zx1] = zoneX[focus.pos];
+  const zoneTop = focusY<50 ? 0 : 50;
+  const fichaRow = (label,val,cls='')=>`<div class="t3-frow"><span>${label}</span><b>${val}</b>
+    <span class="t3-bar ${cls}"><i style="width:${clamp(val,0,100)}%"></i></span></div>`;
+  const prevLeft = document.querySelector('.t3-left');
+  const prevScroll = prevLeft ? prevLeft.scrollTop : 0;
+  $app.innerHTML = `<div class="t3-screen" id="t3Screen">
+    <header class="t3-head">
+      <div class="t3-mode">⚽ Liga<br>Manager</div>
+      <div class="t3-vs"><div>${esc(team.city)}</div><div>${rival?esc(rival.city):'—'}</div></div>
+      <div class="t3-jor"><b>JORNADA</b><span>${jornada}</span></div>
     </header>
-    <main class="lh-main" id="lhMain">
-      <section class="lh-sheet"><table class="lh-table${cal?' lh-cal':''}">${headRow}
-        ${xi.map((p,i)=>rowHTML(p,i+1,'')).join('')}
-        <tr class="lh-sec"><td colspan="${cols}">⚽ JUGADORES CONVOCADOS</td></tr>
-        ${bench.map((p,i)=>rowHTML(p,12+i,'lh-bench')).join('')}
-        <tr class="lh-sec"><td colspan="${cols}">⚽ JUGADORES NO CONVOCADOS</td></tr>
-        ${rest.map(p=>rowHTML(p,'—','lh-out')).join('')}
-      </table></section>
-      <aside class="lh-aside">
-        <button class="lh-btn${cal?'':' lh-on'}" id="lhParams">PARÁMETROS</button>
-        <button class="lh-btn${cal?' lh-on':''}" id="lhRating">CALIFICACIÓN</button>
-        <div class="lh-media">
-          <div class="lh-bar"><span>MEDIA EQUIPO</span><span>${media}</span></div>
-          <div class="lh-bar"><span class="lh-stars">${lhStars(media)}</span><span>${esc(c.formation)}</span></div>
+    <main class="t3-main">
+      <section class="t3-left" id="t3Left"><table class="t3-table">
+        <tr><th>Nº</th><th>JUGADOR</th><th>VE</th><th>RE</th><th>AG</th><th>CA</th><th>EN</th><th>ME</th><th>DEM.</th></tr>
+        ${xi.map(rowHTML).join('')}
+        <tr class="t3-sec"><td colspan="9">RESTO DE JUGADORES CONVOCADOS</td></tr>
+        ${bench.map(rowHTML).join('')}
+        <tr class="t3-sec"><td colspan="9">JUGADORES NO CONVOCADOS</td></tr>
+        ${rest.map(rowHTML).join('')}
+      </table><div class="t3-legend"><span class="t3-ext">•</span> Extranjero</div></section>
+      <aside class="t3-right">
+        <div class="t3-title">ALINEACION</div>
+        <div class="t3-media"><span>MEDIA EQUIPO</span><b style="color:#fff">${media}</b>
+          <span class="t3-mbar"><i style="width:${clamp(media,0,100)}%"></i></span></div>
+        <div class="t3-pitch"><div class="t3-circle"></div><div class="t3-box l"></div><div class="t3-box r"></div>
+          <div class="t3-zone" style="left:${zx0}%;width:${zx1-zx0}%;top:${zoneTop}%;height:50%"></div>
+          <div class="t3-dorsal" style="left:${posX[focus.pos]}%;top:${focusY}%">${dorsal[focus.id]}<small>${focus.pos}</small></div>
         </div>
-        <div class="lh-pitch"><div class="lh-circle"></div><div class="lh-box lh-l"></div><div class="lh-box lh-r"></div>${dots}</div>
-        <button class="lh-oval" id="lhTrain">ENTRENAMIENTO</button>
-        <button class="lh-oval" id="lhInjured">LESIONADOS</button>
-        <button class="lh-oval" id="lhStats">ESTADÍSTICAS</button>
-        <button class="lh-oval" id="lhAuto">AUTOMÁTICA</button>
-        <button class="lh-oval lh-last" id="lhBack">VOLVER</button>
+        <div class="t3-ficha"><h4>${esc(focus.name)}</h4>
+          ${fichaRow('VELOCIDAD',focus.ve)}${fichaRow('RESISTENCIA',focus.re)}
+          ${fichaRow('AGRESIVIDAD',focus.ag)}${fichaRow('CALIDAD',focus.ca)}
+          ${fichaRow('ENERGIA',focus.en)}${fichaRow('MEDIA',focus.level,'media')}
+        </div>
+        <div class="t3-foot">
+          <button class="t3-btn" id="t3Auto">Automática</button>
+          <button class="t3-btn" id="t3Back">↩ <span class="rojo">V</span>olver</button>
+        </div>
       </aside>
     </main>
   </div>`;
-  const screen = document.getElementById('lhScreen');
-  const main = document.getElementById('lhMain');
-  main.scrollTop = prevScroll;
-  /* sin selección de texto ni menú de copiar de Android (solo en esta pantalla) */
+  const screen = document.getElementById('t3Screen');
+  const left = document.getElementById('t3Left');
+  left.scrollTop = prevScroll;
   ['contextmenu','selectstart','dragstart'].forEach(ev=>
     screen.addEventListener(ev, e=>e.preventDefault()));
-  document.querySelectorAll('[data-lh-player]').forEach(tr=>tr.addEventListener('click', ()=>{
-    swapPlayer(s,c,tr.getAttribute('data-lh-player')); renderAlineacion(mode);
-  }));
-  document.getElementById('lhParams').addEventListener('click', ()=>{
-    alineacionMode='parametros'; renderAlineacion(mode);
+  document.querySelectorAll('[data-t3-player]').forEach(tr=>{
+    const pid = tr.getAttribute('data-t3-player');
+    tr.addEventListener('pointerenter', ()=>{ if (t3Focus!==pid){ t3Focus=pid; renderAlineacion(mode); } });
+    tr.addEventListener('click', ()=>{
+      t3Focus = pid;
+      swapPlayer(s,c,pid);
+      if (selPlayer) t3Focus = selPlayer;
+      renderAlineacion(mode);
+    });
   });
-  document.getElementById('lhRating').addEventListener('click', ()=>{
-    alineacionMode='calificacion'; renderAlineacion(mode);
+  document.getElementById('t3Auto').addEventListener('click', ()=>{
+    autoLineup(s,c); selPlayer=null; t3Focus=null; touch(); renderAlineacion(mode);
   });
-  document.getElementById('lhTrain').addEventListener('click', ()=>renderTacticas(mode));
-  document.getElementById('lhInjured').addEventListener('click', ()=>{
-    const bajas = team.players.filter(p=>{ const e=estadoOf(c,p.id); return e.inj>0||e.sus>0; });
-    toast(bajas.length
-      ? bajas.map(p=>{ const e=estadoOf(c,p.id);
-          return `${shortPlayerName(p.name)} ${e.inj>0?'🩹'+e.inj:'🟥'+e.sus}`; }).join(' · ')
-      : 'Sin lesionados ni sancionados');
+  document.getElementById('t3Back').addEventListener('click', ()=>{
+    selPlayer=null; t3Focus=null; touch(); renderHub(mode);
   });
-  document.getElementById('lhStats').addEventListener('click', ()=>renderClasif(mode));
-  document.getElementById('lhAuto').addEventListener('click', ()=>{
-    autoLineup(s,c); selPlayer=null; touch(); renderAlineacion(mode);
+  /* Scroll de la lista con arrastre (en portrait rotado el eje es clientX) */
+  let drag=null, moved=false;
+  left.addEventListener('pointerdown', e=>{
+    moved=false; drag={ x:e.clientX, y:e.clientY, top:left.scrollTop };
   });
-  document.getElementById('lhBack').addEventListener('click', ()=>{
-    selPlayer=null; touch(); renderHub(mode);
-  });
-  /* Scroll de toda la pantalla junta: arrastre manual fino con inercia y
-     dedo pulsado en zona superior/inferior que sube/baja directo.
-     En portrait rotado el eje es clientX; en landscape, -clientY. */
-  let drag=null, vel=0, raf=null, moved=false;
-  let holdTimer=null, holdRaf=null;
-  const stopHold=()=>{ clearTimeout(holdTimer); cancelAnimationFrame(holdRaf); holdTimer=holdRaf=null; };
-  screen.addEventListener('pointerdown', e=>{
-    cancelAnimationFrame(raf); vel=0; moved=false;
-    drag={ x:e.clientX, y:e.clientY, top:main.scrollTop, t:performance.now() };
-    stopHold();
-    const r=screen.getBoundingClientRect();
-    const portrait=matchMedia('(orientation:portrait)').matches;
-    const frac=portrait ? (r.right-e.clientX)/r.width : (e.clientY-r.top)/r.height;
-    const dir=frac>.65 ? 1 : frac<.35 ? -1 : 0;
-    if (dir) holdTimer=setTimeout(()=>{
-      moved=true;
-      const step=()=>{ main.scrollTop+=dir*9; holdRaf=requestAnimationFrame(step); };
-      step();
-    },120);
-  });
-  screen.addEventListener('pointermove', e=>{
+  left.addEventListener('pointermove', e=>{
     if (!drag) return;
     const portrait=matchMedia('(orientation:portrait)').matches;
     const d=portrait ? (e.clientX-drag.x) : -(e.clientY-drag.y);
-    if (Math.abs(d)>5){ moved=true; stopHold(); }
-    const now=performance.now(), dt=Math.max(1, now-drag.t);
-    vel=d/dt*16;
-    main.scrollTop=drag.top+d;
-    drag={ x:e.clientX, y:e.clientY, top:main.scrollTop, t:now };
+    if (Math.abs(d)>5) moved=true;
+    left.scrollTop=drag.top+d;
   });
-  const endDrag=()=>{
-    stopHold();
-    if (!drag) return;
-    drag=null;
-    let v=vel;
-    const step=()=>{ if (Math.abs(v)<.4) return; main.scrollTop+=v; v*=.94; raf=requestAnimationFrame(step); };
-    step();
-  };
-  screen.addEventListener('pointerup', endDrag);
-  screen.addEventListener('pointercancel', endDrag);
-  screen.addEventListener('pointerleave', stopHold);
-  screen.addEventListener('click', e=>{
+  const endDrag=()=>{ drag=null; };
+  left.addEventListener('pointerup', endDrag);
+  left.addEventListener('pointercancel', endDrag);
+  left.addEventListener('click', e=>{
     if (moved){ e.stopPropagation(); e.preventDefault(); moved=false; }
   }, true);
 }
