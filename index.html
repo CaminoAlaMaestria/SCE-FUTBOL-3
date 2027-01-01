@@ -235,14 +235,14 @@
   .section-note { margin:.5rem .8rem; font-size:.85rem; }
 
   /* Jugar temporada 3 (captura Rafa 2027-01-01, horizontal) */
-  .jg-top{flex:none;height:55%;display:grid;grid-template-columns:1fr 1fr;border-bottom:3px solid #666}
+  .jg-top{flex:none;height:48%;display:grid;grid-template-columns:1fr 1fr;border-bottom:3px solid #666}
   .jg-side{position:relative;padding:1.2cqh 1.4cqw;min-width:0}
   .jg-side+.jg-side{border-left:3px solid #ddd}
   .jg-name{position:relative;background:linear-gradient(#7aa7c9,#5d8fb8);color:#fff;text-align:center;font-weight:900;letter-spacing:.06em;font-size:3.6cqh;padding:.7cqh 8cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
   .jg-crest{position:absolute;top:-.4cqh;background:#fff;border:2px solid #999;padding:.4cqh .6cqw;z-index:2}
   .jg-crest svg{width:9cqh;height:10.5cqh;display:block}
   .jg-side.l .jg-crest{left:1cqw}.jg-side.r .jg-crest{right:1cqw}
-  .jg-mid{display:grid;grid-template-columns:1fr 42%;gap:1.4cqw;align-items:start;margin-top:4.2cqh}
+  .jg-mid{display:grid;grid-template-columns:1fr 42%;gap:1.4cqw;align-items:start;margin-top:3cqh}
   .jg-side.r .jg-mid{grid-template-columns:42% 1fr}
   .jg-who{border:3px outset #eee;background:#fff;text-align:center;font-weight:900}
   .jg-who .t{background:#000;color:#9fd8ff;font-size:2.4cqh;padding:.55cqh;letter-spacing:.05em}
@@ -250,13 +250,13 @@
   .jg-who .v .rojo{color:#e30613}
   .jg-ctrl{border:2px solid #222;background:#c9d9e8;display:flex;flex-direction:column}
   .jg-ctrl .t{background:#000;color:#fff;text-align:center;font-weight:900;font-size:3.2cqh;padding:.45cqh;letter-spacing:.06em}
-  .jg-ctrl .art{height:24cqh;display:grid;place-items:center;background:linear-gradient(#c9d9e8,#aebfd2);overflow:hidden}
+  .jg-ctrl .art{height:17cqh;display:grid;place-items:center;background:linear-gradient(#c9d9e8,#aebfd2);overflow:hidden}
   .jg-ctrl .art svg{height:100%;width:100%}
   .jg-ctrl button,.jg-emp,.jg-play{background:linear-gradient(#f4f4f4,#b8b8b8);border:2px outset #fff;font-weight:900;font-style:italic;font-size:2.4cqh;padding:.8cqh;cursor:pointer;font-family:inherit}
   .jg-emp{width:72%;margin-top:2.2cqh;justify-self:end}
   .jg-side.r .jg-empwrap{display:flex;justify-content:flex-end}
-  .jg-bot{flex:1;min-height:0;display:grid;grid-template-columns:46% 18% 1fr;gap:2cqw;padding:1.4cqh 3cqw .8cqh}
-  .jg-col{display:flex;flex-direction:column;justify-content:space-between;gap:1.2cqh;min-height:0}
+  .jg-bot{flex:1;min-height:0;display:grid;grid-template-columns:46% 18% 1fr;gap:2cqw;padding:1cqh 3cqw 2.2cqh}
+  .jg-col{display:flex;flex-direction:column;justify-content:space-between;gap:.8cqh;min-height:0}
   .jg-box{border:2px solid #567;background:#d9d9d9}
   .jg-box .t{background:#5d8fb8;color:#fff;text-align:center;font-weight:900;font-size:2.4cqh;padding:.45cqh;letter-spacing:.05em}
   .jg-opts{display:grid}
@@ -265,7 +265,7 @@
   .jg-opts button.sel{background:#666;color:#fff}
   .jg-arts{display:grid;grid-template-columns:repeat(3,1fr)}
   .jg-arts.c2{grid-template-columns:repeat(2,1fr)}
-  .jg-art{height:13cqh;border:1px solid #777;overflow:hidden;filter:grayscale(1);opacity:.55}
+  .jg-art{height:8.5cqh;border:1px solid #777;overflow:hidden;filter:grayscale(1);opacity:.55}
   .jg-art.sel{filter:none;opacity:1}
   .jg-art svg{width:100%;height:100%;display:block}
   .jg-dur{display:grid;grid-template-columns:18% 1fr}
@@ -274,12 +274,34 @@
   .jg-opts.dur button small{display:block;font-size:1.9cqh}
   .jg-opts.dur button.sel{background:#e30613;color:#fff}
   .jg-toggle{display:grid;grid-template-columns:1fr 1fr}
-  .jg-toggle .ic{display:grid;place-items:center;font-size:4.6cqh;background:#e8e0c8;border:1px solid #777;height:8.2cqh}
+  .jg-toggle .ic{display:grid;place-items:center;font-size:3.6cqh;background:#e8e0c8;border:1px solid #777;height:5.6cqh}
   .jg-toggle button{border:1px solid #777;background:#e8e8e8;color:#c22;font-weight:900;font-size:3.2cqh;cursor:pointer;font-family:inherit}
   .jg-toggle button.on{color:#087a24}
   .jg-play{align-self:end;justify-self:end;width:62%;font-size:2.7cqh}
   .jg-play .rojo{color:#d00}
   .jg-back{position:absolute;left:1cqw;bottom:.6cqh;background:linear-gradient(#f4f4f4,#b8b8b8);border:2px outset #fff;font-weight:900;font-style:italic;font-size:2.1cqh;padding:.55cqh 1cqw;cursor:pointer;font-family:inherit;z-index:3}
+
+  /* Previa partido captura Rafa: negro/dorado horizontal */
+  .pv-screen{background:#000!important;color:#fff;padding:1cqh 4cqw 1.4cqh;align-items:stretch}
+  .pv-title{text-align:center;font-size:7.2cqh;line-height:1;font-weight:900;font-style:italic;letter-spacing:.04em;color:#f5c542;text-shadow:2px 2px #8a5a00,-1px -1px #fff2b0;flex:none}
+  .pv-coaches{display:grid;grid-template-columns:1fr 1fr;gap:16cqw;margin-top:1.6cqh;flex:none}
+  .pv-coach{display:flex;align-items:stretch;gap:.6cqw}
+  .pv-coach .crestbox{background:#fff;padding:.4cqh;display:grid;place-items:center}
+  .pv-coach .crestbox svg,.pv-coach .crestbox img{width:7cqh;height:8cqh}
+  .pv-coach .cbox{flex:1;border:1px solid #777;display:flex;flex-direction:column;min-width:0}
+  .pv-coach .face{flex:1;background:#111;display:grid;place-items:center;min-height:6cqh}
+  .pv-coach .face svg{height:6.4cqh;width:6.4cqh}
+  .pv-coach .cname{background:#4a2c1a;text-align:center;font-weight:900;font-size:2.7cqh;padding:.55cqh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pv-stad{text-align:center;font-weight:900;font-size:2.8cqh;margin:1.1cqh 0 .6cqh;flex:none}
+  .pv-lists{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:16cqw}
+  .pv-list{display:flex;flex-direction:column;justify-content:space-between;min-height:0}
+  .pv-row{display:flex;align-items:center;gap:.8cqw;font-weight:900;font-size:2.55cqh;line-height:1;white-space:nowrap;overflow:hidden}
+  .pv-row .n{width:2.2ch;text-align:right;flex:none}
+  .pv-row img,.pv-row svg{width:4.6cqh;height:4.6cqh;object-fit:cover;flex:none;background:#222}
+  .pv-row .pn{overflow:hidden;text-overflow:ellipsis}
+  .pv-actions{flex:none;display:flex;justify-content:center;gap:2cqw;margin-top:1cqh}
+  .pv-actions button{background:linear-gradient(#f4f4f4,#b8b8b8);border:2px outset #fff;font-weight:900;font-style:italic;font-size:2.5cqh;padding:.65cqh 2.4cqw;cursor:pointer;font-family:inherit}
+  .pv-actions .rojo{color:#d00}
 </style>
 <style>
   /* ---------- Arcade (estilo retro pixel-art) ---------- */
@@ -1578,7 +1600,7 @@ function renderCover(){
       </div>
     </div>
     <div class="cover-foot">⚽ LIGA TEMPORADA 3&nbsp;&nbsp;<b>SHADOW</b> <i>CODES</i> ESTUDIO&nbsp;&nbsp;LIGA TEMPORADA 3 ⚽</div>
-    <div class="cover-ver">ver. 3.53</div>
+    <div class="cover-ver">ver. 3.54</div>
   </div>`;
   document.getElementById('mHistoria').addEventListener('click', ()=>renderHistoria());
   document.getElementById('mBase').addEventListener('click', ()=>renderBaseDatos());
@@ -4507,18 +4529,32 @@ function renderPrevia(mode){
       showFinal(s,c,m,out.econ,()=>renderHub(mode));
     };
     if (previaCfg.previo){
-      const xi = (team,isUser)=>`<div>${crestSVG(team,54)}
-        <div style="background:#3a2415;color:#fff;padding:.3rem;font-weight:800">${esc(team.coach)}</div>
-        <ol style="text-align:left;margin:.5rem 0;padding-left:1.4rem">
-        ${(isUser?userXI(s,c):cpuXI(team)).map(p=>`<li>${esc(p.name)}</li>`).join('')}</ol></div>`;
-      openModal(`<div class="mt">PREVIO · ${esc(H.city)} - ${esc(A.city)}</div><div class="mb">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem">${xi(H,userHome)}${xi(A,!userHome)}</div>
-        <p style="text-align:center"><b>${esc(H.stad)}</b> · Jornada ${Math.min(c.round,38)}</p>
-        <div class="backrow" style="margin:.4rem 0 0"><button class="btn primary big" id="jgPrevioGo">⚽ Jugar</button></div></div>`);
+      const hash = str=>{ let h=0; for (const ch of String(str)) h=(h*31+ch.charCodeAt(0))>>>0; return h; };
+      const avatar = (name,team)=>{
+        const h=hash(name), skins=['#f2c79b','#d99a63','#a96b3f','#7c4a2d'], hairs=['#1a120b','#3a2410','#6b4a1f','#111','#8a8a8a'];
+        const skin=skins[h%skins.length], hair=hairs[(h>>3)%hairs.length];
+        return `<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" fill="#20242c"/><path d="M8 48 Q10 34 24 34 Q38 34 40 48 Z" fill="${team.c1}"/><path d="M20 36 L24 42 L28 36 L28 48 L20 48 Z" fill="${team.c2}"/><circle cx="24" cy="20" r="11" fill="${skin}"/><path d="M13 19 Q14 7 24 7 Q35 7 35 19 Q30 12 24 12 Q18 12 13 19Z" fill="${hair}"/><circle cx="20" cy="21" r="1.4" fill="#111"/><circle cx="28" cy="21" r="1.4" fill="#111"/><path d="M20 27 Q24 30 28 27" stroke="#7a3b2e" stroke-width="1.6" fill="none"/></svg>`;
+      };
+      const photoOf = (p,team)=>{
+        const src=p.photo||p.foto||p.img||p.image||'';
+        return src?`<img src="${esc(src)}" alt="">`:avatar(p.name,team);
+      };
+      const coachBox = team=>`<div class="pv-coach"><div class="crestbox">${crestSVG(team,64)}</div>
+        <div class="cbox"><div class="face">${avatar(team.coach,team)}</div><div class="cname">${esc(team.coach)}</div></div></div>`;
+      const list = (team,isUser)=>`<div class="pv-list">${(isUser?userXI(s,c):cpuXI(team)).slice(0,11).map((p,i)=>
+        `<div class="pv-row"><span class="n">${i+1}</span>${photoOf(p,team)}<span class="pn">${esc(p.name)}</span></div>`).join('')}</div>`;
+      $app.innerHTML = `<div class="mgr-screen pv-screen">
+        <div class="pv-title">SCE FUTBOL 3.0</div>
+        <div class="pv-coaches">${coachBox(H)}${coachBox(A)}</div>
+        <div class="pv-stad">${esc(H.stad)}</div>
+        <div class="pv-lists">${list(H,userHome)}${list(A,!userHome)}</div>
+        <div class="pv-actions"><button id="jgPrevioBack">↩ Volver</button><button id="jgPrevioGo">⚽ <span class="rojo">J</span>ugar</button></div>
+      </div>`;
+      document.getElementById('jgPrevioBack').addEventListener('click', ()=>renderPrevia(mode));
       document.getElementById('jgPrevioGo').addEventListener('click', ()=>{
-        closeModal();
         if (previaCfg.tipo==='resultado') goResult(); else goArcade();
       });
+      window.scrollTo(0,0);
     } else if (previaCfg.tipo==='resultado') goResult();
     else goArcade();
   });
