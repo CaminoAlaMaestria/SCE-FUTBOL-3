@@ -485,8 +485,16 @@
   .rv-team{flex:none}
   .rv-team .pos{font-size:2.6cqh}
   .rv-team .city{font-size:3.4cqh}
-  .rv-pitch{flex:none;height:calc(100% - 29.6cqh);min-height:0;position:relative;border:2px solid #d8e6a0;overflow:hidden;
-    background:repeating-conic-gradient(#2e8b2e 0% 25%,#37a337 0% 50%) 0 0/56px 56px}
+  .rv-pitch{position:relative;border:2px solid #d8e6a0;overflow:hidden;
+    background:repeating-conic-gradient(#2e8b2e 0% 25%,#37a337 0% 50%)}
+  /* Campo idéntico en Tácticas y Ver rival (Rafa 2027-01-01): misma columna
+     derecha (45.5% izquierda en ambas) y misma altura fija en cqh, para que
+     las posiciones en % encajen igual en móvil girado y en ordenador. Antes
+     Tácticas era flex:1 y Ver rival calc(100% - 29.6cqh) con escudos de 54px
+     fijos: en el móvil el cqh es pequeño y el campo salía aplastado. */
+  .ta-pitch,.rv-pitch{flex:none;width:100%;height:52cqh;min-height:0;margin:auto 0;
+    background-size:11cqh 11cqh}
+  .rv-team .crestbox svg{width:9cqh;height:9cqh}
   .rv-pitch:before{content:"";position:absolute;inset:6px;border:2px solid #ffffffcc;pointer-events:none;z-index:2}
   .rv-pitch:after{content:"";position:absolute;left:50%;top:6px;bottom:6px;border-left:2px solid #ffffffcc;pointer-events:none;z-index:2}
   .rv-zone{position:absolute;background:rgba(230,235,0,.55);z-index:1}
@@ -1271,7 +1279,7 @@ function renderCover(){
       </div>
     </div>
     <div class="cover-foot">⚽ LIGA TEMPORADA 3&nbsp;&nbsp;<b>SHADOW</b> <i>CODES</i> ESTUDIO&nbsp;&nbsp;LIGA TEMPORADA 3 ⚽</div>
-    <div class="cover-ver">ver. 3.41</div>
+    <div class="cover-ver">ver. 3.42</div>
   </div>`;
   document.getElementById('mHistoria').addEventListener('click', ()=>renderHistoria());
   document.getElementById('mBase').addEventListener('click', ()=>renderBaseDatos());
