@@ -388,6 +388,37 @@
   .t3-btn{background:linear-gradient(#f4f4f4,#b8b8b8);border:2px outset #fff;font-weight:900;font-style:italic;padding:6px 16px;font-size:clamp(11px,1.5vw,17px);cursor:pointer;font-family:inherit}
   .t3-btn:active{border-style:inset}
   .t3-btn .rojo{color:#d00}
+
+  /* Menú interior Manager (captura Rafa 2027-01-01) */
+  .mgr-screen{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:#a8a8a8;padding:4px 6px;font-family:Arial,Helvetica,sans-serif;color:#111;overflow:hidden;container-type:size;user-select:none;-webkit-user-select:none}
+  @media(orientation:portrait){.mgr-screen{top:0;left:100dvw;width:100dvh;height:100dvw;transform:rotate(90deg);transform-origin:top left}}
+  .mgr-main{flex:1;min-height:0;display:grid;gap:1.2cqh 1.2cqw;padding-top:1cqh;
+    grid-template-columns:40% 1fr;grid-template-rows:auto auto 1fr;
+    grid-template-areas:"turno entrenador" "clas entrenador" "fichajes finanzas"}
+  .mgr-turno{grid-area:turno;display:flex;background:#d9d9d9;border:3px outset #eee;min-height:0}
+  .mgr-turno .box{flex:1;display:flex;flex-direction:column;min-width:0}
+  .mgr-turno .t{background:#000;color:#fff;font-weight:900;text-align:center;font-size:2.6cqh;padding:.4cqh}
+  .mgr-turno .jn{display:flex;flex:1;align-items:stretch}
+  .mgr-turno .jn b{background:#e30613;color:#fff;display:grid;place-items:center;padding:0 1.2cqw;font-size:2.4cqh}
+  .mgr-turno .jn span{flex:1;display:grid;place-items:center;font-weight:800;background:#e8e8e8;font-size:2.3cqh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mgr-turno .who{background:#8a8a8a;color:#fff;text-align:center;font-weight:800;font-size:2.3cqh;padding:.4cqh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mgr-turno .crest{display:grid;place-items:center;background:#fff;padding:.4cqh 1cqw}
+  .mgr-clas{grid-area:clas;display:grid;grid-template-columns:1fr 1fr;gap:1.2cqw}
+  .mgr-box{background:repeating-linear-gradient(90deg,#1d6f8a 0 12%,#17637e 12% 24%);border:2px outset #7fb6d9;display:flex;flex-direction:column;min-height:0}
+  .mgr-box h3{margin:0;background:#0b2cc7;color:#fff;text-align:center;font-style:italic;letter-spacing:.1em;font-size:3cqh;padding:.7cqh}
+  .mgr-btns{flex:1;display:grid;gap:1cqw;padding:1.2cqh 1cqw;align-items:center}
+  .mgr-btns.c3{grid-template-columns:repeat(3,1fr)}.mgr-btns.c2{grid-template-columns:repeat(2,1fr)}
+  .mgr-ent{grid-area:entrenador}.mgr-fic{grid-area:fichajes}.mgr-fin{grid-area:finanzas}
+  .mgr-btn{background:#bdbdbd;border:3px outset #e8e8e8;padding:.6cqh .2cqw;text-align:center;cursor:pointer;font-family:inherit;width:100%}
+  .mgr-btn:active{border-style:inset}
+  .mgr-btn .art{display:block;font-size:5.5cqh;line-height:1.15;background:linear-gradient(#9fd08a,#5da244);border:1px inset #888;padding:.4cqh 0}
+  .mgr-btn .nm{display:block;background:#7fb6d9;color:#0d2c44;font-weight:900;font-size:2cqh;letter-spacing:.03em;padding:.5cqh .1cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mgr-clas .mgr-btn .art{font-size:4.5cqh}
+  .mgr-foot{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:2cqw;padding:1cqh 2cqw .4cqh}
+  .mgr-foot button{background:linear-gradient(#f4f4f4,#b8b8b8);border:2px outset #fff;font-weight:900;font-style:italic;font-size:2.4cqh;padding:1cqh .4cqw;cursor:pointer;font-family:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mgr-foot button:active{border-style:inset}
+  .mgr-foot .rojo{color:#d00}
+  .mgr-finished{grid-area:clas;text-align:center;font-weight:800;font-size:2.3cqh}
 </style>
 </head>
 <body>
@@ -979,7 +1010,7 @@ function renderCover(){
       </div>
     </div>
     <div class="cover-foot">⚽ LIGA TEMPORADA 3&nbsp;&nbsp;<b>SHADOW</b> <i>CODES</i> ESTUDIO&nbsp;&nbsp;LIGA TEMPORADA 3 ⚽</div>
-    <div class="cover-ver">ver. 3.2</div>
+    <div class="cover-ver">ver. 3.3</div>
   </div>`;
   document.getElementById('mHistoria').addEventListener('click', ()=>renderHistoria());
   document.getElementById('mBase').addEventListener('click', ()=>renderBaseDatos());
@@ -2465,7 +2496,34 @@ function renderHub(mode){
     middle = `<div class="panel" style="text-align:center">
       <p>🕹️ Juega tú cada partido con el joystick.<br>Posición actual: <b>${myPos}º</b></p></div>`;
   }
-  $app.innerHTML = `
+  if (mode==='manager'){
+    const hb=(id,art,nm)=>`<button class="mgr-btn" id="${id}"><span class="art">${art}</span><span class="nm">${nm}</span></button>`;
+    $app.innerHTML = `<div class="mgr-screen">
+      <div class="t3-head"><div class="t3-mode">⚽ Liga<br>Manager</div>
+        <div class="t3-vs"><div>${esc(f?teamById(s,f.h).city:team.city)}</div><div>${esc(f?teamById(s,f.a).city:'—')}</div></div>
+        <div class="t3-jor"><b>JORNADA</b><span>${Math.min(c.round,38)}</span></div></div>
+      <div class="mgr-main">
+        <div class="mgr-turno"><div class="box"><div class="t">Turno de:</div>
+          <div class="jn"><b>1</b><span>${esc(s.playerName||'Jugador 1')}</span></div>
+          <div class="who">${esc(team.name)} · ${myPos}º</div></div>
+          <div class="crest">${crestSVG(team,64)}</div></div>
+        <div class="mgr-clas">${hb('hClasif','📊','CLASIFICACION')}${hb('hResultados','🏟️','RESULTADOS')}</div>
+        <div class="mgr-box mgr-ent"><h3>ENTRENADOR</h3><div class="mgr-btns c3">
+          ${hb('hAlineacion','👥','ALINEACION')}${hb('hTacticas','📋','TACTICAS')}${hb('hRival','🔭','VER RIVAL')}</div></div>
+        <div class="mgr-box mgr-fic"><h3>FICHAJES</h3><div class="mgr-btns c2">
+          ${hb('hComprar','🛒','COMPRAR')}${hb('hVender','💼','VENDER')}</div></div>
+        <div class="mgr-box mgr-fin"><h3>FINANZAS</h3><div class="mgr-btns c2">
+          ${hb('hCaja','🧾','CAJA')}${hb('hDecisiones','🏛️','DECISIONES')}</div></div>
+      </div>
+      ${c.finished?`<div class="mgr-finished">🏁 Temporada terminada · Campeón: ${esc(teamById(s,rows[0].id).name)} · Tú: ${myPos}º <button class="mgr-btn" id="hNewSeason" style="width:auto"><span class="nm">▶ Nueva temporada</span></button></div>`:''}
+      ${rafa1Button(s,c)}
+      <div class="mgr-foot">
+        <button id="hMenu">▦ Menú principal</button>
+        <button id="hGrabar">💾 <span class="rojo">G</span>rabar Liga</button>
+        <button id="hNoticias">📰 <span class="rojo">N</span>oticias</button>
+        <button id="hJugar" ${c.finished?'disabled':''}>⚽ <span class="rojo">J</span>ugar</button>
+      </div></div>`;
+  } else $app.innerHTML = `
     ${topbar(modeLabel(mode), s, c)}
     <div class="turno"><div class="box"><div class="t">Turno de:</div>
       <div class="jn"><b>1</b><span>${esc(s.playerName||'Jugador 1')}</span></div>
