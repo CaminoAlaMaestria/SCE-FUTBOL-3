@@ -302,6 +302,70 @@
   .pv-actions{flex:none;display:flex;justify-content:center;gap:2cqw;margin-top:1cqh}
   .pv-actions button{background:linear-gradient(#f4f4f4,#b8b8b8);border:2px outset #fff;font-weight:900;font-style:italic;font-size:2.5cqh;padding:.65cqh 2.4cqw;cursor:pointer;font-family:inherit}
   .pv-actions .rojo{color:#d00}
+
+  /* Final de partido captura Rafa 2027-01-01, horizontal */
+  .mgr-screen.fp-screen{padding:0;background:#a8a8a8}
+  .fp-title{flex:none;background:linear-gradient(#a8d81e,#7ac70c);color:#fff;text-align:center;
+    font-weight:900;font-style:italic;letter-spacing:.14em;font-size:3.8cqh;padding:.9cqh;
+    text-shadow:2px 2px 0 #4a7a00;border-bottom:3px solid #8a8a8a}
+  .fp-info{flex:none;background:#9db8a4;display:grid;grid-template-columns:1fr 1fr;
+    gap:1.1cqh 4cqw;padding:1.6cqh 3.5cqw;border-bottom:4px solid #8a8a8a}
+  .fp-kv{display:grid;grid-template-columns:38% 1fr;border:2px solid #222;background:#fff;
+    font-weight:900;font-size:2.35cqh;line-height:1.15;min-width:0}
+  .fp-kv b{background:#7aa7c9;color:#123;padding:.45cqh .7cqw;letter-spacing:.03em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fp-kv span{padding:.45cqh .7cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fp-kv .pct{border-left:2px solid #222;text-align:center;padding:.45cqh .2cqw}
+  .fp-kv.has-pct{grid-template-columns:38% 1fr 15%}
+  .fp-main{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;background:#9db8a4}
+  .fp-side{display:flex;flex-direction:column;min-height:0;padding:1cqh 1.2cqw 1.4cqh}
+  .fp-side+.fp-side{border-left:3px solid #ddd}
+  .fp-head{display:grid;grid-template-columns:11cqh 1fr 9cqh;align-items:stretch;flex:none}
+  .fp-side.r .fp-head{grid-template-columns:9cqh 1fr 11cqh}
+  .fp-crest{background:#fff;border:2px solid #999;display:grid;place-items:center;padding:.3cqh}
+  .fp-crest svg,.fp-crest img{width:9.5cqh;height:11cqh}
+  .fp-team{display:flex;flex-direction:column;min-width:0}
+  .fp-name{background:linear-gradient(#3a5a9e,#2e4a8e);color:#cfe0ff;font-weight:900;font-style:italic;
+    font-size:3.6cqh;letter-spacing:.05em;padding:.5cqh 1cqw;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis;text-transform:uppercase}
+  .fp-side.r .fp-name{text-align:right}
+  .fp-who{background:#000;color:#fff;font-weight:900;font-size:2.4cqh;padding:.4cqh 1cqw;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fp-who .rojo{color:#ff3b30}
+  .fp-pos{background:linear-gradient(90deg,#1236c9,#2743e8);color:#fff;text-align:center;
+    font-weight:900;font-size:3cqh;line-height:1.2;padding:.35cqh;flex:1;display:grid;place-items:center}
+  .fp-score{background:#8e1420;color:#fff;border:3px solid #222;display:grid;place-items:center;
+    font-weight:900;font-size:5cqh}
+  .fp-tables{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:1.2cqw;margin-top:1.2cqh}
+  .fp-tab{display:flex;flex-direction:column;min-height:0;border:2px solid #222;background:#d8d8d8}
+  .fp-tab .th{flex:none;display:grid;grid-template-columns:1fr 22% 4.2cqh;color:#fff;
+    font-weight:900;font-size:2.5cqh;text-align:center}
+  .fp-tab .th .tt{padding:.45cqh .3cqw;white-space:nowrap;overflow:hidden}
+  .fp-tab.cards .th{background:#2e4a9e}.fp-tab.goals .th{background:#087a24}
+  .fp-tab .th .min{background:#7aa7c9;color:#123;padding:.45cqh .1cqw;font-size:2.2cqh}
+  .fp-tab.goals .th .min{background:#7ac70c;color:#123}
+  .fp-tab .th button,.fp-tab .tf button{background:#222;color:#fff;border:0;font-weight:900;
+    font-size:2.2cqh;cursor:pointer;font-family:inherit;padding:0}
+  .fp-rows{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;touch-action:pan-y}
+  .fp-rows::-webkit-scrollbar{display:none}
+  .fp-row{display:grid;grid-template-columns:1fr 22%;border-top:1px solid #999;
+    font-weight:700;font-size:2.3cqh;line-height:1.25;min-height:3.4cqh;background:#dcdcdc}
+  .fp-row span{padding:.35cqh .6cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fp-row .min{border-left:1px solid #999;text-align:center}
+  .fp-card{display:inline-block;width:1.7cqh;height:2.3cqh;margin-right:.5cqw;vertical-align:-.3cqh;
+    border:1px solid #666}
+  .fp-card.y{background:#ffe600}.fp-card.r{background:#e30613}
+  .fp-tab .tf{flex:none;display:grid;grid-template-columns:1fr 4.2cqh;height:3.6cqh;background:#222}
+  .fp-foot{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+    padding:.8cqh 3cqw 1.2cqh;background:#a8a8a8;border-top:3px solid #8a8a8a}
+  .fp-logo{font-weight:900;font-style:italic;line-height:.9;color:#ffe600;
+    text-shadow:2px 2px 0 #7a5b00;font-size:3.6cqh}
+  .fp-logo small{display:block;font-size:2.9cqh;color:#fff;text-shadow:2px 2px 0 #333}
+  .fp-champ{font-weight:900;font-size:2.6cqh;text-align:center;color:#123}
+  .fp-next{justify-self:end;width:15cqw;background:linear-gradient(#f4f4f4,#b8b8b8);
+    border:2px outset #fff;font-weight:900;font-style:italic;font-size:2.6cqh;padding:.9cqh;
+    cursor:pointer;font-family:inherit}
+  .fp-next .rojo{color:#d00}
 </style>
 <style>
   /* ---------- Arcade (estilo retro pixel-art) ---------- */
@@ -1602,7 +1666,7 @@ function renderCover(){
       </div>
     </div>
     <div class="cover-foot">⚽ LIGA TEMPORADA 3&nbsp;&nbsp;<b>SHADOW</b> <i>CODES</i> ESTUDIO&nbsp;&nbsp;LIGA TEMPORADA 3 ⚽</div>
-    <div class="cover-ver">ver. 3.56</div>
+    <div class="cover-ver">ver. 3.57</div>
   </div>`;
   document.getElementById('mHistoria').addEventListener('click', ()=>renderHistoria());
   document.getElementById('mBase').addEventListener('click', ()=>renderBaseDatos());
@@ -4578,50 +4642,78 @@ function finishArcadeRound(s, c, result){
 function renderCh1Hub(){ renderHub('arcade'); }
 function showFinal(s, c, m, econ, backFn){
   const H = teamById(s,m.h), A = teamById(s,m.a);
-  const goalsOf = tid => (m.scorers||[]).filter(g=>g.teamId===tid)
-    .map(g=>`<div class="it">⚽ ${esc(g.name)} · ${g.min}'</div>`).join('') || '<div class="it">—</div>';
-  const cardsOf = tid => (m.cards||[]).filter(x=>x.teamId===tid)
-    .map(x=>`<div class="it">${x.type==='roja'?'🟥':'🟨'} ${esc(x.name)} · ${x.min}'</div>`).join('') || '<div class="it">—</div>';
-  let econHTML = '';
-  if (econ){
-    econHTML = `<div class="panel"><h3>🧾 CAJA DE LA SEMANA</h3>
-      <div class="kv"><b>ESTADIO</b><span>${esc(H.stad)}</span></div>
-      <div class="kv"><b>AFORO</b><span>${fmtNum(H.cap)} espectadores</span></div>
-      ${econ.userHome?`<div class="kv"><b>ENTRADA</b><span>${fmtNum(econ.attendance)} espectadores (${Math.round(econ.attendance/H.cap*100)}%)</span></div>
-      <div class="kv"><b>RECAUDACIÓN</b><span>${fmtPts(econ.gate)}</span></div>
-      <div class="kv"><b>VALLAS CONTRATADAS</b><span>${econ.boardPct}%</span></div>
-      <div class="kv"><b>RECAUDACIÓN VALLAS</b><span>${fmtPts(econ.boards)}</span></div>`
-      :'<div class="kv"><b>TAQUILLA</b><span>Fuera de casa: sin taquilla ni vallas</span></div>'}
-      <div class="kv"><b>ABONOS</b><span>${fmtPts(econ.abonos||0)}</span></div>
-      <div class="kv"><b>PUBLICIDAD</b><span>${fmtPts(econ.boards||0)}</span></div>
-      <div class="kv"><b>RETRANSMISIÓN TV</b><span>${fmtPts(econ.tv||0)}</span></div>
-      <div class="kv"><b>VENTA DE JUGADOR</b><span>${fmtPts(econ.ventas||0)}</span></div>
-      <div class="kv"><b>GASTOS GENERALES</b><span>-${fmtPts(econ.wages||0)}</span></div>
-      <div class="kv"><b>PRIMAS</b><span>-${fmtPts(econ.prima||0)}</span></div>
-      <div class="kv"><b>INTERESES</b><span>-${fmtPts(econ.intereses||0)}</span></div>
-      <div class="kv"><b>DEVOLUCIÓN CRÉDITO</b><span>-${fmtPts(econ.creditPay||0)}</span></div>
-      <div class="kv"><b>COMPRA DE JUGADOR</b><span>-${fmtPts(econ.compras||0)}</span></div>
-      <div class="kv"><b>BALANCE SEMANA</b><span>${econ.net>=0?'+':''}${fmtPts(econ.net)}</span></div>
-      <div class="kv"><b>DISPONIBLE</b><span>${fmtPts(c.money)}</span></div>
-      <div class="kv"><b>CRÉDITO</b><span>${fmtPts(c.credit)}</span></div>
-      <div class="kv"><b>CAJA</b><span>${fmtPts(c.money - c.credit)}</span></div>
+  const table = computeTable(s,c);
+  const posOf = id => { const r=table.find(x=>x.id===id); return r?r.pos:'—'; };
+  const userHome = m.h===c.teamId, userAway = m.a===c.teamId;
+  const hasGate = !!(econ && econ.userHome);
+  const attendance = hasGate ? econ.attendance : null;
+  const attPct = attendance!=null && H.cap ? Math.round(attendance/H.cap*100) : null;
+  const recaudacion = hasGate ? (econ.gate||0)+(econ.abonos||0) : null;
+  const kv = (label,value,pct)=>`<div class="fp-kv${pct!=null?' has-pct':''}"><b>${label}</b><span>${value}</span>${pct!=null?`<span class="pct">${pct}%</span>`:''}</div>`;
+  const rowsHTML = items => {
+    const rows = items.map(x=>`<div class="fp-row"><span>${x.label}</span><span class="min">${x.min}</span></div>`);
+    while (rows.length<9) rows.push('<div class="fp-row"><span></span><span class="min"></span></div>');
+    return rows.join('');
+  };
+  const tabHTML = (kind, team) => {
+    const isGoals = kind==='goals';
+    const items = isGoals
+      ? (m.scorers||[]).filter(g=>g.teamId===team.id).map(g=>({label:esc(g.name),min:g.min}))
+      : (m.cards||[]).filter(x=>x.teamId===team.id).map(x=>({
+          label:`<i class="fp-card ${x.type==='roja'?'r':'y'}"></i>${esc(x.name)}`,min:x.min}));
+    const id = `fp-${kind}-${team.id}`;
+    return `<div class="fp-tab ${kind}">
+      <div class="th"><span class="tt">${isGoals?'⚽ Goles':'🟨🟥 Tarjetas'}</span><span class="min">min.</span>
+        <button data-fpscroll="${id}:-1" aria-label="Subir">▲</button></div>
+      <div class="fp-rows" id="${id}">${rowsHTML(items)}</div>
+      <div class="tf"><span></span><button data-fpscroll="${id}:1" aria-label="Bajar">▼</button></div>
     </div>`;
-  }
-  const champ = c.finished && c.mode!=='amistoso' ? computeTable(s,c)[0] : null;
-  $app.innerHTML = `
-    <div class="titlebar">FINAL DE PARTIDO</div>
-    <div class="bigscore"><span>${crestSVG(H,44)}<br>${esc(H.name.toUpperCase())}</span>
-      <span class="sc">${m.hg}</span><span class="sc">${m.ag}</span>
-      <span>${crestSVG(A,44)}<br>${esc(A.name.toUpperCase())}</span></div>
-    ${champ?`<div class="panel" style="text-align:center"><h3>🏆 Campeón de Liga: ${esc(teamById(s,champ.id).name)}</h3>
-      ${champ.id===c.teamId?'<p>¡Has ganado la liga, míster!</p>':''}</div>`:''}
-    ${econHTML}
-    <div class="panel"><h3>⚽ Goles y tarjetas</h3>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem">
-        <div><b>${esc(H.name)}</b><div class="news">${goalsOf(H.id)}${cardsOf(H.id)}</div></div>
-        <div><b>${esc(A.name)}</b><div class="news">${goalsOf(A.id)}${cardsOf(A.id)}</div></div>
-      </div></div>
-    <div class="backrow"><button class="btn primary big" id="finNext">Seguir ▸</button></div>`;
+  };
+  const sideHTML = (team, score, isUser, isRight) => {
+    const who = isUser ? 'JUGADOR <span class="rojo">1</span>' : '&nbsp;';
+    const head = isRight
+      ? `<div class="fp-score">${score}</div>
+         <div class="fp-team"><div class="fp-name">${esc(team.name)}</div>
+           <div class="fp-who">${who}</div><div class="fp-pos">${isUser?posOf(team.id):'ORDENADOR'}</div></div>
+         <div class="fp-crest">${crestSVG(team,64)}</div>`
+      : `<div class="fp-crest">${crestSVG(team,64)}</div>
+         <div class="fp-team"><div class="fp-name">${esc(team.name)}</div>
+           <div class="fp-who">${who}</div><div class="fp-pos">${isUser?posOf(team.id):'ORDENADOR'}</div></div>
+         <div class="fp-score">${score}</div>`;
+    const tabs = isRight
+      ? tabHTML('goals',team)+tabHTML('cards',team)
+      : tabHTML('cards',team)+tabHTML('goals',team);
+    return `<div class="fp-side${isRight?' r':''}"><div class="fp-head">${head}</div>
+      <div class="fp-tables">${tabs}</div></div>`;
+  };
+  const champ = c.finished && c.mode!=='amistoso' ? table[0] : null;
+  $app.innerHTML = `<div class="mgr-screen fp-screen">
+    <div class="fp-title">FINAL DE PARTIDO</div>
+    <div class="fp-info">
+      ${kv('ESTADIO',esc(H.stad||'—'))}
+      ${kv('RECAUDACION',recaudacion!=null?fmtNum(recaudacion)+' pesetas':'—')}
+      ${kv('AFORO',fmtNum(H.cap||0)+' espectadores')}
+      ${kv('VALLAS CONTRATADAS',hasGate?econ.boardPct+'%':'—')}
+      ${kv('ENTRADA',attendance!=null?fmtNum(attendance)+' espectadores':'—',attPct)}
+      ${kv('RECAUDACION VALLAS',hasGate?fmtNum(econ.boards||0)+' pesetas':'—')}
+    </div>
+    <div class="fp-main">
+      ${sideHTML(H,m.hg,userHome,false)}
+      ${sideHTML(A,m.ag,userAway,true)}
+    </div>
+    <div class="fp-foot">
+      <div class="fp-logo">SCE FUTBOL<small>⚽ 3.0</small></div>
+      <div class="fp-champ">${champ?`🏆 Campeón de Liga: ${esc(teamById(s,champ.id).name)}${champ.id===c.teamId?' · ¡Has ganado la liga, míster!':''}`:''}</div>
+      <button class="fp-next" id="finNext">⚽ <span class="rojo">S</span>eguir</button>
+    </div>
+  </div>`;
+  document.querySelectorAll('[data-fpscroll]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const [id,dir] = btn.getAttribute('data-fpscroll').split(':');
+      const el = document.getElementById(id);
+      if (el) el.scrollBy({top:Number(dir)*el.clientHeight*.8,behavior:'smooth'});
+    });
+  });
   document.getElementById('finNext').addEventListener('click', ()=>{
     if (c.newsFlash){ c.newsFlash=false; touch(); renderNoticias(c.mode,'mercado'); return; }
     backFn();
