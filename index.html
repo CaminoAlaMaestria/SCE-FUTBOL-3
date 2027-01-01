@@ -461,6 +461,13 @@
   .ta-btn:disabled{opacity:.45;cursor:default}
   .ta-btn .rojo{color:#d00}
   .ta-back{align-self:flex-end;flex:none;width:22%}
+  .ta-preset{flex:none;font-weight:900;font-size:1.9cqh;padding:.35cqh;background:linear-gradient(#f4f4f4,#a8a8a8);border:2px outset #fff;cursor:pointer;font-family:inherit}
+  .ta-preset.on{background:linear-gradient(#ffe58a,#e8c832);border-style:inset}
+  .ta-modal{position:absolute;inset:8% 12%;z-index:20;background:#c8c8c8;border:3px outset #fff;padding:2cqh;display:flex;flex-direction:column;gap:1cqh}
+  .ta-modal h3{margin:0;text-align:center;font-size:2.6cqh}
+  .ta-modal p{margin:0;font-size:2cqh;text-align:center}
+  .ta-modal textarea{flex:1;min-height:0;font-size:1.7cqh;font-family:monospace}
+  .ta-modal .row{display:flex;gap:1cqw}.ta-modal button{flex:1;font-weight:900;font-size:2.1cqh;padding:.7cqh;cursor:pointer;font-family:inherit}
 
   /* Menú interior Manager (captura Rafa 2027-01-01) */
   .mgr-screen{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:#a8a8a8;padding:4px 6px;font-family:Arial,Helvetica,sans-serif;color:#111;overflow:hidden;container-type:size;user-select:none;-webkit-user-select:none}
@@ -1234,7 +1241,7 @@ function renderCover(){
       </div>
     </div>
     <div class="cover-foot">⚽ LIGA TEMPORADA 3&nbsp;&nbsp;<b>SHADOW</b> <i>CODES</i> ESTUDIO&nbsp;&nbsp;LIGA TEMPORADA 3 ⚽</div>
-    <div class="cover-ver">ver. 3.21</div>
+    <div class="cover-ver">ver. 3.22</div>
   </div>`;
   document.getElementById('mHistoria').addEventListener('click', ()=>renderHistoria());
   document.getElementById('mBase').addEventListener('click', ()=>renderBaseDatos());
@@ -3146,6 +3153,15 @@ function renderAlineacion(mode){
    resaltada al clicar, editable arrastrando o tocando destino. Lo guardado
    en c.tacticPos se refleja en el campo de Alineación. */
 let taWork = null; /* edición en curso hasta Finalizar/Cancelar */
+/* Predefinidas de serie (las que ajuste Rafa y nos pase en JSON se pegan
+   aquí por dorsal 1-11). En su móvil, Guardar como predefinida también
+   las deja en localStorage para verlas ya como serie. */
+const PRESET_TACTICS = {};
+function presetTactic(formation){
+  try{ const local=JSON.parse(localStorage.getItem('sce3-preset-tactics')||'{}');
+    if (local[formation]) return local[formation]; }catch(e){}
+  return PRESET_TACTICS[formation] || null;
+}
 function tacticDefaults(s, c){
   const xi = userXI(s,c).slice().sort((a,b)=>POS_ORDER[a.pos]-POS_ORDER[b.pos]||b.level-a.level);
   const need = FORMATIONS[c.formation] || FORMATIONS['4-4-2'];
@@ -3162,6 +3178,12 @@ function tacticDefaults(s, c){
               y0:y<50?0:50, y1:y<50?50:100 } };
     });
   });
+  const preset = presetTactic(c.formation);
+  if (preset && Array.isArray(preset.positions)){
+    xi.forEach((p,i)=>{ const pp=preset.positions[i];
+      if (pp && pp.def && pp.atk) pos[p.id]=JSON.parse(JSON.stringify(
+        {def:pp.def, atk:pp.atk, zone:pp.zone||pos[p.id].zone})); });
+  }
   return pos;
 }
 function renderTacticas(mode){
@@ -3235,6 +3257,7 @@ function renderTacticas(mode){
         </table></div>
         <div class="ta-train"><h4>Entrenamiento específico</h4><div class="redbar" id="taRedbar" title="Intensidad total: derecha 100%, izquierda descanso"><i id="taRedFill" style="width:${trainTotal(w.train)}%"></i><b id="taRedBall" style="left:${trainTotal(w.train)}%">⚽</b><span id="taRedVal">${Math.round(trainTotal(w.train))}%</span></div>
           <div class="ta-cols">${trainCol('def','DEFENSA')}${trainCol('med','MEDIOCAMPO')}${trainCol('del','DELANTERA')}</div>
+          <button class="ta-preset${w.preset?' on':''}" id="taPreset">${w.preset?'💾 Guardar como predefinida '+w.formation:'⚙ Preparar predefinida '+w.formation}</button>
         </div>
       </section>
       <section class="ta-right">
@@ -3252,7 +3275,7 @@ function renderTacticas(mode){
         </div>
         <div class="ta-btnrow">
           <button class="ta-btn" id="taSave">💾 <span class="rojo">G</span>rabar táctica</button>
-          <button class="ta-btn" id="taLoad" ${c.tacticSaved?'':'disabled'}>📂 <span class="rojo">C</span>argar táctica</button>
+          <button class="ta-btn" id="taLoad">📂 <span class="rojo">C</span>argar táctica</button>
         </div>
         <button class="ta-btn ta-back" id="taBack">↩ <span class="rojo">V</span>olver</button>
       </section>
@@ -3375,22 +3398,72 @@ function renderTacticas(mode){
   document.getElementById('taFinish').addEventListener('click', ()=>{
     commit(); taWork=null; toast('Táctica finalizada'); renderTacticas(mode);
   });
+  document.getElementById('taPreset').addEventListener('click', ()=>{
+    if (!w.preset){
+      /* Preparar predefinida: parte de la de serie actual de esta
+         formación para ajustarla a mano (defensa, ataque y zonas). */
+      w.preset=true; w.pos=tacticDefaults(s,c); w.sel=null; w.dirty=true;
+      toast('Predefinida '+w.formation+': mueve dorsales y zonas, luego Guardar como predefinida');
+      renderTacticas(mode); return;
+    }
+    const data={ formation:w.formation, positions:xi.map((p,i)=>({
+      n:i+1, pos:p.pos, def:w.pos[p.id].def, atk:w.pos[p.id].atk,
+      zone:zoneOf(p) })) };
+    const json=JSON.stringify(data);
+    try{ const local=JSON.parse(localStorage.getItem('sce3-preset-tactics')||'{}');
+      local[w.formation]=data;
+      localStorage.setItem('sce3-preset-tactics', JSON.stringify(local)); }catch(e){}
+    commit(); w.preset=false; w.dirty=false;
+    if (navigator.clipboard) navigator.clipboard.writeText(json).catch(()=>{});
+    const modal=document.createElement('div'); modal.className='ta-modal';
+    modal.innerHTML=`<h3>Predefinida ${w.formation} guardada</h3>
+      <p>Copia este texto y pásamelo para dejarla de serie para todos:</p>
+      <textarea readonly>${esc(json)}</textarea>
+      <div class="row"><button id="taCopy">Copiar</button><button id="taClose">Cerrar</button></div>`;
+    screen.appendChild(modal);
+    modal.querySelector('#taCopy').addEventListener('click', ()=>{
+      const ta=modal.querySelector('textarea'); ta.select();
+      if (navigator.clipboard) navigator.clipboard.writeText(json).catch(()=>{});
+      try{ document.execCommand('copy'); }catch(e){}
+      toast('Copiado: pégamelo en el chat'); });
+    modal.querySelector('#taClose').addEventListener('click', ()=>renderTacticas(mode));
+  });
   document.getElementById('taSave').addEventListener('click', ()=>{
+    const name=(prompt('Nombre para tu táctica (no toca la predefinida de serie):','Mi '+w.formation)||'').trim();
+    if (!name) return;
+    if (/^predefinida/i.test(name)){ toast('Ese nombre es de la de serie, pon otro'); return; }
     commit();
-    c.tacticSaved={ formation:c.formation, posMode:c.posMode, train:{...c.train},
+    if (!Array.isArray(c.tacticSavedList)) c.tacticSavedList =
+      c.tacticSaved ? [{name:'Mi táctica', ...c.tacticSaved}] : [];
+    const entry={ name, formation:c.formation, posMode:c.posMode, train:{...c.train},
       lineup:c.lineup.slice(), bench:(c.bench||[]).slice(),
       tacticPos:JSON.parse(JSON.stringify(c.tacticPos)) };
-    touch(); taWork=null; toast('Táctica grabada'); renderTacticas(mode);
+    const ix=c.tacticSavedList.findIndex(t=>t.name.toLowerCase()===name.toLowerCase());
+    if (ix>=0 && !confirm('Ya tienes «'+name+'». ¿Sustituirla?')) return;
+    if (ix>=0) c.tacticSavedList[ix]=entry; else c.tacticSavedList.push(entry);
+    c.tacticSaved=entry;
+    touch(); taWork=null; toast('Táctica «'+name+'» grabada'); renderTacticas(mode);
   });
   const loadBtn=document.getElementById('taLoad');
   if (loadBtn) loadBtn.addEventListener('click', ()=>{
-    const t=c.tacticSaved; if(!t) return;
+    if (!Array.isArray(c.tacticSavedList)) c.tacticSavedList =
+      c.tacticSaved ? [{name:'Mi táctica', ...c.tacticSaved}] : [];
+    const opts=['0. Predefinida '+w.formation+' (de serie)']
+      .concat(c.tacticSavedList.map((t,i)=>(i+1)+'. '+t.name+' ('+t.formation+')'));
+    const pick=prompt('Cargar táctica:\n'+opts.join('\n')+'\nEscribe el número:','0');
+    if (pick===null) return;
+    const n=parseInt(pick,10);
+    if (n===0){
+      w.pos=tacticDefaults(s,c); w.sel=null; w.dirty=true;
+      toast('Predefinida '+w.formation+' cargada'); renderTacticas(mode); return;
+    }
+    const t=c.tacticSavedList[n-1]; if(!t){ toast('Ese número no existe'); return; }
     c.formation=t.formation; c.posMode=t.posMode; c.train=normalizeTrain(t.train);
     c.lineup=t.lineup.filter(id=>playerById(s,id));
     c.bench=(t.bench||[]).filter(id=>playerById(s,id));
     if (t.tacticPos) c.tacticPos=JSON.parse(JSON.stringify(t.tacticPos));
     if (c.lineup.length!==11 || extCount(c.lineup.map(id=>playerById(s,id).player))>MAX_EXT) autoLineup(s,c);
-    touch(); taWork=null; toast('Táctica cargada'); renderTacticas(mode);
+    touch(); taWork=null; toast('Táctica «'+t.name+'» cargada'); renderTacticas(mode);
   });
   document.getElementById('taBack').addEventListener('click', ()=>{
     if (w.dirty) restoreSnap();
