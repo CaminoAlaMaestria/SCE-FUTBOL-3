@@ -207,6 +207,22 @@
   .news .it { padding:.45rem .3rem; border-bottom:1px dotted #999; }
   .news .it:nth-child(even) { background:#e8e8e8; }
   .news .mine { color:#0a5c2e; font-weight:700; }
+  .nw-wrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:1cqh 0}
+  .nw-paper{background:#f4f4f4;border:3px outset #eee;box-shadow:6px 6px 0 rgba(0,0,0,.35);width:min(72cqw,900px);height:100%;display:flex;flex-direction:column;padding:1.2cqh 2cqw;box-sizing:border-box}
+  .nw-logo{font-size:6.2cqh;font-weight:900;font-style:italic;line-height:1;white-space:nowrap}
+  .nw-logo .r{color:#e30613}.nw-logo .g{color:#4c9a06}
+  .nw-jor{color:#666;font-style:italic;font-size:2cqh;border-bottom:2px solid #7fb6d9;padding:.4cqh 0}
+  .nw-list{flex:1;overflow-y:auto;background:#fff;border:2px inset #ccc;margin:1cqh 0;padding:.6cqh 1cqw;font-size:2.3cqh;line-height:1.4;min-height:0}
+  .nw-list .it{padding:.7cqh .4cqw;border-bottom:1px dotted #bbb}
+  .nw-list .it:nth-child(even){background:#e8e8e8}
+  .nw-list .mine{color:#0a5c2e;font-weight:700}
+  .nw-tabs{display:flex;gap:.6cqw;align-items:center}
+  .nw-tabs button{background:#7fb6d9;border:2px outset #cfe8f7;font-weight:800;font-size:2.2cqh;padding:.7cqh 1.2cqw;cursor:pointer;font-family:inherit}
+  .nw-tabs button.selg{background:#2743c7;color:#fff}
+  .nw-tabs .sp{flex:1}
+  .nw-tabs .rojo{color:#d00}
+  .nw-tabs .volver{background:linear-gradient(#f2f2f2,#c9c9c9);padding:.7cqh 2.4cqw}
+  .buy-pending{background:#fff3cd;border:3px outset #ffe08a;color:#5c4300;font-weight:800;padding:.6rem;margin:.5rem 0}
   .bigscore { display:flex; align-items:center; justify-content:center; gap:.8rem; background:#111; color:#fff;
     padding:.7rem .4rem; font-weight:900; text-align:center; }
   .bigscore .sc { background:#c22; font-size:1.8rem; padding:.15rem .7rem; }
@@ -1208,11 +1224,13 @@ function priceOf(p){ return Math.max(5, Math.round(Math.pow(Math.max(0,p.level-4
 function resolveMarket(s, c, round){
   // Respuesta a ofertas de compra: llega en Noticias la jornada siguiente
   const pending = c.pendingOffers || [];
+  let answered = 0;
   c.pendingOffers = [];
   for (const off of pending){
     const f = playerById(s, off.pid);
     if (!f || f.team.id===c.teamId) continue;
     const cost = off.amount*1000000;
+    answered++;
     const accept = off.clause || off.amount >= off.price*(0.9+Math.random()*0.25);
     if (accept && cost<=c.money){
       c.money -= cost; c.weekCompras = (c.weekCompras||0)+cost;
@@ -1233,6 +1251,8 @@ function resolveMarket(s, c, round){
     c.listed[pid].bestOffer = best;
     addNews(c,'mercado',`En la jornada ${round+1}, la mejor oferta por ${f.player.name} es de ${best} millones. Puedes aceptarla o rechazarla en Vender.`, true);
   }
+  if (answered) c.newsFlash = true; // tras el partido, Noticias sale sola con la respuesta
+  return answered;
 }
 function finishRound(s, c, userResult){
   const round = Math.min(c.round, 38);
@@ -1486,7 +1506,7 @@ function renderCover(){
       </div>
     </div>
     <div class="cover-foot">⚽ LIGA TEMPORADA 3&nbsp;&nbsp;<b>SHADOW</b> <i>CODES</i> ESTUDIO&nbsp;&nbsp;LIGA TEMPORADA 3 ⚽</div>
-    <div class="cover-ver">ver. 3.50</div>
+    <div class="cover-ver">ver. 3.51</div>
   </div>`;
   document.getElementById('mHistoria').addEventListener('click', ()=>renderHistoria());
   document.getElementById('mBase').addEventListener('click', ()=>renderBaseDatos());
@@ -3184,23 +3204,30 @@ function renderResultados(mode, round){
 }
 function renderNoticias(mode, tab){
   const s = slot(); const c = s[mode];
+  const team = teamById(s,c.teamId);
+  const f = c.finished?null:userFixture(c);
   const items = c.news.filter(n=>n.tab===tab);
-  $app.innerHTML = `${topbar(modeLabel(mode),s,c)}
-    <div class="panel"><h3 style="font-size:1.5rem"><span style="color:#c22">SCE FUTBOL</span>
-      <span style="color:#4c7d05">News</span></h3>
-      <p class="note" style="margin:0 0 .5rem">jornada ${Math.min(c.round,38)}</p>
-      <div class="news">${items.map(n=>`<div class="it ${n.mine?'mine':''}">${esc(n.text)}</div>`).join('') ||
+  $app.innerHTML = `<div class="mgr-screen">
+    <div class="t3-head"><div class="t3-mode">⚽ ${modeLabel(mode).replace('Liga ','Liga<br>')}</div>
+      <div class="t3-vs"><div>${esc(f?teamById(s,f.h).city:team.city)}</div><div>${esc(f?teamById(s,f.a).city:'—')}</div></div>
+      <div class="t3-jor"><b>JORNADA</b><span>${Math.min(c.round,38)}</span></div></div>
+    <div class="nw-wrap"><div class="nw-paper">
+      <div class="nw-logo"><span class="r">SCE FUTBOL</span>⚽<span class="g">News</span></div>
+      <div class="nw-jor">jornada ${Math.min(c.round,38)}</div>
+      <div class="nw-list">${items.map(n=>`<div class="it ${n.mine?'mine':''}">${esc(n.text)}</div>`).join('') ||
         '<div class="it">Sin noticias en este apartado.</div>'}</div>
-      <div class="chips" style="margin:.7rem 0 0">
+      <div class="nw-tabs">
         <button data-ntab="mercado" class="${tab==='mercado'?'selg':''}">🔴 Mercado</button>
-        <button data-ntab="sanciones" class="${tab==='sanciones'?'selg':''}">🟥 Sanciones</button>
-        <button data-ntab="lesiones" class="${tab==='lesiones'?'selg':''}">🩹 Lesiones</button>
-      </div></div>
-    <div class="backrow"><button class="btn" id="nBack">↩ Volver</button></div>`;
+        <button data-ntab="sanciones" class="${tab==='sanciones'?'selg':''}">⚫ Sanciones</button>
+        <button data-ntab="lesiones" class="${tab==='lesiones'?'selg':''}">⚫ Lesiones</button>
+        <span class="sp"></span>
+        <button class="volver" id="nBack"><span class="rojo">V</span>olver</button>
+      </div>
+    </div></div>
+  </div>`;
   document.querySelectorAll('[data-ntab]').forEach(b=>b.addEventListener('click', ()=>renderNoticias(mode, b.getAttribute('data-ntab'))));
   document.getElementById('nBack').addEventListener('click', ()=>renderHub(mode));
 }
-
 /* ---------- Entrenador: alineación, tácticas, rival ---------- */
 let selPlayer = null;
 function shortPlayerName(name){
@@ -3920,11 +3947,14 @@ function renderComprar(mode){
     return { ...m, player:f.player, team:f.team };
   }).filter(Boolean);
   const sel = items.find(x=>x.pid===buySel);
+  const pendingOff = (c.pendingOffers||[])[0] || null;
   $app.innerHTML = `${topbar(modeLabel(mode),s,c)}
     <div class="titlebar" style="background:linear-gradient(#c22,#800);border-bottom-color:#500">COMPRAR UN JUGADOR</div>
     <div class="panel">
       <p><b>Disponible:</b> ${fmtPts(c.money)} · Pulsa un jugador y haz tu oferta en millones.
       Pagando la cláusula (precio × 1,5) el fichaje es seguro.</p>
+      ${pendingOff?`<div class="buy-pending">🤝 Oferta en negociación por ${esc(pendingOff.playerName||'un jugador')} (${pendingOff.amount} millones).
+        No puedes hacer más ofertas hasta la semana siguiente: la respuesta saldrá en <b>Noticias</b> después del partido.</div>`:''}
       ${playerViewTabHTML()}
       ${posLegendHTML()}
       ${items.map(x=>`<button class="${prowCls(c,x.player)} ${buySel===x.pid?'sel':''}" data-buy="${x.pid}">
@@ -3939,8 +3969,8 @@ function renderComprar(mode){
           <input class="val red" id="offerVal" type="number" inputmode="numeric" min="0" max="9999" step="1" value="${buyOffer}" aria-label="Escribir oferta en millones" title="Toca para escribir la oferta">
           <span class="pm"><button id="offerUp">▲</button><button id="offerDown">▼</button></span></div>
         <div class="backrow" style="margin:.4rem 0 0">
-          <button class="btn primary" id="offerGo">🤝 Hacer oferta</button>
-          <button class="btn" id="offerClause">Pagar cláusula</button>
+          <button class="btn primary" id="offerGo" ${pendingOff?'disabled':''}>🤝 Hacer oferta</button>
+          <button class="btn" id="offerClause" ${pendingOff?'disabled':''}>Pagar cláusula</button>
         </div></div>`:''}
       <div class="backrow" style="margin:.6rem 0 0"><button class="btn" id="buyRefresh">🔄 Ver otros jugadores</button></div>
     </div>
@@ -3965,13 +3995,15 @@ function renderComprar(mode){
     const cost = amount*1000000;
     if (cost>c.money){ toast('No tienes tanto dinero disponible'); return; }
     c.pendingOffers = c.pendingOffers || [];
-    if (c.pendingOffers.some(o=>o.pid===sel.pid)){ toast('Ya hay una oferta realizada por '+sel.player.name); return; }
-    c.pendingOffers.push({ pid:sel.pid, amount, price:sel.price, clause:!!sure });
+    if (c.pendingOffers.length){ toast('Ya tienes una oferta en negociación. No puedes hacer más ofertas hasta la semana siguiente.'); return; }
+    c.pendingOffers.push({ pid:sel.pid, amount, price:sel.price, clause:!!sure,
+      playerName:sel.player.name, teamName:sel.team.name, round:Math.min(c.round,38) });
     addNews(c,'mercado',`En la jornada ${Math.min(c.round,38)}, has realizado una oferta de ${amount} millones por ${sel.player.name} (${sel.team.name}). El club la estudiará.`, true);
     buySel = null; touch();
-    openModal(`<div class="mt">Comprar un jugador</div><div class="mb">
-      <p>La oferta está realizada. El club la estudiará.</p>
-      <p>La respuesta llegará en <b>Noticias</b> la jornada siguiente.</p>
+    openModal(`<div class="mt">SCE Fútbol - COMPRAR JUGADOR</div><div class="mb" style="text-align:center">
+      <p class="att">TU CLUB ESTA NEGOCIANDO LA COMPRA DE</p>
+      <p><b>${esc(sel.player.name)}</b></p>
+      <p class="att">(Espere noticias la próxima jornada)</p>
       <div class="backrow" style="margin:.6rem 0 0"><button class="btn primary" id="offerOk">Ok</button></div></div>`);
     document.getElementById('offerOk').addEventListener('click', ()=>{ closeModal(); renderComprar(mode); });
   };
@@ -4388,7 +4420,10 @@ function showFinal(s, c, m, econ, backFn){
         <div><b>${esc(A.name)}</b><div class="news">${goalsOf(A.id)}${cardsOf(A.id)}</div></div>
       </div></div>
     <div class="backrow"><button class="btn primary big" id="finNext">Seguir ▸</button></div>`;
-  document.getElementById('finNext').addEventListener('click', backFn);
+  document.getElementById('finNext').addEventListener('click', ()=>{
+    if (c.newsFlash){ c.newsFlash=false; touch(); renderNoticias(c.mode,'mercado'); return; }
+    backFn();
+  });
   window.scrollTo(0,0);
 }
 /* ============================================================
