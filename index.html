@@ -2496,10 +2496,10 @@ function renderHub(mode){
     middle = `<div class="panel" style="text-align:center">
       <p>🕹️ Juega tú cada partido con el joystick.<br>Posición actual: <b>${myPos}º</b></p></div>`;
   }
-  if (mode==='manager'){
+  if (mode!=='__none__'){
     const hb=(id,art,nm)=>`<button class="mgr-btn" id="${id}"><span class="art">${art}</span><span class="nm">${nm}</span></button>`;
     $app.innerHTML = `<div class="mgr-screen">
-      <div class="t3-head"><div class="t3-mode">⚽ Liga<br>Manager</div>
+      <div class="t3-head"><div class="t3-mode">⚽ ${modeLabel(mode).replace('Liga ','Liga<br>')}</div>
         <div class="t3-vs"><div>${esc(f?teamById(s,f.h).city:team.city)}</div><div>${esc(f?teamById(s,f.a).city:'—')}</div></div>
         <div class="t3-jor"><b>JORNADA</b><span>${Math.min(c.round,38)}</span></div></div>
       <div class="mgr-main">
@@ -2508,12 +2508,22 @@ function renderHub(mode){
           <div class="who">${esc(team.name)} · ${myPos}º</div></div>
           <div class="crest">${crestSVG(team,64)}</div></div>
         <div class="mgr-clas">${hb('hClasif','📊','CLASIFICACION')}${hb('hResultados','🏟️','RESULTADOS')}</div>
-        <div class="mgr-box mgr-ent"><h3>ENTRENADOR</h3><div class="mgr-btns c3">
+        ${mode==='arcade'?`<div class="mgr-box mgr-ent"><h3>LIGA ARCADE</h3><div class="mgr-btns c2">
+          ${hb('hAlineacion','👥','ALINEACION')}${hb('hTacticas','📋','TACTICAS')}</div></div>
+        <div class="mgr-box mgr-fic"><h3>POSICION</h3><div class="mgr-btns c2">
+          ${hb('hClasif2','📊',myPos+'º CLASIFICADO')}${hb('hRival','🔭','VER RIVAL')}</div></div>
+        <div class="mgr-box mgr-fin"><h3>PARTIDO</h3><div class="mgr-btns c2">
+          ${hb('hNoticias2','📰','NOTICIAS')}${hb('hGrabar2','💾','GRABAR')}</div></div>`
+        :`<div class="mgr-box mgr-ent"><h3>ENTRENADOR</h3><div class="mgr-btns c3">
           ${hb('hAlineacion','👥','ALINEACION')}${hb('hTacticas','📋','TACTICAS')}${hb('hRival','🔭','VER RIVAL')}</div></div>
-        <div class="mgr-box mgr-fic"><h3>FICHAJES</h3><div class="mgr-btns c2">
+        ${mode==='manager'?`<div class="mgr-box mgr-fic"><h3>FICHAJES</h3><div class="mgr-btns c2">
           ${hb('hComprar','🛒','COMPRAR')}${hb('hVender','💼','VENDER')}</div></div>
         <div class="mgr-box mgr-fin"><h3>FINANZAS</h3><div class="mgr-btns c2">
-          ${hb('hCaja','🧾','CAJA')}${hb('hDecisiones','🏛️','DECISIONES')}</div></div>
+          ${hb('hCaja','🧾','CAJA')}${hb('hDecisiones','🏛️','DECISIONES')}</div></div>`
+        :`<div class="mgr-box mgr-fic"><h3>EQUIPO</h3><div class="mgr-btns c2">
+          ${hb('hClasif2','📊',myPos+'º CLASIFICADO')}${hb('hNoticias2','📰','NOTICIAS')}</div></div>
+        <div class="mgr-box mgr-fin"><h3>LIGA</h3><div class="mgr-btns c2">
+          ${hb('hGrabar2','💾','GRABAR')}${hb('hMenu2','▦','MENU')}</div></div>`}`}
       </div>
       ${c.finished?`<div class="mgr-finished">🏁 Temporada terminada · Campeón: ${esc(teamById(s,rows[0].id).name)} · Tú: ${myPos}º <button class="mgr-btn" id="hNewSeason" style="width:auto"><span class="nm">▶ Nueva temporada</span></button></div>`:''}
       ${rafa1Button(s,c)}
@@ -2556,7 +2566,7 @@ function renderHub(mode){
   on('hDecisiones', ()=>renderDecisiones(mode));
   on('hClasif', ()=>renderClasif(mode));
   on('hResultados', ()=>renderResultados(mode, Math.max(1,Math.min(c.round-1,38)) || 1));
-  on('hMenu', renderCover);
+  on('hMenu', renderCover); on('hMenu2', renderCover); on('hClasif2', ()=>renderClasif(mode)); on('hNoticias2', ()=>renderNoticias(mode,'mercado')); on('hGrabar2', ()=>renderSlots(()=>renderHub(mode)));
   on('hGrabar', ()=>renderSlots(()=>renderHub(mode)));
   on('hNoticias', ()=>renderNoticias(mode,'mercado'));
   on('hJugar', ()=>playRound(mode));
