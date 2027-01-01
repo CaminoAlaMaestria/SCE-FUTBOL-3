@@ -670,6 +670,32 @@
   .de-back{justify-self:end;width:15cqw;background:linear-gradient(#f4f4f4,#b8b8b8);border:2px outset #fff;
     font-weight:900;font-style:italic;font-size:2.4cqh;padding:.8cqh;cursor:pointer;font-family:inherit}
   .de-back .rojo{color:#d00}
+  /* Caja semanal temporada 3 (captura Rafa 2027-01-01) */
+  .cj-table{display:grid;grid-template-columns:1fr 1fr;border:3px outset #eee;background:#c8c8c8}
+  .cj-col{display:flex;flex-direction:column;min-width:0}
+  .cj-col+.cj-col{border-left:2px solid #888}
+  .cj-h{background:linear-gradient(#a8d400,#7fae00);color:#ffe600;text-align:center;font-weight:900;
+    font-size:3cqh;padding:.5cqh;text-shadow:1px 1px 0 #4a6400;letter-spacing:.05em}
+  .cj-row{display:grid;grid-template-columns:1fr 46%;align-items:center;gap:1cqw;
+    padding:.55cqh 1cqw;border-top:1px solid #999;font-weight:900;font-size:2.45cqh}
+  .cj-row b{text-align:right;white-space:nowrap;overflow:hidden}
+  .cj-row span{background:#fff;text-align:center;padding:.25cqh .4cqw;white-space:nowrap;overflow:hidden}
+  .cj-row span.rojo{color:#e30613}
+  .cj-total{margin-top:auto;background:#a9c6e8;display:grid;grid-template-columns:1fr 46%;
+    align-items:center;gap:1cqw;padding:.6cqh 1cqw;border-top:4px solid #2e4a9e;font-weight:900}
+  .cj-total b{color:#fff;font-size:3cqh;text-align:center}
+  .cj-total span{background:#7aa7d9;text-align:center;font-size:2.9cqh;padding:.3cqh;white-space:nowrap;overflow:hidden}
+  .cj-total span.rojo{background:#fff;color:#e30613}
+  .cj-balance{border:3px outset #eee;width:36cqw;background:#fff}
+  .cj-balance .t{background:#000;color:#fff;text-align:center;font-weight:900;font-size:2.8cqh;
+    padding:.4cqh;letter-spacing:.08em}
+  .cj-balance .r{display:grid;grid-template-columns:42% 1fr;text-align:center;font-weight:900;font-size:2.5cqh}
+  .cj-balance .r b{padding:.4cqh;color:#666}
+  .cj-balance .r span{padding:.4cqh;background:#e8e8e8;white-space:nowrap;overflow:hidden}
+  .cj-balance .r.azul{background:#7aa7d9}.cj-balance .r.azul b{color:#111}
+  .cj-balance .r.azul span{background:#a9c6e8}
+  .cj-balance .r.gris{background:#c8d8ea}.cj-balance .r.gris b{color:#111}
+  .cj-balance .r.gris span{background:#fff}
 </style>
 
 <!-- PWA instalable: pantalla completa sin barra del navegador -->
@@ -1415,7 +1441,7 @@ function renderCover(){
       </div>
     </div>
     <div class="cover-foot">⚽ LIGA TEMPORADA 3&nbsp;&nbsp;<b>SHADOW</b> <i>CODES</i> ESTUDIO&nbsp;&nbsp;LIGA TEMPORADA 3 ⚽</div>
-    <div class="cover-ver">ver. 3.47</div>
+    <div class="cover-ver">ver. 3.48</div>
   </div>`;
   document.getElementById('mHistoria').addEventListener('click', ()=>renderHistoria());
   document.getElementById('mBase').addEventListener('click', ()=>renderBaseDatos());
@@ -3988,27 +4014,62 @@ function renderVender(mode){
 }
 function renderCaja(mode){
   const s = slot(); const c = s[mode];
-  $app.innerHTML = `${topbar(modeLabel(mode),s,c)}
-    <div class="titlebar blue">🧾 CAJA</div>
-    <div class="panel">
-      <div class="kv"><b>DISPONIBLE</b><span>${fmtPts(c.money)}</span></div>
-      <div class="kv"><b>CRÉDITO ACTUAL</b><span>${fmtPts(c.credit)}${c.credit>0?` · a devolver en ${c.creditWeeks} semanas`:''}</span></div>
-      <p class="note">Ingresos: taquilla y abonos, publicidad, retransmisión TV y venta de jugador.
-      Pagos: gastos generales, primas, intereses, devolución de crédito y compra de jugador.</p>
-      <h3 style="margin-top:.8rem">Caja semanal</h3>
-      ${c.caja.length?`<table class="grid"><tr><th>Jor.</th><th>Ingresos</th><th>Pagos</th><th>Balance</th><th>Disponible</th><th>Crédito</th><th>Caja</th><th>Balance</th></tr>
-        ${c.caja.map(x=>{ const ing=(x.gate||0)+(x.abonos||0)+(x.boards||0)+(x.tv||0)+(x.ventas||0);
-          const pag=(x.wages||0)+(x.prima||0)+(x.intereses||0)+(x.creditPay||0)+(x.compras||0);
-          return `<tr><td class="n">${x.round}</td><td class="n">${fmtNum(ing)}</td>
-          <td class="n">-${fmtNum(pag)}</td><td class="n">${x.net>=0?'+':''}${fmtNum(x.net)}</td>
-          <td class="pts">${fmtNum(x.balance)}</td><td class="n">${fmtNum(x.credit||0)}</td>
-          <td class="n">${fmtNum(x.balance-(x.credit||0))}</td></tr>`; }).join('')}</table>`
-        :'<p class="note">Aún no hay movimientos. La taquilla y las vallas solo entran cuando juegas en casa.</p>'}
+  const team = teamById(s,c.teamId);
+  const f = c.finished?null:userFixture(c);
+  const rows = computeTable(s,c);
+  const posOf = id=>{ const r=rows.find(x=>x.id===id); return r?r.pos:'—'; };
+  const home = f?teamById(s,f.h):team, away = f?teamById(s,f.a):null;
+  const x = (c.caja&&c.caja[0]) || {gate:0,abonos:0,boards:0,tv:0,ventas:0,wages:0,prima:0,
+    intereses:0,creditPay:0,compras:0,net:0,balance:c.money,credit:c.credit};
+  const ing = (x.gate||0)+(x.abonos||0)+(x.boards||0)+(x.tv||0)+(x.ventas||0);
+  const pag = (x.wages||0)+(x.prima||0)+(x.intereses||0)+(x.creditPay||0)+(x.compras||0);
+  const cajaAnt = (c.caja&&c.caja[0]) ? x.balance-(x.net||0) : c.money;
+  const creditoAnt = (c.caja&&c.caja[0]) ? (x.credit||0)+(x.creditPay||0) : c.credit;
+  const fila = (lab,val,rojo)=>`<div class="cj-row"><b>${lab}</b><span class="${rojo?'rojo':''}">${fmtPts(val)}</span></div>`;
+  $app.innerHTML = `<div class="mgr-screen">
+    <div class="t3-head"><div class="t3-mode">⚽ ${modeLabel(mode).replace('Liga ','Liga<br>')}</div>
+      <div class="t3-vs"><div>${esc(home.city)}</div><div>${esc(away?away.city:'—')}</div></div>
+      <div class="t3-jor"><b>JORNADA</b><span>${Math.min(c.round,38)}</span></div></div>
+    <div class="de-title">TABLA DE CAJA SEMANAL</div>
+    <div class="de-main">
+      <div class="de-top">
+        <div class="de-team"><div class="crestbox">${crestSVG(team,64)}</div>
+          <div class="box"><div class="pos">${posOf(c.teamId)}</div><div class="city">${esc(team.city)}</div></div></div>
+        <div class="de-money">
+          <div class="de-kv"><b>CAJA SEMANA ANTERIOR</b><span>${fmtPts(cajaAnt)}</span></div>
+          <div class="de-kv"><b>CREDITO SEMANA ANT.</b><span>${fmtPts(creditoAnt)}</span></div>
+        </div>
+      </div>
+      <div class="cj-table">
+        <div class="cj-col"><div class="cj-h">INGRESOS</div>
+          ${fila('TAQUILLA Y ABONOS',(x.gate||0)+(x.abonos||0))}
+          ${fila('PUBLICIDAD',x.boards||0)}
+          ${fila('RETRANSMISION TV',x.tv||0)}
+          ${fila('VENTA DE JUGADOR',x.ventas||0)}
+          <div class="cj-total"><b>TOTAL</b><span>${fmtPts(ing)}</span></div>
+        </div>
+        <div class="cj-col"><div class="cj-h">PAGOS</div>
+          ${fila('GASTOS GENERALES',x.wages||0,true)}
+          ${fila('PRIMAS',x.prima||0,true)}
+          ${fila('INTERESES',x.intereses||0,true)}
+          ${fila('DEVOLUCION CREDITO',x.creditPay||0,true)}
+          ${fila('COMPRA DE JUGADOR',x.compras||0,true)}
+          <div class="cj-total"><b>TOTAL</b><span class="rojo">${fmtPts(pag)}</span></div>
+        </div>
+      </div>
+      <div class="de-foot">
+        <div class="de-logo">SCE FUTBOL<small>⚽ 3.0</small></div>
+        <div class="cj-balance"><div class="t">BALANCE</div>
+          <div class="r"><b>DISPONIBLE</b><span>${fmtPts(c.money)}</span></div>
+          <div class="r azul"><b>CREDITO</b><span>${fmtPts(c.credit)}</span></div>
+          <div class="r gris"><b>CAJA</b><span>${fmtPts(c.money-c.credit)}</span></div>
+        </div>
+        <button class="de-back" id="cajaBack">↩ <span class="rojo">V</span>olver</button>
+      </div>
     </div>
-    <div class="backrow"><button class="btn" id="cajaBack">↩ Volver</button>
-      <button class="btn" id="cajaDec">🏛️ Decisiones</button></div>`;
+  </div>`;
   document.getElementById('cajaBack').addEventListener('click', ()=>renderHub(mode));
-  document.getElementById('cajaDec').addEventListener('click', ()=>renderDecisiones(mode));
+  window.scrollTo(0,0);
 }
 function renderDecisiones(mode){
   const s = slot(); const c = s[mode];
