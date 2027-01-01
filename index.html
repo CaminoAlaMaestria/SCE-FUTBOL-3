@@ -412,7 +412,9 @@
   .ta-team .mbar i{display:block;height:100%;background:#ff8c00}
   .ta-team .crestbox{background:#fff;display:grid;place-items:center;padding:.4cqh 1cqw}
   .ta-tablewrap{flex:none;border:2px inset #888}
-  .ta-table{font-size:2.05cqh}
+  .ta-table{font-size:1.95cqh}
+  .ta-table th,.ta-table td{padding:2px 1px;text-overflow:clip}
+  .ta-table .t3-st,.ta-table .t3-num,.ta-table .t3-dem{overflow:visible}
   .ta-train{flex:1;min-height:0;display:flex;flex-direction:column;border:2px outset #eee;background:#c8c8c8}
   .ta-train h4{margin:0;background:#0000c8;color:#fff;text-align:center;font-size:2.3cqh;padding:.4cqh}
   .ta-train .redbar{height:2.2cqh;background:#e30613;border-top:2px solid #888;border-bottom:2px solid #888;position:relative}
@@ -439,7 +441,12 @@
     background:repeating-conic-gradient(#2e8b2e 0% 25%,#37a337 0% 50%) 0 0/56px 56px}
   .ta-pitch:before{content:"";position:absolute;inset:6px;border:2px solid #ffffffcc;pointer-events:none}
   .ta-pitch:after{content:"";position:absolute;left:50%;top:6px;bottom:6px;border-left:2px solid #ffffffcc;pointer-events:none}
-  .ta-zone{position:absolute;background:rgba(255,230,0,.45);z-index:1;pointer-events:none}
+  .ta-zone{position:absolute;background:rgba(255,230,0,.45);z-index:1}
+  .ta-zh{position:absolute;width:3.2cqh;height:3.2cqh;background:#fff;border:2px solid #0b4a7a;z-index:5;touch-action:none;transform:translate(-50%,-50%)}
+  .ta-zh.nw{left:0;top:0;cursor:nwse-resize}.ta-zh.ne{left:100%;top:0;cursor:nesw-resize}
+  .ta-zh.sw{left:0;top:100%;cursor:nesw-resize}.ta-zh.se{left:100%;top:100%;cursor:nwse-resize}
+  .ta-zh.n{left:50%;top:0;cursor:ns-resize}.ta-zh.s{left:50%;top:100%;cursor:ns-resize}
+  .ta-zh.w{left:0;top:50%;cursor:ew-resize}.ta-zh.e{left:100%;top:50%;cursor:ew-resize}
   .ta-chip{position:absolute;z-index:3;transform:translate(-50%,-50%);width:4.6cqh;height:4.6cqh;display:grid;place-items:center;
     font-weight:900;font-size:2.3cqh;color:#000;cursor:grab;touch-action:none;user-select:none}
   .ta-chip.def{background:#ff8c00;border:2px solid #7a4400;border-radius:50%}
@@ -1142,7 +1149,7 @@ function renderCover(){
       </div>
     </div>
     <div class="cover-foot">⚽ LIGA TEMPORADA 3&nbsp;&nbsp;<b>SHADOW</b> <i>CODES</i> ESTUDIO&nbsp;&nbsp;LIGA TEMPORADA 3 ⚽</div>
-    <div class="cover-ver">ver. 3.18</div>
+    <div class="cover-ver">ver. 3.19</div>
   </div>`;
   document.getElementById('mHistoria').addEventListener('click', ()=>renderHistoria());
   document.getElementById('mBase').addEventListener('click', ()=>renderBaseDatos());
@@ -2944,7 +2951,9 @@ function renderAlineacion(mode){
   /* sincronizado con Tácticas: si el titular tiene posición/zona manual,
      el campo de alineación muestra esa misma */
   const tp = focusInXI && c.tacticPos ? c.tacticPos[focus.id] : null;
-  const zoneStyle = tp
+  const zoneStyle = tp && tp.zone
+    ? `left:${tp.zone.x0}%;width:${tp.zone.x1-tp.zone.x0}%;top:${tp.zone.y0}%;height:${tp.zone.y1-tp.zone.y0}%`
+    : tp
     ? `left:${Math.min(tp.def.x,tp.atk.x)}%;width:${Math.max(8,Math.abs(tp.atk.x-tp.def.x))}%;top:${tp.def.y<50?0:50}%;height:50%`
     : focus.pos==='POR'
     ? 'left:6px;width:11%;top:27%;height:46%'
@@ -3062,7 +3071,10 @@ function tacticDefaults(s, c){
   groups.forEach((g,gi)=>{
     g.forEach((p,i)=>{
       const y = g.length<=1 ? 50 : Math.round(16 + i*(68/(g.length-1)));
-      pos[p.id] = { def:{x:defX[gi],y}, atk:{x:atkX[gi],y} };
+      pos[p.id] = { def:{x:defX[gi],y}, atk:{x:atkX[gi],y},
+        zone: gi===0 ? {x0:0,x1:14,y0:27,y1:73}
+          : { x0:Math.min(defX[gi],atkX[gi]), x1:Math.max(defX[gi],atkX[gi]),
+              y0:y<50?0:50, y1:y<50?50:100 } };
     });
   });
   return pos;
@@ -3094,11 +3106,18 @@ function renderTacticas(mode){
     <td class="t3-st">${p.ve}</td><td class="t3-st">${p.re}</td><td class="t3-st">${p.ag}</td>
     <td class="t3-st">${p.ca}</td><td class="t3-st">${p.en}</td><td class="t3-st">${p.level}</td>
     <td class="t3-dem">${p.pos}</td></tr>`;
+  const zoneOf = (p)=>{
+    const tp=w.pos[p.id];
+    if (!tp.zone) tp.zone = p.pos==='POR' ? {x0:0,x1:14,y0:27,y1:73}
+      : { x0:Math.min(tp.def.x,tp.atk.x), x1:Math.max(tp.def.x,tp.atk.x),
+          y0:tp.def.y<50?0:50, y1:tp.def.y<50?50:100 };
+    return tp.zone;
+  };
   const zoneHTML = sel ? (()=>{
-    const tp = w.pos[sel.id];
-    if (sel.pos==='POR') return `<div class="ta-zone" style="left:6px;width:11%;top:27%;height:46%"></div>`;
-    const x0=Math.min(tp.def.x,tp.atk.x), x1=Math.max(tp.def.x,tp.atk.x);
-    return `<div class="ta-zone" style="left:${x0}%;width:${Math.max(8,x1-x0)}%;top:${tp.def.y<50?0:50}%;height:50%"></div>`;
+    const z = zoneOf(sel);
+    const handles=['nw','n','ne','w','e','sw','s','se'].map(h=>
+      `<div class="ta-zh ${h}" data-ta-zone="${h}"></div>`).join('');
+    return `<div class="ta-zone" id="taZone" style="left:${z.x0}%;width:${z.x1-z.x0}%;top:${z.y0}%;height:${z.y1-z.y0}%">${handles}</div>`;
   })() : '';
   const chips = xi.map(p=>{
     const tp = w.pos[p.id];
@@ -3124,7 +3143,7 @@ function renderTacticas(mode){
           <div class="media"><span>MEDIA EQUIPO</span><b>${media}</b>
             <span class="mbar"><i style="width:${clamp(media,0,100)}%"></i></span></div>
         </div><div class="crestbox">${crestSVG(team,54)}</div></div>
-        <div class="ta-tablewrap"><table class="t3-table ta-table"><colgroup><col style="width:3.4ch"><col><col style="width:3ch"><col style="width:3ch"><col style="width:3ch"><col style="width:3ch"><col style="width:3ch"><col style="width:3ch"><col style="width:5ch"></colgroup>
+        <div class="ta-tablewrap"><table class="t3-table ta-table"><colgroup><col style="width:3.8ch"><col><col style="width:3.7ch"><col style="width:3.7ch"><col style="width:3.7ch"><col style="width:3.7ch"><col style="width:3.7ch"><col style="width:3.7ch"><col style="width:5.4ch"></colgroup>
           <tr><th>Nº</th><th>JUGADOR</th><th>VE</th><th>RE</th><th>AG</th><th>CA</th><th>EN</th><th>ME</th><th>DEM.</th></tr>
           ${xi.map(rowHTML).join('')}
         </table></div>
@@ -3193,8 +3212,14 @@ function renderTacticas(mode){
     return { x:clamp((e.clientX-r.left)/r.width*100,2,98),
              y:clamp((e.clientY-r.top)/r.height*100,4,96) };
   };
-  let dragChip=null;
+  let dragChip=null, dragZone=null;
   pitch.addEventListener('pointerdown', e=>{
+    const zh=e.target.closest('[data-ta-zone]');
+    if (zh && w.sel){
+      dragZone={ pid:w.sel, h:zh.getAttribute('data-ta-zone'),
+        el:document.getElementById('taZone') };
+      pitch.setPointerCapture(e.pointerId); e.preventDefault(); return;
+    }
     const chip=e.target.closest('[data-ta-chip]');
     if (chip){
       const [pid,kind]=chip.getAttribute('data-ta-chip').split(':');
@@ -3210,12 +3235,26 @@ function renderTacticas(mode){
     }
   });
   pitch.addEventListener('pointermove', e=>{
+    if (dragZone){
+      const pt=toPct(e), z=zoneOf(xi.find(p=>p.id===dragZone.pid)), h=dragZone.h;
+      if (h.includes('w')) z.x0=clamp(pt.x,0,z.x1-6);
+      if (h.includes('e')) z.x1=clamp(pt.x,z.x0+6,100);
+      if (h==='n'||h==='nw'||h==='ne') z.y0=clamp(pt.y,0,z.y1-8);
+      if (h==='s'||h==='sw'||h==='se') z.y1=clamp(pt.y,z.y0+8,100);
+      w.dirty=true;
+      if (dragZone.el){ dragZone.el.style.left=z.x0+'%';
+        dragZone.el.style.width=(z.x1-z.x0)+'%';
+        dragZone.el.style.top=z.y0+'%';
+        dragZone.el.style.height=(z.y1-z.y0)+'%'; }
+      return;
+    }
     if (!dragChip) return;
     const pt=toPct(e);
     w.pos[dragChip.pid][dragChip.kind]=pt; w.dirty=true;
     dragChip.el.style.left=pt.x+'%'; dragChip.el.style.top=pt.y+'%';
   });
-  const endChip=()=>{ if (dragChip){ dragChip=null; renderTacticas(mode); } };
+  const endChip=()=>{ if (dragZone){ dragZone=null; renderTacticas(mode); }
+    else if (dragChip){ dragChip=null; renderTacticas(mode); } };
   pitch.addEventListener('pointerup', endChip);
   pitch.addEventListener('pointercancel', endChip);
   document.getElementById('taCancel').addEventListener('click', ()=>{
