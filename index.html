@@ -1246,7 +1246,7 @@ function renderCover(){
       </div>
     </div>
     <div class="cover-foot">⚽ LIGA TEMPORADA 3&nbsp;&nbsp;<b>SHADOW</b> <i>CODES</i> ESTUDIO&nbsp;&nbsp;LIGA TEMPORADA 3 ⚽</div>
-    <div class="cover-ver">ver. 3.38</div>
+    <div class="cover-ver">ver. 3.39</div>
   </div>`;
   document.getElementById('mHistoria').addEventListener('click', ()=>renderHistoria());
   document.getElementById('mBase').addEventListener('click', ()=>renderBaseDatos());
@@ -3099,7 +3099,7 @@ function renderAlineacion(mode){
         <div class="t3-media"><span>MEDIA EQUIPO</span><b style="color:#fff">${media}</b>
           <span class="t3-mbar"><i style="width:${clamp(media,0,100)}%"></i></span></div>
         <div class="t3-pitch"><div class="t3-circle"></div><div class="t3-box l"></div><div class="t3-box r"></div>
-          ${focusInXI?`<div class="t3-zone" style="${zoneStyle}"></div>`:''}${xiChips}
+          ${xiChips}
         </div>
         <div class="t3-ficha"><h4>${esc(focus.name)}</h4>
           ${fichaRow('VELOCIDAD',focus.ve)}${fichaRow('RESISTENCIA',focus.re)}
