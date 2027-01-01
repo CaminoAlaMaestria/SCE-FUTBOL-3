@@ -510,7 +510,7 @@
 <link rel="icon" href="icon-balon-v5.svg?v=5" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-balon-v5.svg?v=5">
 <script>
 (function(){
-  if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=5').catch(()=>{}));}
+  if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=6').catch(()=>{}));}
   let done=false;
   async function full(){
     if(done||document.fullscreenElement)return;
@@ -1241,7 +1241,7 @@ function renderCover(){
       </div>
     </div>
     <div class="cover-foot">⚽ LIGA TEMPORADA 3&nbsp;&nbsp;<b>SHADOW</b> <i>CODES</i> ESTUDIO&nbsp;&nbsp;LIGA TEMPORADA 3 ⚽</div>
-    <div class="cover-ver">ver. 3.27</div>
+    <div class="cover-ver">ver. 3.28</div>
   </div>`;
   document.getElementById('mHistoria').addEventListener('click', ()=>renderHistoria());
   document.getElementById('mBase').addEventListener('click', ()=>renderBaseDatos());
@@ -3042,7 +3042,8 @@ function renderAlineacion(mode){
   const zoneTop = focusY<50 ? 0 : 50;
   /* sincronizado con Tácticas: si el titular tiene posición/zona manual,
      el campo de alineación muestra esa misma */
-  const tp = focusInXI && c.tacticPos ? c.tacticPos[focus.id] : null;
+  const _tp = focusInXI && c.tacticPos ? c.tacticPos[focus.id] : null;
+  const tp = (_tp && _tp.def && _tp.atk && isFinite(_tp.def.x) && isFinite(_tp.def.y)) ? _tp : null;
   const zoneStyle = tp && tp.zone
     ? `left:${tp.zone.x0}%;width:${tp.zone.x1-tp.zone.x0}%;top:${tp.zone.y0}%;height:${tp.zone.y1-tp.zone.y0}%`
     : tp
@@ -3195,12 +3196,18 @@ function renderTacticas(mode){
       pos: JSON.parse(JSON.stringify(c.tacticPos || tacticDefaults(s,c))),
       sel:null, dirty:false,
       snap:{ formation:c.formation, posMode:c.posMode, train:normalizeTrain(c.train),
-        lineup:c.lineup.slice(), bench:(c.bench||[]).slice(),
+        lineup:(c.lineup||[]).slice(), bench:(c.bench||[]).slice(),
         tacticPos: c.tacticPos ? JSON.parse(JSON.stringify(c.tacticPos)) : null } };
   }
   const w = taWork;
   const xi = userXI(s,c).slice().sort((a,b)=>POS_ORDER[a.pos]-POS_ORDER[b.pos]||b.level-a.level);
-  xi.forEach(p=>{ if (!w.pos[p.id]) w.pos[p.id] = tacticDefaults(s,c)[p.id] || {def:{x:50,y:50},atk:{x:62,y:50}}; });
+  const _defs=tacticDefaults(s,c);
+  xi.forEach(p=>{ const tp=w.pos[p.id];
+    if (!tp || !tp.def || !tp.atk || !isFinite(tp.def.x) || !isFinite(tp.def.y) || !isFinite(tp.atk.x) || !isFinite(tp.atk.y))
+      w.pos[p.id] = _defs[p.id] || {def:{x:50,y:50},atk:{x:62,y:50},zone:{x0:40,x1:70,y0:25,y1:75}};
+    else if (!tp.zone || !isFinite(tp.zone.x0) || !isFinite(tp.zone.x1) || !isFinite(tp.zone.y0) || !isFinite(tp.zone.y1))
+      tp.zone = (_defs[p.id]||{}).zone || {x0:Math.min(tp.def.x,tp.atk.x),x1:Math.max(tp.def.x,tp.atk.x),y0:tp.def.y<50?0:50,y1:tp.def.y<50?50:100};
+  });
   const dorsal = {}; xi.forEach((p,i)=>{ dorsal[p.id]=i+1; });
   const f = c.finished ? null : userFixture(c);
   const rival = f ? teamById(s, f.h===c.teamId?f.a:f.h) : null;
@@ -3436,7 +3443,7 @@ function renderTacticas(mode){
     if (!Array.isArray(c.tacticSavedList)) c.tacticSavedList =
       c.tacticSaved ? [{name:'Mi táctica', ...c.tacticSaved}] : [];
     const entry={ name, formation:c.formation, posMode:c.posMode, train:{...c.train},
-      lineup:c.lineup.slice(), bench:(c.bench||[]).slice(),
+      lineup:(c.lineup||[]).slice(), bench:(c.bench||[]).slice(),
       tacticPos:JSON.parse(JSON.stringify(c.tacticPos)) };
     const ix=c.tacticSavedList.findIndex(t=>t.name.toLowerCase()===name.toLowerCase());
     if (ix>=0 && !confirm('Ya tienes «'+name+'». ¿Sustituirla?')) return;
