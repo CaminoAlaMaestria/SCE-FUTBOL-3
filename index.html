@@ -512,6 +512,20 @@
   .rv-pitchonly .ta-pitch{margin-top:auto}
   .rv-pitchonly .ta-back{margin-bottom:0}
   .ta-chip.atk.rv-flip{transform:translate(-50%,-50%) scaleX(-1)}
+  /* Ver rival 3.44 (Rafa): bloque nuestro arriba del campo y rival debajo,
+     adaptados al hueco; izquierda solo las dos alineaciones, más grandes.
+     Campo ta-pitch intacto: mismo tamaño exacto que Tácticas. */
+  .rv-left2{gap:1cqh}
+  .rv-left2 .rv-tablewrap{flex:1;min-height:0;display:flex}
+  .rv-left2 .rv-table{flex:1;height:100%;font-size:2.05cqh}
+  .rv-block{flex:1;min-height:0}
+  .rv-block .pos{font-size:2.2cqh;line-height:1.05}
+  .rv-block .city{font-size:2.8cqh;line-height:1.05}
+  .rv-block .media{font-size:1.9cqh;padding:.2cqh 1cqw}
+  .rv-block .crestbox svg{width:8.5cqh;height:8.5cqh}
+  .rv-right2{gap:.7cqh}
+  .rv-right2 .ta-pitch{margin:0}
+  .rv-right2 .ta-back{width:22%}
 
   /* Menú interior Manager (captura Rafa 2027-01-01) */
   .mgr-screen{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:#a8a8a8;padding:4px 6px;font-family:Arial,Helvetica,sans-serif;color:#111;overflow:hidden;container-type:size;user-select:none;-webkit-user-select:none}
@@ -1288,7 +1302,7 @@ function renderCover(){
       </div>
     </div>
     <div class="cover-foot">⚽ LIGA TEMPORADA 3&nbsp;&nbsp;<b>SHADOW</b> <i>CODES</i> ESTUDIO&nbsp;&nbsp;LIGA TEMPORADA 3 ⚽</div>
-    <div class="cover-ver">ver. 3.43</div>
+    <div class="cover-ver">ver. 3.44</div>
   </div>`;
   document.getElementById('mHistoria').addEventListener('click', ()=>renderHistoria());
   document.getElementById('mBase').addEventListener('click', ()=>renderBaseDatos());
@@ -3591,22 +3605,26 @@ function renderRival(mode){
       <div class="t3-jor"><b>JORNADA</b><span>${Math.min(c.round,38)}</span></div>
     </header>
     <main class="ta-main">
-      <section class="ta-left">
-        <div class="ta-team"><div class="box">
+      <section class="ta-left rv-left2">
+        ${tableHTML(ownXI,'own')}
+        ${tableHTML(rivalXI,'rival')}
+      </section>
+      <section class="ta-right rv-right2">
+        <div class="ta-team rv-block"><div class="box">
           <div class="pos">${myPos}</div><div class="city">${esc(team.city)}</div>
           <div class="media"><span>MEDIA EQUIPO</span><b>${xiMedia(ownXI)}</b>
             <span class="mbar"><i style="width:${clamp(xiMedia(ownXI),0,100)}%"></i></span></div>
         </div><div class="crestbox">${crestSVG(team,54)}</div></div>
-        ${tableHTML(ownXI,'own')}
-        <div class="rv-rivalhead">ORDENADOR · <b>${esc(rival.city)}</b> · MEDIA ${xiMedia(rivalXI)}</div>
-        ${tableHTML(rivalXI,'rival')}
-      </section>
-      <section class="ta-right rv-pitchonly">
         <div class="ta-pitch" id="rvPitch"><div class="t3-circle"></div><div class="t3-box l"></div><div class="t3-box r"></div>
           <div class="ta-zone" style="left:${tp.zone.x0}%;width:${tp.zone.x1-tp.zone.x0}%;top:${tp.zone.y0}%;height:${tp.zone.y1-tp.zone.y0}%"></div>
           <div class="ta-chip atk${rvSel.side==='rival'?' rv-flip':''}" title="${esc(sel.name)}" style="left:${tp.atk.x}%;top:${tp.atk.y}%">${selIdx+1}</div>
           <div class="ta-chip def sel" title="${esc(sel.name)}" style="left:${tp.def.x}%;top:${tp.def.y}%">${selIdx+1}</div>
         </div>
+        <div class="ta-team rv-block"><div class="box">
+          <div class="pos">ORDENADOR</div><div class="city">${esc(rival.city)}</div>
+          <div class="media"><span>MEDIA EQUIPO</span><b>${xiMedia(rivalXI)}</b>
+            <span class="mbar"><i style="width:${clamp(xiMedia(rivalXI),0,100)}%"></i></span></div>
+        </div><div class="crestbox">${crestSVG(rival,54)}</div></div>
         <button class="ta-btn ta-back" id="rvBack">↩ <span class="rojo">V</span>olver</button>
       </section>
     </main>
