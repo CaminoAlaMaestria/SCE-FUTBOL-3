@@ -1,0 +1,20 @@
+{
+  "name": "SCE Fútbol 3",
+  "short_name": "SCE Fútbol 3",
+  "description": "SCE Fútbol temporada 3.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0d1b3e",
+  "theme_color": "#0d1b3e",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
