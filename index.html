@@ -185,7 +185,7 @@
   /* Decisiones / +/- */
   .decrow { display:flex; align-items:center; gap:.5rem; margin:.55rem 0; }
   .decrow .lab { flex:1; background:#2743c7; color:#fff; font-weight:800; font-size:.82rem; padding:.5rem; text-align:center; }
-  .decrow .val { min-width:6.2rem; text-align:center; background:#0a5c2e; color:#fff; font-weight:900; padding:.5rem .3rem; }
+  .decrow .val { width:6.2rem; min-width:6.2rem; text-align:center; background:#0a5c2e; color:#fff; font-weight:900; padding:.5rem .3rem; border:0; font-family:inherit; font-size:1rem; }
   .decrow .val.red { background:#fff; color:#c22; border:2px inset #ccc; }
   .pm { display:flex; flex-direction:column; gap:.25rem; }
   .pm button { width:2.6rem; height:2rem; font-size:1.15rem; font-weight:900; background:linear-gradient(#e8e8e8,#b5b5b5);
@@ -639,7 +639,9 @@
   .vn-sellto .who{background:#c3d6ee;text-align:center;font-weight:900;font-size:3.2cqh;padding:.6cqh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .vn-sellto .row{display:flex;align-items:center;justify-content:center;gap:1cqw;padding:.8cqh;font-weight:900;font-size:2.5cqh}
   .vn-sellto .row button{width:5cqh;height:5cqh;background:linear-gradient(#f4f4f4,#a8a8a8);border:2px outset #fff;font-weight:900;font-size:2.4cqh;cursor:pointer;font-family:inherit;touch-action:none;padding:0}
-  .vn-sellto .mill{background:#e30613;color:#fff;font-weight:900;font-size:3.2cqh;padding:.3cqh 2.2cqw;min-width:9cqw;text-align:center}
+  .vn-sellto .mill{background:#e30613;color:#fff;font-weight:900;font-size:3.2cqh;padding:.3cqh 1cqw;width:11cqw;min-width:9cqw;text-align:center;border:0;font-family:inherit}
+  input.mill::-webkit-outer-spin-button,input.mill::-webkit-inner-spin-button,input.val::-webkit-outer-spin-button,input.val::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  input.mill,input.val{-moz-appearance:textfield;appearance:textfield}
   .vn-offer{flex:1;min-height:0;display:flex;flex-direction:column;border:3px outset #eee;background:#8a8a8a}
   .vn-offer .t{background:linear-gradient(90deg,#2e4a9e,#4668c8);color:#fff;text-align:center;font-weight:900;font-style:italic;font-size:3cqh;padding:.7cqh}
   .vn-offer .body{flex:1;display:grid;place-items:center;text-align:center;font-weight:900;font-size:2.6cqh;padding:.6cqh;color:#222}
@@ -1484,7 +1486,7 @@ function renderCover(){
       </div>
     </div>
     <div class="cover-foot">⚽ LIGA TEMPORADA 3&nbsp;&nbsp;<b>SHADOW</b> <i>CODES</i> ESTUDIO&nbsp;&nbsp;LIGA TEMPORADA 3 ⚽</div>
-    <div class="cover-ver">ver. 3.49</div>
+    <div class="cover-ver">ver. 3.50</div>
   </div>`;
   document.getElementById('mHistoria').addEventListener('click', ()=>renderHistoria());
   document.getElementById('mBase').addEventListener('click', ()=>renderBaseDatos());
@@ -3934,7 +3936,7 @@ function renderComprar(mode){
         <p>Precio: <b>${sel.price} millones</b> · Cláusula: <b>${Math.round(sel.price*1.5)} millones</b> ·
         Disponible: ${fmtPts(c.money)}</p>
         <div class="decrow"><span class="lab">TU OFERTA (millones)</span>
-          <span class="val red" id="offerVal">${buyOffer}</span>
+          <input class="val red" id="offerVal" type="number" inputmode="numeric" min="0" max="9999" step="1" value="${buyOffer}" aria-label="Escribir oferta en millones" title="Toca para escribir la oferta">
           <span class="pm"><button id="offerUp">▲</button><button id="offerDown">▼</button></span></div>
         <div class="backrow" style="margin:.4rem 0 0">
           <button class="btn primary" id="offerGo">🤝 Hacer oferta</button>
@@ -3951,7 +3953,11 @@ function renderComprar(mode){
     renderComprar(mode);
   }));
   const up = document.getElementById('offerUp'), down = document.getElementById('offerDown');
-  const updOffer=()=>{ const e=document.getElementById('offerVal'); if(e) e.textContent=buyOffer; };
+  const updOffer=()=>{ const e=document.getElementById('offerVal'); if(e&&document.activeElement!==e) e.value=buyOffer; };
+  const offerIn=document.getElementById('offerVal');
+  if(offerIn){ offerIn.addEventListener('focus',()=>offerIn.select());
+    offerIn.addEventListener('input',()=>{ const v=parseInt(offerIn.value,10); if(!isNaN(v)) buyOffer=clamp(v,0,9999); });
+    offerIn.addEventListener('change',()=>{ buyOffer=clamp(parseInt(offerIn.value,10)||0,0,9999); offerIn.value=buyOffer; }); }
   if (up) bindHold(up, ()=>{ buyOffer = clamp(buyOffer+1,0,9999); updOffer(); });
   if (down) bindHold(down, ()=>{ buyOffer = clamp(buyOffer-1,0,9999); updOffer(); });
   const doBuy = (amount, sure)=>{
@@ -4014,7 +4020,7 @@ function renderVender(mode){
         <div class="vn-sellto"><div class="t">Vender a:</div>
           <div class="who">${sel?esc(shortPlayerName(sel.name)):'—'}</div>
           <div class="row"><span>${sel?sel.pos:''}</span><button id="sellDown" aria-label="Menos millones">◂</button>
-            <span class="mill" id="sellVal">${sellPrice}</span><button id="sellUp" aria-label="Más millones">▸</button>
+            <input class="mill" id="sellVal" type="number" inputmode="numeric" min="1" max="9999" step="1" value="${sellPrice}" aria-label="Escribir precio de venta en millones" title="Toca para escribir el precio"><button id="sellUp" aria-label="Más millones">▸</button>
             <span>MILLONES</span></div></div>
         <div class="vn-offer"><div class="t">Mejor oferta</div>
           <div class="body">${listed&&listed.bestOffer?`<span>${listed.bestOffer} millones<br><small>por ${esc(shortPlayerName(sel.name))}</small></span>`
@@ -4038,7 +4044,11 @@ function renderVender(mode){
   const selRow=sc.querySelector('tr.sel'); if(selRow) selRow.scrollIntoView({block:'nearest'});
   bindHold(document.getElementById('vnUp'), ()=>{ sc.scrollTop-=60; });
   bindHold(document.getElementById('vnDown'), ()=>{ sc.scrollTop+=60; });
-  const updSell=()=>{ const e=document.getElementById('sellVal'); if(e) e.textContent=sellPrice; };
+  const updSell=()=>{ const e=document.getElementById('sellVal'); if(e&&document.activeElement!==e) e.value=sellPrice; };
+  const sellIn=document.getElementById('sellVal');
+  if(sellIn){ sellIn.addEventListener('focus',()=>sellIn.select());
+    sellIn.addEventListener('input',()=>{ const v=parseInt(sellIn.value,10); if(!isNaN(v)) sellPrice=clamp(v,1,9999); });
+    sellIn.addEventListener('change',()=>{ sellPrice=clamp(parseInt(sellIn.value,10)||1,1,9999); sellIn.value=sellPrice; }); }
   bindHold(document.getElementById('sellUp'), ()=>{ sellPrice=clamp(sellPrice+1,1,9999); updSell(); });
   bindHold(document.getElementById('sellDown'), ()=>{ sellPrice=clamp(sellPrice-1,1,9999); updSell(); });
   document.getElementById('sellAccept').addEventListener('click', ()=>{
